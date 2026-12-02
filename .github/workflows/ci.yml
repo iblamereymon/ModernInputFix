@@ -113,10 +113,10 @@ jobs:
             }
           }
           Get-ChildItem build -Filter '*-msvc.log' | ForEach-Object {
-            Get-Content $_.FullName | Select-String "\berror [A-Z]+[0-9]+\b|fatal error|^FAIL:|: exit (-|[1-9])" | Select-Object -Last 8 | ForEach-Object { Write-Output "::error::$($_.Line)" }
+            Get-Content $_.FullName | Select-String "\b(error|warning) [A-Z]+[0-9]+\b|fatal error|^FAIL:|: exit (-|[1-9])" | Select-Object -Last 8 | ForEach-Object { Write-Output "::error::$($_.Line)" }
           }
           if (Test-Path build/native-ctest.log) {
-            Get-Content build/native-ctest.log | Select-Object -Last 80 | ForEach-Object { Write-Output "::error::$_" }
+            Get-Content build/native-ctest.log | Select-String "FAIL|error|Exception" | Select-Object -Last 5 | ForEach-Object { Write-Output "::error::$($_.Line)" }
           }
       - name: Package and verify native distribution
         shell: pwsh

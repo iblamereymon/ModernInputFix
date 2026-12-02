@@ -1,4 +1,8 @@
+// Exercise the entry body as an ordinary function. The host Win32 double
+// intentionally omits WINAPI; MSVC reserves DllMain for the real DLL ABI.
+#define DllMain TestDllMain
 #include "../../src/HighPollingRateFix.cpp"
+#undef DllMain
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -15,8 +19,8 @@ extern "C" MH_STATUS WINAPI MH_EnableHook(LPVOID){++enables;return enableStatus;
 extern "C" MH_STATUS WINAPI MH_RemoveHook(LPVOID){++removes;return MH_OK;}
 static void check(bool ok,const char* s){if(!ok){std::fprintf(stderr,"FAIL: %s\n",s);std::exit(1);}}
 int main(int argc,char** argv){if(argc!=2)return 2;const char* t=argv[1];fake::exportFunction=reinterpret_cast<FARPROC>(&FakeExport);
- if(std::strcmp(t,"pin_failure")==0){fake::pinFailure=true;DllMain(reinterpret_cast<HINSTANCE>(1),DLL_PROCESS_ATTACH,nullptr);check(mif::GetInitializationState()==mif::InitState::Fallback&&fake::createThreadCalls==0,"pin failure prevents startup");}
- else if(std::strcmp(t,"bootstrap_thread_failure")==0){fake::threadFailure=true;DllMain(reinterpret_cast<HINSTANCE>(1),DLL_PROCESS_ATTACH,nullptr);check(mif::GetInitializationState()==mif::InitState::Fallback&&creates==0&&fake::beginThreadCalls==1,"CRT thread failure fallback");}
+ if(std::strcmp(t,"pin_failure")==0){fake::pinFailure=true;TestDllMain(reinterpret_cast<HINSTANCE>(1),DLL_PROCESS_ATTACH,nullptr);check(mif::GetInitializationState()==mif::InitState::Fallback&&fake::createThreadCalls==0,"pin failure prevents startup");}
+ else if(std::strcmp(t,"bootstrap_thread_failure")==0){fake::threadFailure=true;TestDllMain(reinterpret_cast<HINSTANCE>(1),DLL_PROCESS_ATTACH,nullptr);check(mif::GetInitializationState()==mif::InitState::Fallback&&creates==0&&fake::beginThreadCalls==1,"CRT thread failure fallback");}
  else {
   if(std::strcmp(t,"disabled")==0){fake::fileExists=true;fake::fileData="[General]\nEnabled=0\n";fake::fileLength=20;}
   else if(std::strcmp(t,"load_failure")==0)fake::loadFailure=true;
