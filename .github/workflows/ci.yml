@@ -70,7 +70,7 @@ jobs:
         run: |
           msbuild HighPollingRateFix.sln /t:Rebuild /p:Configuration=${{ matrix.configuration }} /p:Platform=Win32 /p:RunCodeAnalysis=true /bl:build/development-${{ matrix.configuration }}.binlog | Tee-Object build/development-${{ matrix.configuration }}.log
           if ($LASTEXITCODE -ne 0) {
-            Get-Content build/development-${{ matrix.configuration }}.log | Select-String 'error [A-Z]+[0-9]+|fatal error' | ForEach-Object { Write-Output "::error::$($_.Line)" }
+            Get-Content build/development-${{ matrix.configuration }}.log | Select-String 'error [A-Z]+[0-9]+|warning [A-Z]+[0-9]+|fatal error' | ForEach-Object { Write-Output "::error::$($_.Line)" }
             exit 1
           }
       - name: Build with CMake and inspect PE32

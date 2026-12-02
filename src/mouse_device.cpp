@@ -24,6 +24,9 @@ class DeviceStateLock {
 // of descriptor ordering; all other native-accepted layouts use native input.
 
 bool IsStandardMouseFormat(LPCDIDATAFORMAT f) {
+    // The optional-object bit appears in standard DirectInput mouse formats,
+    // but the Microsoft SDK does not expose MinGW's DIDFT_OPTIONAL name.
+    constexpr DWORD optionalObjectFlag = 0x80000000u;
     if (!f || f->dwSize != sizeof(DIDATAFORMAT) || f->dwObjSize != sizeof(DIOBJECTDATAFORMAT) ||
         f->dwFlags != DIDF_RELAXIS || !f->rgodf)
         return false;
@@ -60,7 +63,7 @@ bool IsStandardMouseFormat(LPCDIDATAFORMAT f) {
         if (type != (object < 3 ? DIDFT_AXIS : DIDFT_BUTTON) ||
             (instance != DIDFT_ANYINSTANCE &&
              instance != ((object < 3 ? object : object - 3) << 8)) ||
-            (o.dwType & ~(DIDFT_OPTIONAL | DIDFT_ANYINSTANCE | 0xffu)))
+            (o.dwType & ~(optionalObjectFlag | DIDFT_ANYINSTANCE | 0xffu)))
             return false;
     }
     return seen == ((1u << (3 + buttons)) - 1);

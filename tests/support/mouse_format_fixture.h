@@ -11,7 +11,7 @@ struct MouseFormatFixture {
             objects[i].dwOfs = i < 3 ? i * 4 : 12 + i - 3;
             objects[i].dwType = DIDFT_ANYINSTANCE | (i < 3 ? DIDFT_AXIS : DIDFT_BUTTON);
             if (i == 2 || i >= 5)
-                objects[i].dwType |= DIDFT_OPTIONAL;
+                objects[i].dwType |= 0x80000000u;
         }
         format.dwSize = sizeof(format);
         format.dwObjSize = sizeof(DIOBJECTDATAFORMAT);
