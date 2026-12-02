@@ -60,7 +60,8 @@ bool IsStandardMouseFormat(LPCDIDATAFORMAT f) {
             return false;
         const DWORD type = o.dwType & 0xffu;
         const DWORD instance = o.dwType & DIDFT_ANYINSTANCE;
-        if (type != (object < 3 ? DIDFT_AXIS : DIDFT_BUTTON) ||
+        const DWORD expectedType = object < 3 ? DWORD(DIDFT_AXIS) : DWORD(DIDFT_BUTTON);
+        if (type != expectedType ||
             (instance != DIDFT_ANYINSTANCE &&
              instance != ((object < 3 ? object : object - 3) << 8)) ||
             (o.dwType & ~(optionalObjectFlag | DIDFT_ANYINSTANCE | 0xffu)))

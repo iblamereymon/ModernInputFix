@@ -43,6 +43,11 @@ constexpr int kMaxDevices = 8;
 // A report and its consumer/lifecycle state share one short critical section.
 // Each proxy owns an independent slot. No device objects are dereferenced here.
 // SRW avoids a complex x86 multi-field CAS protocol and does not allocate.
+#ifdef _MSC_VER
+#pragma warning(push)
+// Intentional cache-line alignment keeps independent consumers from false sharing.
+#pragma warning(disable : 4324)
+#endif
 struct alignas(64) Accumulator {
     SRWLOCK lock = SRWLOCK_INIT;
     bool active = false;
@@ -55,6 +60,10 @@ struct alignas(64) Accumulator {
     bool notificationPending = false;
     LONGLONG oldestCapture=0,newestCapture=0,oldestPublication=0;
 };
+#ifdef _MSC_VER
+#pragma warning(pop)
+#endif
+static_assert(alignof(Accumulator) == 64, "Preserve consumer cache-line alignment");
 class SlotLock {
 public:
     explicit SlotLock(Accumulator& slot) noexcept : lock_(slot.lock) {

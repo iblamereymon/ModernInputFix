@@ -4,6 +4,9 @@ on:
     branches: ['**']
   pull_request:
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -88,16 +91,26 @@ jobs:
         shell: cmd
         run: |
           for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\Common7\Tools\VsDevCmd.bat" -arch=x86 -host_arch=x64
-          python tools\run_tests.py --compiler cl
+          python tools\run_tests.py --compiler cl > build\run_tests-msvc.log 2>&1
           if errorlevel 1 exit /b 1
-          python tools\run_p1_tests.py --compiler cl
+          python tools\run_p1_tests.py --compiler cl > build\run_p1_tests-msvc.log 2>&1
           if errorlevel 1 exit /b 1
-          python tools\run_integrity_tests.py --compiler cl
+          python tools\run_integrity_tests.py --compiler cl > build\run_integrity_tests-msvc.log 2>&1
           if errorlevel 1 exit /b 1
-          python tools\run_feature_tests.py --compiler cl
+          python tools\run_feature_tests.py --compiler cl > build\run_feature_tests-msvc.log 2>&1
           if errorlevel 1 exit /b 1
-          ctest --test-dir build/cmake -C ${{ matrix.configuration }} --output-on-failure --output-junit native-results.xml
+          ctest --test-dir build/cmake -C ${{ matrix.configuration }} --output-on-failure --output-junit native-results.xml > build\native-ctest.log 2>&1
           if errorlevel 1 exit /b 1
+      - name: Publish harness failure diagnostics
+        if: failure()
+        shell: pwsh
+        run: |
+          Get-ChildItem build -Filter '*-msvc.log' | ForEach-Object {
+            Get-Content $_.FullName | Select-Object -Last 35 | ForEach-Object { Write-Output "::error::$_" }
+          }
+          if (Test-Path build/native-ctest.log) {
+            Get-Content build/native-ctest.log | Select-Object -Last 80 | ForEach-Object { Write-Output "::error::$_" }
+          }
       - name: Package and verify native distribution
         shell: pwsh
         run: |
@@ -145,6 +158,7 @@ jobs:
         with:
           name: baseline-${{ matrix.configuration }}-Win32
           path: |
+            build/*.log
             build/*.binlog
             build/*.asi
             build/*.sha256
