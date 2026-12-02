@@ -148,6 +148,11 @@ jobs:
           }
           $hash = (Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  $([IO.Path]::GetFileName($archive))" | Set-Content "$archive.sha256"
+          Write-Output "::notice title=Verified native package::$config PE32 i386 version 0.8.0.0; ASI SHA256 $($pe.sha256); ZIP SHA256 $hash; all package member hashes matched"
+          [xml]$nativeResults = Get-Content build/cmake/native-results.xml -Raw
+          foreach ($case in $nativeResults.testsuite.testcase) {
+            Write-Output "::notice title=Native CTest::$config $($case.name) $($case.status)"
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: ModernInputFix-MSVC-${{ matrix.configuration }}-x86
