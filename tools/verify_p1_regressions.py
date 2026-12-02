@@ -10,7 +10,7 @@ cases=[
 results=[]
 for name,filename,source,test,extras,marker in cases:
  path=out/(name+'-'+filename);path.write_text(source);exe=out/name
- command=['g++','-std=c++17','-Wall','-Wextra','-Werror','-pthread','-Isrc','-Itests/support','-Ivendor/minhook/include',test,str(path),*extras,'tests/support/windows_sync.cpp','-o',str(exe)]
+ command=['g++','-DMIF_HOST_TESTING=1','-std=c++17','-Wall','-Wextra','-Werror','-pthread','-Isrc','-Itests/support','-Ivendor/minhook/include',test,str(path),*extras,'tests/support/windows_sync.cpp','-o',str(exe)]
  build=subprocess.run(command,cwd=root,text=True,capture_output=True)
  if build.returncode:print(build.stdout+build.stderr);sys.exit(build.returncode)
  r=subprocess.run([str(exe)],cwd=root,text=True,capture_output=True,timeout=15);log=r.stdout+r.stderr
