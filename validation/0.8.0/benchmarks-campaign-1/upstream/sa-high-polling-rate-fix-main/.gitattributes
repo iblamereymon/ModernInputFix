@@ -12,3 +12,6 @@ Config/*.ini text eol=crlf
 *.asi binary
 *.dll binary
 *.zip binary
+
+# Preserve the archived fixture bytes in this repository.
+* -text
