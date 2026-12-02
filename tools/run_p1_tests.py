@@ -22,7 +22,7 @@ for name,(sources,cases) in programs.items():
  r=subprocess.run(cmd,cwd=root,text=True,capture_output=True);print(r.stdout+r.stderr,end='')
  if r.returncode:sys.exit(r.returncode)
  for case in cases:
-  r=subprocess.run([str(exe)]+([case] if case else []),cwd=root,text=True,capture_output=True,timeout=20);log=r.stdout+r.stderr;print(log,end='')
+  r=subprocess.run([str(exe)]+([case] if case else []),cwd=root,text=True,capture_output=True,timeout=20);log=r.stdout+r.stderr;print(f'{name}/{case}: exit {r.returncode}');print(log,end='')
   results.append({'program':name,'case':case,'exit_code':r.returncode,'output':log})
   if r.returncode:
    (base/'results.json').write_text(json.dumps({'status':'FAIL','results':results},indent=2)+'\n');sys.exit(r.returncode)
