@@ -1,6 +1,10 @@
 #include "raw_startup.h"
 #include "logger.h"
+#ifdef MIF_HOST_TESTING
+#include <thread_crt_stub.h>
+#else
 #include <process.h>
+#endif
 #include <cerrno>
 namespace mif {
 namespace {

@@ -5,7 +5,11 @@
 #include "camera_probe.h"
 #include "sensitivity_fix.h"
 #include <windows.h>
+#ifdef MIF_HOST_TESTING
+#include <thread_crt_stub.h>
+#else
 #include <process.h>
+#endif
 #include <cstdio>
 #include <cwchar>
 #include <cstring>
