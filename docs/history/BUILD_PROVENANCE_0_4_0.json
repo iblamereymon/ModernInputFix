@@ -1,0 +1,63 @@
+{
+  "project": "ModernInputFix",
+  "version": "0.4.0-dev",
+  "source_commit": "92b6c14cd7c95af3d116fcef977830a6c851118d",
+  "base_commit": "b772db6eb0c5862d804ee56da43dda2de97fcf98",
+  "base_archive_sha256": "3817d2fdb19035637ddbb2a553e09a59a167f3151a1efd88cd7068d95cad7107",
+  "cmake": "cmake version 4.5.1",
+  "compiler": "i686-w64-mingw32-g++-posix (GCC) 14-posix",
+  "configuration": "Release",
+  "architecture": "Windows i686/x86",
+  "build_attempts": 1,
+  "full_regression_rounds": 1,
+  "runtime_validation": "NOT RUN on Windows/GTA/SA-MP",
+  "binary": {
+    "format": "PE32 DLL",
+    "machine": "i386",
+    "machine_hex": "0x014c",
+    "bits": 32,
+    "size_bytes": 1133576,
+    "sha256": "c56aa07ab1e8789d6061ff699d7feae58d22bbf7e3b73111f72f8ad9ff5a86eb",
+    "image_base": "0x6aec0000",
+    "entry_rva": "0x13b0",
+    "dll_characteristics": "0x140",
+    "aslr": true,
+    "nx_compatible": true,
+    "sections": [
+      ".text",
+      ".data",
+      ".rdata",
+      "/4",
+      ".bss",
+      ".idata",
+      ".tls",
+      ".rsrc",
+      ".reloc",
+      "/14",
+      "/29",
+      "/41",
+      "/55",
+      "/67",
+      "/78",
+      "/94",
+      "/110"
+    ],
+    "imports": [
+      "KERNEL32.dll",
+      "msvcrt.dll",
+      "USER32.dll"
+    ],
+    "relocations": true,
+    "resources": true,
+    "file_version": [
+      0,
+      4,
+      0,
+      0
+    ],
+    "exports": [],
+    "export_function_slots": 0,
+    "scope": "static container/import validation only; not Windows/game execution"
+  },
+  "scope": "Self-reported local build provenance, not signed attestation."
+}

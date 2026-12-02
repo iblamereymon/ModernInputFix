@@ -1,0 +1,2 @@
+HISTORICAL PRELIMINARY LABEL: invocation used QEMU i386, not native execution; superseded by x87-final.log/results.json.
+PASS: native Linux IA32 x87 arithmetic, production-planned operands; NOT Windows/GTA

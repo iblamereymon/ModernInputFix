@@ -1,0 +1,27 @@
+In file included from tests/unit/../../src/raw_input.cpp:3,
+                 from tests/unit/raw_input_concurrency_tests.cpp:9:
+tests/unit/../../src/clock.h:5:11: error: ‘namespace clock { }’ redeclared as different kind of entity
+    5 | namespace clock {
+      |           ^~~~~
+In file included from /usr/include/c++/14/ctime:42,
+                 from /usr/include/c++/14/bits/chrono.h:40,
+                 from /usr/include/c++/14/chrono:41,
+                 from tests/unit/raw_input_concurrency_tests.cpp:3:
+/usr/include/time.h:72:16: note: previous declaration ‘clock_t clock()’
+   72 | extern clock_t clock (void) __THROW;
+      |                ^~~~~
+tests/unit/../../src/raw_input.cpp: In function ‘bool rawmouse::{anonymous}::GameIsForeground()’:
+tests/unit/../../src/raw_input.cpp:120:24: error: ‘clock’ is not a class, namespace, or enumeration
+  120 |     LONGLONG elapsed = clock::MicrosSince(g_lastForegroundCheckTicks, &now);
+      |                        ^~~~~
+tests/unit/../../src/raw_input.cpp: In function ‘DWORD rawmouse::{anonymous}::RawInputThread(LPVOID)’:
+tests/unit/../../src/raw_input.cpp:419:5: error: ‘clock’ is not a class, namespace, or enumeration
+  419 |     clock::Initialize();
+      |     ^~~~~
+tests/unit/raw_input_concurrency_tests.cpp: At global scope:
+tests/unit/raw_input_concurrency_tests.cpp:10:11: error: ‘namespace clock { }’ redeclared as different kind of entity
+   10 | namespace clock { void Initialize() {} LONGLONG MicrosSince(LONGLONG,LONGLONG* now){*now=1;return 0;} }
+      |           ^~~~~
+/usr/include/time.h:72:16: note: previous declaration ‘clock_t clock()’
+   72 | extern clock_t clock (void) __THROW;
+      |                ^~~~~

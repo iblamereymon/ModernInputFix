@@ -1,0 +1,247 @@
+#include <cstdio>
+#include <cstdlib>
+#include <thread>
+#include <vector>
+#include "directinput_device_stub.h"
+#include "mouse_format_fixture.h"
+#include "../../src/raw_input.cpp"
+#include "../../src/mouse_device.cpp"
+namespace inputclock {
+void Initialize() {}
+LONGLONG MicrosSince(LONGLONG, LONGLONG *now) {
+    *now = 1;
+    return 0;
+}
+} // namespace inputclock
+namespace legacy {
+HWND TargetWindow() { return nullptr; }
+void SetTargetWindow(HWND) {}
+void TrackCursor() {}
+void PostButtons(USHORT, LONG) {}
+void RefreshTargetMetrics() {}
+void ResetInputState() {}
+} // namespace legacy
+static void check(bool b, const char *m) {
+    if (!b) {
+        std::fprintf(stderr, "FAIL: %s\n", m);
+        std::exit(1);
+    }
+}
+int main(int argc, char **argv) {
+    if (argc != 2)
+        return 2;
+    TestDirectInput inner;
+    auto *device = new RawMouseDevice(&inner, false);
+    MouseFormatFixture fixture;
+    rawmouse::g_foreground = true;
+    fake::foregroundProcessId = 1;
+    rawmouse::g_lastForegroundCheckTicks = 1;
+    const char *mode = argv[1];
+    if (std::strcmp(mode, "identity") == 0) {
+        void *id = nullptr;
+        check(device->QueryInterface(IID_IUnknown, &id) == DI_OK && id == &inner,
+              "IUnknown must be the original controlling identity");
+        static_cast<IDirectInputDevice8A *>(id)->Release();
+        void *unsupported = reinterpret_cast<void *>(1);
+        GUID unknown{999};
+        check(device->QueryInterface(unknown, &unsupported) == E_NOINTERFACE &&
+                  unsupported == nullptr,
+              "unknown interface forwarded with native failure");
+    } else if (std::strcmp(mode, "unicode") == 0) {
+        void *wide = nullptr;
+        check(device->QueryInterface(IID_IDirectInputDevice8W, &wide) == DI_OK && wide == &inner,
+              "Unicode must be original typed interface, never ANSI proxy pointer");
+        static_cast<IDirectInputDevice8A *>(wide)->Release();
+    } else if (std::strcmp(mode, "format") == 0) {
+        fixture.objects[0].dwOfs = 4;
+        device->SetDataFormat(&fixture.format);
+        device->Acquire();
+        DIMOUSESTATE state{};
+        device->GetDeviceState(sizeof(state), &state);
+        check(inner.stateCalls == 1,
+              "custom duplicate/reordered axis offsets require native passthrough");
+    } else if (std::strcmp(mode, "buffered") == 0) {
+        check(device->SetDataFormat(&fixture.format) == DI_OK, "format");
+        DIPROPDWORD p{};
+        p.diph.dwSize = sizeof(p);
+        p.diph.dwHeaderSize = sizeof(p.diph);
+        p.diph.dwHow = DIPH_DEVICE;
+        p.dwData = 32;
+        check(device->SetProperty(DIPROP_BUFFERSIZE, &p.diph) == DI_OK && inner.nativeBuffer == 32,
+              "buffer capacity must reach original device");
+        check(device->Acquire() == DI_OK && inner.acquireCalls == 1,
+              "native buffered device really acquired");
+        DWORD count = 3;
+        DIDEVICEOBJECTDATA events[3]{};
+        device->GetDeviceData(sizeof(events[0]), events, &count, DIGDD_PEEK);
+        check(inner.dataCalls == 1, "buffered queue/PEEK must use original event stream");
+    } else if (std::strcmp(mode, "failed_property") == 0) {
+        device->SetDataFormat(&fixture.format);
+        DIPROPDWORD p{};
+        p.diph.dwSize = sizeof(p);
+        p.diph.dwHeaderSize = sizeof(p.diph);
+        p.dwData = DIPROPAXISMODE_ABS;
+        inner.propertyResult = DIERR_INVALIDPARAM;
+        check(device->SetProperty(DIPROP_AXISMODE, &p.diph) == DIERR_INVALIDPARAM,
+              "property failure");
+        device->Acquire();
+        DIMOUSESTATE state{};
+        device->GetDeviceState(sizeof(state), &state);
+        check(inner.stateCalls == 0, "failed property must not commit passthrough");
+    } else if (std::strcmp(mode, "alias_lifetime") == 0) {
+        void *id = nullptr;
+        device->QueryInterface(IID_IUnknown, &id);
+        device->Release();
+        check(inner.unacquireCalls == 0,
+              "tear-off destruction must not unacquire a surviving native alias");
+        static_cast<IDirectInputDevice8A *>(id)->Release();
+        return 0;
+    } else if (std::strcmp(mode, "acquired_format") == 0) {
+        device->SetDataFormat(&fixture.format);
+        device->Acquire();
+        check(device->SetDataFormat(&fixture.format) == DIERR_ACQUIRED,
+              "format change rejected while raw-acquired");
+    } else if (std::strcmp(mode, "format_details") == 0) {
+        device->Release();
+        for (unsigned mutation = 0; mutation < 8; ++mutation) {
+            MouseFormatFixture f;
+            TestDirectInput original;
+            auto *d = new RawMouseDevice(&original, false);
+            switch (mutation) {
+            case 0:
+                f.objects[0].dwType = DIDFT_BUTTON | DIDFT_ANYINSTANCE;
+                break;
+            case 1:
+                f.objects[1].pguid = &GUID_XAxis;
+                break;
+            case 2:
+                f.objects[2].dwFlags = 1;
+                break;
+            case 3:
+                f.format.dwFlags = 0;
+                break;
+            case 4:
+                f.format.dwObjSize = 1;
+                break;
+            case 5:
+                f.objects[3].dwOfs = 0;
+                break;
+            case 6:
+                f.format.dwNumObjs = 6;
+                break;
+            case 7:
+                f.objects[3].dwType = DIDFT_BUTTON | (1u << 8);
+                break;
+            }
+            d->SetDataFormat(&f.format);
+            d->Acquire();
+            DIMOUSESTATE sample{};
+            d->GetDeviceState(sizeof(sample), &sample);
+            check(original.stateCalls == 1, "unsupported descriptor must use native path");
+            d->Release();
+        }
+        return 0;
+    } else if (std::strcmp(mode, "failed_format") == 0) {
+        device->SetDataFormat(&fixture.format);
+        fixture.objects[0].dwOfs = 4;
+        inner.formatResult = DIERR_INVALIDPARAM;
+        check(FAILED(device->SetDataFormat(&fixture.format)), "native format failure");
+        device->Acquire();
+        DIMOUSESTATE sample{};
+        device->GetDeviceState(sizeof(sample), &sample);
+        check(inner.stateCalls == 0, "failed format preserves raw epoch");
+    } else if (std::strcmp(mode, "failed_buffer") == 0) {
+        device->SetDataFormat(&fixture.format);
+        DIPROPDWORD prop{};
+        prop.diph = {sizeof(prop), sizeof(prop.diph), 0, DIPH_DEVICE};
+        prop.dwData = 32;
+        inner.propertyResult = DIERR_INVALIDPARAM;
+        check(FAILED(device->SetProperty(DIPROP_BUFFERSIZE, &prop.diph)),
+              "buffer property failure");
+        device->Acquire();
+        check(inner.acquireCalls == 0, "failed native capacity must not hand over");
+    } else if (std::strcmp(mode, "focus_acquire") == 0) {
+        device->SetDataFormat(&fixture.format);
+        device->SetCooperativeLevel(reinterpret_cast<HWND>(2), DISCL_FOREGROUND);
+        check(FAILED(device->Acquire()),
+              "raw foreground acquisition cannot succeed on another window");
+    } else if (std::strcmp(mode, "focus_epoch") == 0) {
+        device->SetDataFormat(&fixture.format);
+        device->Acquire();
+        rawmouse::g_inputWasForeground = true;
+        rawmouse::FlushFocusEpoch();
+        DIMOUSESTATE sample{};
+        check(device->GetDeviceState(sizeof(sample), &sample) == DIERR_INPUTLOST,
+              "focus excursion invalidates acquisition even after return");
+        check(device->Acquire() == DI_OK, "reacquire after focus epoch");
+    } else if (std::strcmp(mode, "native_failure") == 0) {
+        void *alias = nullptr;
+        device->QueryInterface(IID_IUnknown, &alias);
+        static_cast<IUnknown *>(alias)->Release();
+        inner.acquireResult = DIERR_INPUTLOST;
+        check(device->Acquire() == DIERR_INPUTLOST, "failed native Acquire HRESULT");
+        inner.acquireResult = DI_OK;
+        check(device->Acquire() == DI_OK, "native reacquire");
+        inner.unacquireResult = DIERR_INPUTLOST;
+        check(device->Unacquire() == DIERR_INPUTLOST, "failed native Unacquire HRESULT");
+        inner.formatResult=DIERR_ACQUIRED;
+        check(device->SetDataFormat(&fixture.format) == DIERR_ACQUIRED,
+              "native format HRESULT after failed Unacquire is preserved");
+    } else if (std::strcmp(mode, "native_flags") == 0) {
+        void *alias = nullptr;
+        device->QueryInterface(IID_IUnknown, &alias);
+        static_cast<IUnknown *>(alias)->Release();
+        inner.dataResult = DI_BUFFEROVERFLOW;
+        DWORD count = 1;
+        DIDEVICEOBJECTDATA event{};
+        check(device->GetDeviceData(sizeof(event), &event, &count, DIGDD_PEEK) ==
+                      DI_BUFFEROVERFLOW &&
+                  inner.lastDataFlags == DIGDD_PEEK,
+              "native buffered HRESULT and flags unchanged");
+    } else if (std::strcmp(mode, "caps_fallback") == 0) {
+        MouseFormatFixture f(true);
+        inner.buttonCount = 8;
+        device->SetDataFormat(&f.format);
+        device->Acquire();
+        DIMOUSESTATE2 sample{};
+        device->GetDeviceState(sizeof(sample), &sample);
+        check(inner.stateCalls == 1, "unsupported physical buttons use native device");
+    } else if (std::strcmp(mode, "fallback_disabled") == 0) {
+        mif::Settings settings;
+        settings.safeFallback = false;
+        mif::PublishSettings(settings);
+        fixture.objects[0].dwOfs = 4;
+        check(device->SetDataFormat(&fixture.format) == DIERR_UNSUPPORTED,
+              "safe fallback toggle rejects unsupported custom layout");
+    } else if (std::strcmp(mode, "slots") == 0) {
+        std::vector<RawMouseDevice *> devices;
+        for (int i = 0; i < 12; ++i)
+            devices.push_back(new RawMouseDevice(&inner, false));
+        for (auto *d : devices) {
+            d->SetDataFormat(&fixture.format);
+            d->Acquire();
+            d->Release();
+        }
+        check(inner.acquireCalls >= 5, "slot exhaustion uses original device");
+    } else if (std::strcmp(mode, "proxy_threads") == 0) {
+        device->SetDataFormat(&fixture.format);
+        device->Acquire();
+        std::thread one([&] {
+            for (unsigned i = 0; i < 2000; ++i) {
+                DIMOUSESTATE s{};
+                device->GetDeviceState(sizeof(s), &s);
+            }
+        });
+        std::thread two([&] {
+            for (unsigned i = 0; i < 2000; ++i) {
+                device->Unacquire();
+                device->Acquire();
+            }
+        });
+        one.join();
+        two.join();
+    } else
+        return 2;
+    device->Release();
+    std::printf("PASS: DirectInput contract %s\n", mode);
+}

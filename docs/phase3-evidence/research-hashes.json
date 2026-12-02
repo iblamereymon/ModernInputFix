@@ -1,0 +1,38 @@
+{
+  "retrieved": "2026-11-30",
+  "files": [
+    {
+      "name": "Cam.cpp",
+      "sha256": "bbdff0d0f8124e863ed6ff2eb65c67bbe0a0af814950ecb2ab6f52f28d3ab46a"
+    },
+    {
+      "name": "Camera.cpp",
+      "sha256": "5da8818d75d6c190f76651150dd517afb4dd718159d0cd2d88c097373b919a06"
+    },
+    {
+      "name": "Camera.h",
+      "sha256": "3a8af4812230a0afb8e49413b75b1b91e42bc0e7a51692651606f8a6d44c3c3c"
+    },
+    {
+      "name": "MenuManager.cpp",
+      "sha256": "bc29aa3d3ac586849f444d598ba1fa56296aa443427fe0d593a7731d9fad8d38"
+    },
+    {
+      "name": "Pad.cpp",
+      "sha256": "d8e5c02e9c9b787cbdb96a15aadc8a200495385887e56635f07adbfb2901a1d9"
+    },
+    {
+      "name": "PluginSDK-CCamera.cpp",
+      "sha256": "5d68435989ff6a813e863b1148482bac4ee2b32c5c53c498ee1470cb9ffb42e2"
+    },
+    {
+      "name": "SilentPatchSA.cpp",
+      "sha256": "49929176aa8fba715b1064cea6a895f0977482e696744796f8ddca2f33744138"
+    },
+    {
+      "name": "dinput-formats.c",
+      "sha256": "d6917f88c41efa0a1e1bd26b455f9147a273044a2235a3261251a9449f2e34ee"
+    }
+  ],
+  "note": "Technical reference bytes not redistributed; primary URLs in CAMERA_RESEARCH."
+}

@@ -1,0 +1,5 @@
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/scratch/dcd3add4b73f/ModernInputFix/build/windows-x86-release
+[ 26%] Built target minhook
+[100%] Built target ModernInputFix

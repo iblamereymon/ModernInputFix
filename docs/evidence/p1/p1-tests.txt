@@ -1,0 +1,18 @@
+PASS: configuration validation (10 scenarios)
+PASS: hook ownership, retention, coordination and concurrent callers
+PASS: raw startup retry, timeout, concurrent callers and terminal fallback
+PASS: concurrent diagnostic aggregation and drain
+PASS: diagnostics disabled
+PASS: diagnostics unwritable
+PASS: diagnostics thread_failure
+PASS: configuration file/path boundaries
+PASS: bootstrap pin_failure
+PASS: bootstrap bootstrap_thread_failure
+PASS: bootstrap disabled
+PASS: bootstrap load_failure
+PASS: bootstrap export_failure
+PASS: bootstrap enable_failure
+PASS: bootstrap freeze_timeout
+PASS: bootstrap late_creation_failure
+PASS: bootstrap raw_failure_preserves_real_device
+PASS: 17 P1 scenario invocations; native Windows/ASI/game gates pending

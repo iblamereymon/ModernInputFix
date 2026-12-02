@@ -1,0 +1,59 @@
+{
+  "scope": "ASan+UBSan host binaries; LSan disabled because ptrace prevents LSan execution; HDE alignment check excluded only in operand test",
+  "results": [
+    {
+      "program": "camera_engine",
+      "case": null,
+      "exit_code": 0,
+      "output": "PASS: camera path normalization, independent axes, invalid references, cadence/projection combinations\n"
+    },
+    {
+      "program": "buffer_policy",
+      "case": null,
+      "exit_code": 0,
+      "output": "PASS: bounded geometric capacity, WOW64/overflow, adaptive batch/time budgets\n"
+    },
+    {
+      "program": "camera_operands",
+      "case": null,
+      "exit_code": 0,
+      "output": "PASS: actual HDE32 local operand planning, coefficients, external scalar, foreign/mixed/ambiguous/truncated/misaligned rejection\n"
+    },
+    {
+      "program": "queue_filter",
+      "case": null,
+      "exit_code": 0,
+      "output": "PASS: Win32 test queue honors message filter\n"
+    },
+    {
+      "program": "integrated_camera",
+      "case": null,
+      "exit_code": 0,
+      "output": "PASS: 77 capture/consume/angular integrations, 7 polling rates, 11 frame cadences, independent consumers, no replay\n"
+    },
+    {
+      "program": "input070",
+      "case": "growth",
+      "exit_code": 0,
+      "output": "PASS: advanced input acceptance\n"
+    },
+    {
+      "program": "input070",
+      "case": "adaptive",
+      "exit_code": 0,
+      "output": "PASS: advanced input acceptance\n"
+    },
+    {
+      "program": "input070",
+      "case": "notification_fast_path",
+      "exit_code": 0,
+      "output": "PASS: advanced input acceptance\n"
+    },
+    {
+      "program": "input070",
+      "case": "device_cache",
+      "exit_code": 0,
+      "output": "PASS: advanced input acceptance\n"
+    }
+  ]
+}

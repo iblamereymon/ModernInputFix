@@ -1,0 +1,6 @@
+[0/1] Re-running CMake...
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/scratch/1aac19767da0/work/ModernInputFix/build/release070
+[1/3] Building RC object CMakeFiles/ModernInputFix.dir/src/HighPollingRateFix.rc.res
+[2/3] Linking CXX shared library ModernInputFix.asi

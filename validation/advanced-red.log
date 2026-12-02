@@ -1,0 +1,11 @@
+tests/unit/advanced_input_tests.cpp:5:10: fatal error: latency_metrics.h: No such file or directory
+    5 | #include "latency_metrics.h"
+      |          ^~~~~~~~~~~~~~~~~~~
+compilation terminated.
+Traceback (most recent call last):
+  File "/workspace/scratch/7c68a4e769ba/work/ModernInputFix-0.6.0-dev-Release-x86/tools/run_advanced_tests.py", line 5, in <module>
+    b=subprocess.run(['g++','-DMIF_HOST_TESTING=1','-std=c++17','-O2','-Wall','-Wextra','-Wpedantic','-Werror','-pthread','-Isrc','-Itests/support','tests/unit/advanced_input_tests.cpp',*common,'-o',str(o/'advanced')],cwd=r,capture_output=True,text=True);print(b.stdout+b.stderr,end='');b.check_returncode()
+                                                                                                                                                                                                                                                                                               ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 502, in check_returncode
+    raise CalledProcessError(self.returncode, self.args, self.stdout,
+subprocess.CalledProcessError: Command '['g++', '-DMIF_HOST_TESTING=1', '-std=c++17', '-O2', '-Wall', '-Wextra', '-Wpedantic', '-Werror', '-pthread', '-Isrc', '-Itests/support', 'tests/unit/advanced_input_tests.cpp', 'src/raw_startup.cpp', 'src/logger.cpp', 'tests/support/windows_sync.cpp', 'src/device_manager.cpp', 'src/raw_buffer.cpp', 'src/cursor_fix.cpp', 'src/dpi_awareness.cpp', 'src/sensitivity_fix.cpp', '-o', '/workspace/scratch/7c68a4e769ba/work/ModernInputFix-0.6.0-dev-Release-x86/build/advanced-tests/advanced']' returned non-zero exit status 1.

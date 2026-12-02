@@ -1,0 +1,7 @@
+FAIL: duplicate arrivals preserve physical right-button and latch
+FAIL: duplicate arrivals preserve physical right-button and latch
+FAIL: no periodic re-registration or stealing foreign ownership
+FAIL: no periodic re-registration or stealing foreign ownership
+FAIL: idle Raw registration yields before native Acquire
+FAIL: idle Raw registration yields before native Acquire
+PASS: critical hotfix secondary_yield

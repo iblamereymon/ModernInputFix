@@ -1,0 +1,61 @@
+tests/unit/raw_input_notification_tests.cpp: In function ‘int main()’:
+tests/unit/raw_input_notification_tests.cpp:13:41: error: invalid conversion from ‘int’ to ‘HANDLE’ {aka ‘void*’} [-fpermissive]
+   13 |  require(rawmouse::SetNotificationEvent(a,first),"register first consumer");
+      |                                         ^
+      |                                         |
+      |                                         int
+tests/unit/raw_input_notification_tests.cpp:13:40: error: too many arguments to function ‘void rawmouse::SetNotificationEvent(HANDLE)’
+   13 |  require(rawmouse::SetNotificationEvent(a,first),"register first consumer");
+      |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~
+In file included from tests/unit/raw_input_notification_tests.cpp:4:
+tests/unit/../../src/raw_input.cpp:499:6: note: declared here
+  499 | void SetNotificationEvent(HANDLE event) {
+      |      ^~~~~~~~~~~~~~~~~~~~
+tests/unit/raw_input_notification_tests.cpp:13:40: error: invalid use of void expression
+   13 |  require(rawmouse::SetNotificationEvent(a,first),"register first consumer");
+      |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~
+tests/unit/raw_input_notification_tests.cpp:14:41: error: invalid conversion from ‘int’ to ‘HANDLE’ {aka ‘void*’} [-fpermissive]
+   14 |  require(rawmouse::SetNotificationEvent(b,second),"register second consumer");
+      |                                         ^
+      |                                         |
+      |                                         int
+tests/unit/raw_input_notification_tests.cpp:14:40: error: too many arguments to function ‘void rawmouse::SetNotificationEvent(HANDLE)’
+   14 |  require(rawmouse::SetNotificationEvent(b,second),"register second consumer");
+      |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~
+tests/unit/../../src/raw_input.cpp:499:6: note: declared here
+  499 | void SetNotificationEvent(HANDLE event) {
+      |      ^~~~~~~~~~~~~~~~~~~~
+tests/unit/raw_input_notification_tests.cpp:14:40: error: invalid use of void expression
+   14 |  require(rawmouse::SetNotificationEvent(b,second),"register second consumer");
+      |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~
+tests/unit/raw_input_notification_tests.cpp:18:41: error: invalid conversion from ‘int’ to ‘HANDLE’ {aka ‘void*’} [-fpermissive]
+   18 |  require(rawmouse::SetNotificationEvent(a,nullptr),"unregister first");
+      |                                         ^
+      |                                         |
+      |                                         int
+tests/unit/raw_input_notification_tests.cpp:18:40: error: too many arguments to function ‘void rawmouse::SetNotificationEvent(HANDLE)’
+   18 |  require(rawmouse::SetNotificationEvent(a,nullptr),"unregister first");
+      |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+tests/unit/../../src/raw_input.cpp:499:6: note: declared here
+  499 | void SetNotificationEvent(HANDLE event) {
+      |      ^~~~~~~~~~~~~~~~~~~~
+tests/unit/raw_input_notification_tests.cpp:18:40: error: invalid use of void expression
+   18 |  require(rawmouse::SetNotificationEvent(a,nullptr),"unregister first");
+      |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+tests/unit/raw_input_notification_tests.cpp:21:42: error: invalid conversion from ‘int’ to ‘HANDLE’ {aka ‘void*’} [-fpermissive]
+   21 |  require(!rawmouse::SetNotificationEvent(b,first),"duplicate failure reported");
+      |                                          ^
+      |                                          |
+      |                                          int
+tests/unit/raw_input_notification_tests.cpp:21:41: error: too many arguments to function ‘void rawmouse::SetNotificationEvent(HANDLE)’
+   21 |  require(!rawmouse::SetNotificationEvent(b,first),"duplicate failure reported");
+      |           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~
+tests/unit/../../src/raw_input.cpp:499:6: note: declared here
+  499 | void SetNotificationEvent(HANDLE event) {
+      |      ^~~~~~~~~~~~~~~~~~~~
+tests/unit/raw_input_notification_tests.cpp:21:41: error: could not convert ‘rawmouse::SetNotificationEvent(((HANDLE)((long int)b)))’ from ‘void’ to ‘bool’
+   21 |  require(!rawmouse::SetNotificationEvent(b,first),"duplicate failure reported");
+      |           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~
+      |                                         |
+      |                                         void
+tests/unit/raw_input_notification_tests.cpp:21:41: error: in argument to unary !

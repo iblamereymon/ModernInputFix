@@ -1,0 +1,46 @@
+PASS: physical-device ownership, absolute epochs and native/WOW64 bounded batch decoding
+PASS: schema 1/2 compatibility, finite multiplier bounds and effective module settings
+PASS: target-window DPI scope restores caller context and honors disable
+PASS: cursor ownership, negative origin, no redundant clip and preservation of foreign confinement
+PASS: concurrent target publication, capture-owned cursor metrics and negative screen origin
+PASS: neutral native scalar, independent/linked multipliers, existing correction and nonfinite rejection
+PASS: DirectInput contract identity
+PASS: DirectInput contract unicode
+PASS: DirectInput contract format
+PASS: DirectInput contract buffered
+PASS: DirectInput contract failed_property
+PASS: DirectInput contract acquired_format
+PASS: DirectInput contract failed_format
+PASS: DirectInput contract failed_buffer
+PASS: DirectInput contract focus_acquire
+PASS: DirectInput contract focus_epoch
+PASS: DirectInput contract native_failure
+PASS: DirectInput contract native_flags
+PASS: DirectInput contract caps_fallback
+PASS: DirectInput contract fallback_disabled
+PASS: DirectInput contract slots
+PASS: DirectInput contract proxy_threads
+PASS: hot plug, focus epoch, disabled consumer, latch and Raw Input queue ownership/fallback
+PASS: continuation wheel_screen
+PASS: continuation wheel_both
+PASS: continuation wheel_client_independent
+PASS: continuation wheel_small_negative
+PASS: continuation cursor_retry
+PASS: continuation post_diagnostic
+PASS: continuation failed_down_double
+PASS: continuation foreground_reacquire
+PASS: continuation epoch_reacquire
+PASS: continuation poll_focus
+PASS: continuation poll_capture
+PASS: continuation fault_reacquire
+PASS: continuation native_target
+PASS: continuation inactive_target
+PASS: continuation native_setters
+PASS: continuation lost_setter
+PASS: continuation idempotent_acquire
+PASS: continuation fault_acquire_error
+PASS: continuation fault_no_fallback
+PASS: continuation data_focus
+PASS: continuation data_capture_failure
+PASS: continuation secondary_acquire_fail
+PASS: 47 feature scenario invocations

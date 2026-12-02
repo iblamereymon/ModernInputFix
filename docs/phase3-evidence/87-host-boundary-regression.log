@@ -1,0 +1,8 @@
+PASS: neutral native scalar, independent/linked multipliers, existing correction and nonfinite rejection
+EXPECTED RED: Windows host-test build selected native patch APIs without explicit boundary.
+build/host-boundary/sensitivity-missing-boundary.cpp:35:10: fatal error: tlhelp32.h: No such file or directory
+   35 | #include <tlhelp32.h>
+      |          ^~~~~~~~~~~~
+compilation terminated.
+
+PASS: explicit host boundary under simulated _WIN32 preprocessor; not actual MSVC execution

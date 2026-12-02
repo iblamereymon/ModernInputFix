@@ -1,0 +1,15 @@
+{
+  "host": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "python": "3.12.14",
+  "gcc": "14.2.0",
+  "tools": {
+    "msbuild": "unavailable",
+    "cl": "unavailable",
+    "wine": "unavailable",
+    "i686-w64-mingw32-g++": "unavailable",
+    "g++": "/usr/bin/g++",
+    "python3": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3"
+  },
+  "native_windows_or_game_tests": "NOT RUN",
+  "ci_execution": "NOT RUN"
+}

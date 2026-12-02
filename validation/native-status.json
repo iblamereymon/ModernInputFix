@@ -1,0 +1,20 @@
+[
+  {
+    "tool": "run_native_startup_smoke",
+    "exit_code": 2,
+    "status": "NOT RUN",
+    "output": "NOT RUN: native Windows/MSVC required; no boundary doubles used by this command\n"
+  },
+  {
+    "tool": "run_native_input_smoke",
+    "exit_code": 2,
+    "status": "NOT RUN",
+    "output": "NOT RUN: native Windows/MSVC required; no boundary doubles used by this command\n"
+  },
+  {
+    "tool": "run_native_directinput_smoke",
+    "exit_code": 2,
+    "status": "NOT RUN",
+    "output": "NOT RUN: actual Windows/MSVC required\n"
+  }
+]

@@ -1,0 +1,17 @@
+Test project /workspace/scratch/dcd3add4b73f/baseline-check/build/host
+    Start 1: run_p1_tests
+1/6 Test #1: run_p1_tests .....................   Passed    6.95 sec
+    Start 2: run_tests
+2/6 Test #2: run_tests ........................   Passed    2.70 sec
+    Start 3: run_integrity_tests
+3/6 Test #3: run_integrity_tests ..............   Passed    5.99 sec
+    Start 4: verify_p1_regressions
+4/6 Test #4: verify_p1_regressions ............   Passed    3.25 sec
+    Start 5: verify_integrity_mutations
+5/6 Test #5: verify_integrity_mutations .......   Passed    2.44 sec
+    Start 6: verify_baseline
+6/6 Test #6: verify_baseline ..................   Passed    0.03 sec
+
+100% tests passed out of 6
+
+Total Test time (real) =  21.37 sec

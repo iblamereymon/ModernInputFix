@@ -1,0 +1,13 @@
+Test project /workspace/scratch/dcd3add4b73f/ModernInputFix/build/host
+    Start 1: run_p1_tests
+1/4 Test #1: run_p1_tests .....................   Passed    5.93 sec
+    Start 2: run_tests
+2/4 Test #2: run_tests ........................   Passed    0.94 sec
+    Start 3: verify_p1_regressions
+3/4 Test #3: verify_p1_regressions ............   Passed    3.02 sec
+    Start 4: verify_baseline
+4/4 Test #4: verify_baseline ..................   Passed    0.04 sec
+
+100% tests passed out of 4
+
+Total Test time (real) =   9.92 sec

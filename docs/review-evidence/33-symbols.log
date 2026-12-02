@@ -1,0 +1,7 @@
+6aec1200 t ___DllMainCRTStartup
+6aec13b0 T _DllMainCRTStartup@12
+6aec1b20 T _DllMain@12
+6aec3aa0 T __ZN10inputclock10InitializeEv
+6aec3af0 T __ZN10inputclock11MicrosSinceExPx
+6aec9f70 T _MH_Initialize@0
+6af16148 b __ZN10inputclock12_GLOBAL__N_116g_ticksPerSecondE

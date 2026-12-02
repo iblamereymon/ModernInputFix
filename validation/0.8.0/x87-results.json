@@ -1,0 +1,111 @@
+{
+  "scope": "Execute independently assembled x86 camera fragments with production-planned scalar redirects. Not Windows/GTA execution.",
+  "execution": "QEMU i386 user-mode emulation",
+  "cases": 1000,
+  "status": "PASS",
+  "results": [
+    {
+      "command": [
+        "as",
+        "--32",
+        "tests/fixtures/camera_mouse_blocks.S",
+        "-o",
+        "/workspace/ModernInputFix/build/x87-execution/fragments.o"
+      ],
+      "exit_code": 0,
+      "output": ""
+    },
+    {
+      "command": [
+        "objcopy",
+        "-O",
+        "binary",
+        "-j",
+        ".rodata",
+        "/workspace/ModernInputFix/build/x87-execution/fragments.o",
+        "/workspace/ModernInputFix/build/x87-execution/fragments.bin"
+      ],
+      "exit_code": 0,
+      "output": ""
+    },
+    {
+      "command": [
+        "g++",
+        "-std=c++17",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Werror",
+        "-DMIF_HOST_TESTING=1",
+        "-D_M_IX86=1",
+        "-Isrc",
+        "-Itests/support",
+        "tests/unit/camera_native_dataset.cpp",
+        "src/sensitivity_fix.cpp",
+        "src/logger.cpp",
+        "vendor/minhook/src/hde/hde32.c",
+        "-o",
+        "/workspace/ModernInputFix/build/x87-execution/dataset"
+      ],
+      "exit_code": 0,
+      "output": ""
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/x87-execution/dataset",
+        "/workspace/ModernInputFix/build/x87-execution/fragments.bin",
+        "/workspace/ModernInputFix/build/x87-execution/cases.bin"
+      ],
+      "exit_code": 0,
+      "output": "PASS: 1000 x87 fixture cases generated through production planner, cell targets, transactional apply/restore\n"
+    },
+    {
+      "command": [
+        "gcc",
+        "-m32",
+        "-std=c11",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-ffreestanding",
+        "-fno-builtin",
+        "-fno-stack-protector",
+        "-fno-pic",
+        "-fno-pie",
+        "-fomit-frame-pointer",
+        "-nostdlib",
+        "-static",
+        "-no-pie",
+        "tests/integration/linux_x87_runner.c",
+        "tests/integration/linux_x87_entry.S",
+        "-o",
+        "/workspace/ModernInputFix/build/x87-execution/runner.elf"
+      ],
+      "exit_code": 0,
+      "output": ""
+    },
+    {
+      "native_attempt": "unsupported ELF32 execution",
+      "error": "[Errno 8] Exec format error: '/workspace/ModernInputFix/build/x87-execution/runner.elf'"
+    },
+    {
+      "command": [
+        "/workspace/tooling/qemu/qemu-i386",
+        "--version"
+      ],
+      "exit_code": 0,
+      "output": "qemu-i386 version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)\nCopyright (c) 2003-2025 Fabrice Bellard and the QEMU Project developers\n"
+    },
+    {
+      "command": [
+        "/workspace/tooling/qemu/qemu-i386",
+        "/workspace/ModernInputFix/build/x87-execution/runner.elf",
+        "/workspace/ModernInputFix/build/x87-execution/cases.bin"
+      ],
+      "exit_code": 0,
+      "output": "PASS: x86/x87 fixture instructions and production-planned operands; NOT Windows/GTA\n"
+    }
+  ]
+}

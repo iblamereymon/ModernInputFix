@@ -1,0 +1,117 @@
+[
+  {
+    "path": ".github/workflows/ci.yml",
+    "change": "modified",
+    "sha256": "7ae412230d1e66d08c52f4f8b7969c7a33aeca2443978c820ca4f091c708771d"
+  },
+  {
+    "path": "CMakeLists.txt",
+    "change": "modified",
+    "sha256": "72b1235dffe274fe839183bbe9facf7fdea1b13a8edffdf956ef14b6c7bade91"
+  },
+  {
+    "path": "src/camera_probe.h",
+    "change": "added",
+    "sha256": "19cce6995961b8bb7aa4b297cfe93b822ee1791ba4fb6f2074c69ca739101896"
+  },
+  {
+    "path": "src/clock.cpp",
+    "change": "modified",
+    "sha256": "b382a4b91ec0715030cd288f61e6d8b0629161fee3710b9a8a86587eb339bf52"
+  },
+  {
+    "path": "src/config.cpp",
+    "change": "modified",
+    "sha256": "4149c4a2f9d3645d39d404bfe43e3461fb34ba74c3f4b4e117a6eb126a3ba66a"
+  },
+  {
+    "path": "src/config.h",
+    "change": "modified",
+    "sha256": "9b244787536b61d07ab624293986399836882cd7240696dfc4681faf4bb187a5"
+  },
+  {
+    "path": "src/input_timing.h",
+    "change": "added",
+    "sha256": "cc07c3cecf04f5ae09e6088acb3a05988788577e97b138da2f29e64632bfa0d3"
+  },
+  {
+    "path": "src/latency_metrics.h",
+    "change": "added",
+    "sha256": "6da9c3e91b0239522f47bf6f9298dae9a960c2c7fe9379cae611d473fa68292b"
+  },
+  {
+    "path": "src/logger.cpp",
+    "change": "modified",
+    "sha256": "b351e1d4e00bddb952bcd728bd03693834a940a5a86ef3a48569e147318ab820"
+  },
+  {
+    "path": "src/logger.h",
+    "change": "modified",
+    "sha256": "dbae9d8e324df84b39e669fe5bf7ec3172d5dac5be1795b6379099604ae4e83e"
+  },
+  {
+    "path": "src/logger_windows.cpp",
+    "change": "modified",
+    "sha256": "349d89594c018e91466ddb40715e9e32ec2c13bdfb012584f7c15d78c4ed8f1e"
+  },
+  {
+    "path": "src/mouse_device.cpp",
+    "change": "modified",
+    "sha256": "75c25679878ec5322fef2f79b4b715eafe2f3a9672468fa477bc1682338c9f61"
+  },
+  {
+    "path": "src/raw_input.cpp",
+    "change": "modified",
+    "sha256": "51b4c73a0f0e7adf425dabd85aa0ff2049e11b5bb61babbd34bb9947f77a26bb"
+  },
+  {
+    "path": "src/sensitivity_fix.cpp",
+    "change": "modified",
+    "sha256": "8d7645ee2e37e5793fafd7b8f5fa419c46c8cefc1b40a0c6f85b987f00ad4f32"
+  },
+  {
+    "path": "src/sensitivity_fix.h",
+    "change": "modified",
+    "sha256": "25c2c25f5d1b38bcbaa7aea4ab6d358749833ec8980e14b21108e55ec0059892"
+  },
+  {
+    "path": "src/version.h",
+    "change": "modified",
+    "sha256": "74a0021292d83344cb91d5026cc4f28fceb1fc67c9a516b17c6c48bb0a2332df"
+  },
+  {
+    "path": "tests/benchmarks/pipeline_benchmark.cpp",
+    "change": "added",
+    "sha256": "df72252ee042fe5033a7a2e86010d6a81ffa3098ed6d363416270e71ba9563b9"
+  },
+  {
+    "path": "tests/support/windows.h",
+    "change": "modified",
+    "sha256": "0015024518efd826adf7e8dc94eb0fc80768e2aa0ea88bd025c27085d4b1e344"
+  },
+  {
+    "path": "tests/unit/advanced_input_tests.cpp",
+    "change": "added",
+    "sha256": "8c138cd055eee61120d57c40e868f9d4f4cd66814609b95a78331c91ce39f6bc"
+  },
+  {
+    "path": "tests/unit/camera_probe_tests.cpp",
+    "change": "added",
+    "sha256": "c70554c49e118fa3f638eb150eead257be13776a123ab823e4f74ddf0e6b34fc"
+  },
+  {
+    "path": "tests/unit/clock_timing_tests.cpp",
+    "change": "added",
+    "sha256": "826b9c4546d043febb4738466ae78a21d9c1fb6143aede97a13f81b75c759f91"
+  },
+  {
+    "path": "tools/run_060_benchmark.py",
+    "change": "added",
+    "sha256": "0e2b803ae9034dca5fc3e50e911a2676c57e185178fc831e7f404a604f867957"
+  },
+  {
+    "path": "tools/run_advanced_tests.py",
+    "change": "added",
+    "sha256": "281a6035790a6d3e7e16e071faceb4929c612c91352ca4ee4631d0a7a4fd35c2"
+  }
+]

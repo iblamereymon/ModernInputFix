@@ -1,0 +1,5 @@
+FAIL: only valid Raw immediate reads may activate sensitivity (host has no patch memory)
+FAIL: only valid Raw immediate reads may activate sensitivity (host has no patch memory)
+FAIL: only valid Raw immediate reads may activate sensitivity (host has no patch memory)
+FAIL: only valid Raw immediate reads may activate sensitivity (host has no patch memory)
+PASS: critical hotfix sensitivity_valid

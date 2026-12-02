@@ -1,0 +1,259 @@
+==================
+WARNING: ThreadSanitizer: data race (pid=14)
+  Write of size 4 at 0x55895fea5284 by main thread:
+    #0 legacy::RefreshTargetMetrics() /workspace/scratch/dcd3add4b73f/baseline-check/src/legacy_messages.cpp:107 (legacy-baseline-tsan+0x2894) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #1 legacy::SetTargetWindow(void*) /workspace/scratch/dcd3add4b73f/baseline-check/src/legacy_messages.cpp:92 (legacy-baseline-tsan+0x2743) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #2 main tests/unit/legacy_thread_tests.cpp:12 (legacy-baseline-tsan+0x33ab) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+
+  Previous read of size 4 at 0x55895fea5284 by thread T1:
+    #0 legacy::TrackCursor() /workspace/scratch/dcd3add4b73f/baseline-check/src/legacy_messages.cpp:122 (legacy-baseline-tsan+0x29bc) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #1 operator() tests/unit/legacy_thread_tests.cpp:11 (legacy-baseline-tsan+0x32f0) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #2 __invoke_impl<void, main()::<lambda()> > /usr/include/c++/14/bits/invoke.h:61 (legacy-baseline-tsan+0x3b0a) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #3 __invoke<main()::<lambda()> > /usr/include/c++/14/bits/invoke.h:96 (legacy-baseline-tsan+0x3a85) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #4 _M_invoke<0> /usr/include/c++/14/bits/std_thread.h:301 (legacy-baseline-tsan+0x39ea) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #5 operator() /usr/include/c++/14/bits/std_thread.h:308 (legacy-baseline-tsan+0x3994) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #6 _M_run /usr/include/c++/14/bits/std_thread.h:253 (legacy-baseline-tsan+0x394e) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #7 <null> <null> (libstdc++.so.6+0xe1223) (BuildId: 133b71e0013695cc7832680a74edb51008c4fc4c)
+
+  Location is global 'legacy::(anonymous namespace)::g_clientWidth' of size 4 at 0x55895fea5284 (legacy-baseline-tsan+0x24284)
+
+  Thread T1 (tid=16, running) created by main thread at:
+    #0 pthread_create ../../../../src/libsanitizer/tsan/tsan_interceptors_posix.cpp:1022 (libtsan.so.2+0x568a6) (BuildId: 99ef88596cb10a8ccf307fe1a9070f66a44b1624)
+    #1 std::thread::_M_start_thread(std::unique_ptr<std::thread::_State, std::default_delete<std::thread::_State> >, void (*)()) <null> (libstdc++.so.6+0xe12f8) (BuildId: 133b71e0013695cc7832680a74edb51008c4fc4c)
+    #2 main tests/unit/legacy_thread_tests.cpp:11 (legacy-baseline-tsan+0x3370) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+
+SUMMARY: ThreadSanitizer: data race /workspace/scratch/dcd3add4b73f/baseline-check/src/legacy_messages.cpp:107 in legacy::RefreshTargetMetrics()
+==================
+==================
+WARNING: ThreadSanitizer: data race (pid=14)
+  Write of size 4 at 0x55895fea5288 by main thread:
+    #0 legacy::RefreshTargetMetrics() /workspace/scratch/dcd3add4b73f/baseline-check/src/legacy_messages.cpp:108 (legacy-baseline-tsan+0x28d1) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #1 legacy::SetTargetWindow(void*) /workspace/scratch/dcd3add4b73f/baseline-check/src/legacy_messages.cpp:92 (legacy-baseline-tsan+0x2743) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #2 main tests/unit/legacy_thread_tests.cpp:12 (legacy-baseline-tsan+0x33ab) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+
+  Previous write of size 4 at 0x55895fea5288 by thread T1:
+    #0 legacy::RefreshTargetMetrics() /workspace/scratch/dcd3add4b73f/baseline-check/src/legacy_messages.cpp:108 (legacy-baseline-tsan+0x28d1) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #1 operator() tests/unit/legacy_thread_tests.cpp:11 (legacy-baseline-tsan+0x32f5) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #2 __invoke_impl<void, main()::<lambda()> > /usr/include/c++/14/bits/invoke.h:61 (legacy-baseline-tsan+0x3b0a) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #3 __invoke<main()::<lambda()> > /usr/include/c++/14/bits/invoke.h:96 (legacy-baseline-tsan+0x3a85) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #4 _M_invoke<0> /usr/include/c++/14/bits/std_thread.h:301 (legacy-baseline-tsan+0x39ea) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #5 operator() /usr/include/c++/14/bits/std_thread.h:308 (legacy-baseline-tsan+0x3994) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #6 _M_run /usr/include/c++/14/bits/std_thread.h:253 (legacy-baseline-tsan+0x394e) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #7 <null> <null> (libstdc++.so.6+0xe1223) (BuildId: 133b71e0013695cc7832680a74edb51008c4fc4c)
+
+  Location is global 'legacy::(anonymous namespace)::g_clientHeight' of size 4 at 0x55895fea5288 (legacy-baseline-tsan+0x24288)
+
+  Thread T1 (tid=16, running) created by main thread at:
+    #0 pthread_create ../../../../src/libsanitizer/tsan/tsan_interceptors_posix.cpp:1022 (libtsan.so.2+0x568a6) (BuildId: 99ef88596cb10a8ccf307fe1a9070f66a44b1624)
+    #1 std::thread::_M_start_thread(std::unique_ptr<std::thread::_State, std::default_delete<std::thread::_State> >, void (*)()) <null> (libstdc++.so.6+0xe12f8) (BuildId: 133b71e0013695cc7832680a74edb51008c4fc4c)
+    #2 main tests/unit/legacy_thread_tests.cpp:11 (legacy-baseline-tsan+0x3370) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+
+SUMMARY: ThreadSanitizer: data race /workspace/scratch/dcd3add4b73f/baseline-check/src/legacy_messages.cpp:108 in legacy::RefreshTargetMetrics()
+==================
+==================
+WARNING: ThreadSanitizer: data race (pid=14)
+  Write of size 1 at 0x55895fea5298 by main thread:
+    #0 legacy::RefreshTargetMetrics() /workspace/scratch/dcd3add4b73f/baseline-check/src/legacy_messages.cpp:111 (legacy-baseline-tsan+0x2900) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #1 legacy::SetTargetWindow(void*) /workspace/scratch/dcd3add4b73f/baseline-check/src/legacy_messages.cpp:92 (legacy-baseline-tsan+0x2743) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #2 main tests/unit/legacy_thread_tests.cpp:12 (legacy-baseline-tsan+0x33ab) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+
+  Previous write of size 1 at 0x55895fea5298 by thread T1:
+    #0 legacy::RefreshTargetMetrics() /workspace/scratch/dcd3add4b73f/baseline-check/src/legacy_messages.cpp:111 (legacy-baseline-tsan+0x2900) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #1 operator() tests/unit/legacy_thread_tests.cpp:11 (legacy-baseline-tsan+0x32f5) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #2 __invoke_impl<void, main()::<lambda()> > /usr/include/c++/14/bits/invoke.h:61 (legacy-baseline-tsan+0x3b0a) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #3 __invoke<main()::<lambda()> > /usr/include/c++/14/bits/invoke.h:96 (legacy-baseline-tsan+0x3a85) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #4 _M_invoke<0> /usr/include/c++/14/bits/std_thread.h:301 (legacy-baseline-tsan+0x39ea) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #5 operator() /usr/include/c++/14/bits/std_thread.h:308 (legacy-baseline-tsan+0x3994) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #6 _M_run /usr/include/c++/14/bits/std_thread.h:253 (legacy-baseline-tsan+0x394e) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #7 <null> <null> (libstdc++.so.6+0xe1223) (BuildId: 133b71e0013695cc7832680a74edb51008c4fc4c)
+
+  Location is global 'legacy::(anonymous namespace)::g_classWantsDoubleClicks' of size 1 at 0x55895fea5298 (legacy-baseline-tsan+0x24298)
+
+  Thread T1 (tid=16, running) created by main thread at:
+    #0 pthread_create ../../../../src/libsanitizer/tsan/tsan_interceptors_posix.cpp:1022 (libtsan.so.2+0x568a6) (BuildId: 99ef88596cb10a8ccf307fe1a9070f66a44b1624)
+    #1 std::thread::_M_start_thread(std::unique_ptr<std::thread::_State, std::default_delete<std::thread::_State> >, void (*)()) <null> (libstdc++.so.6+0xe12f8) (BuildId: 133b71e0013695cc7832680a74edb51008c4fc4c)
+    #2 main tests/unit/legacy_thread_tests.cpp:11 (legacy-baseline-tsan+0x3370) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+
+SUMMARY: ThreadSanitizer: data race /workspace/scratch/dcd3add4b73f/baseline-check/src/legacy_messages.cpp:111 in legacy::RefreshTargetMetrics()
+==================
+==================
+WARNING: ThreadSanitizer: data race (pid=14)
+  Write of size 4 at 0x55895fea51d8 by main thread:
+    #0 legacy::RefreshTargetMetrics() /workspace/scratch/dcd3add4b73f/baseline-check/src/legacy_messages.cpp:112 (legacy-baseline-tsan+0x291c) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #1 legacy::SetTargetWindow(void*) /workspace/scratch/dcd3add4b73f/baseline-check/src/legacy_messages.cpp:92 (legacy-baseline-tsan+0x2743) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #2 main tests/unit/legacy_thread_tests.cpp:12 (legacy-baseline-tsan+0x33ab) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+
+  Previous write of size 4 at 0x55895fea51d8 by thread T1:
+    #0 legacy::RefreshTargetMetrics() /workspace/scratch/dcd3add4b73f/baseline-check/src/legacy_messages.cpp:112 (legacy-baseline-tsan+0x291c) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #1 operator() tests/unit/legacy_thread_tests.cpp:11 (legacy-baseline-tsan+0x32f5) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #2 __invoke_impl<void, main()::<lambda()> > /usr/include/c++/14/bits/invoke.h:61 (legacy-baseline-tsan+0x3b0a) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #3 __invoke<main()::<lambda()> > /usr/include/c++/14/bits/invoke.h:96 (legacy-baseline-tsan+0x3a85) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #4 _M_invoke<0> /usr/include/c++/14/bits/std_thread.h:301 (legacy-baseline-tsan+0x39ea) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #5 operator() /usr/include/c++/14/bits/std_thread.h:308 (legacy-baseline-tsan+0x3994) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #6 _M_run /usr/include/c++/14/bits/std_thread.h:253 (legacy-baseline-tsan+0x394e) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #7 <null> <null> (libstdc++.so.6+0xe1223) (BuildId: 133b71e0013695cc7832680a74edb51008c4fc4c)
+
+  Location is global 'legacy::(anonymous namespace)::g_doubleClickTime' of size 4 at 0x55895fea51d8 (legacy-baseline-tsan+0x241d8)
+
+  Thread T1 (tid=16, running) created by main thread at:
+    #0 pthread_create ../../../../src/libsanitizer/tsan/tsan_interceptors_posix.cpp:1022 (libtsan.so.2+0x568a6) (BuildId: 99ef88596cb10a8ccf307fe1a9070f66a44b1624)
+    #1 std::thread::_M_start_thread(std::unique_ptr<std::thread::_State, std::default_delete<std::thread::_State> >, void (*)()) <null> (libstdc++.so.6+0xe12f8) (BuildId: 133b71e0013695cc7832680a74edb51008c4fc4c)
+    #2 main tests/unit/legacy_thread_tests.cpp:11 (legacy-baseline-tsan+0x3370) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+
+SUMMARY: ThreadSanitizer: data race /workspace/scratch/dcd3add4b73f/baseline-check/src/legacy_messages.cpp:112 in legacy::RefreshTargetMetrics()
+==================
+==================
+WARNING: ThreadSanitizer: data race (pid=14)
+  Write of size 4 at 0x55895fea51e0 by main thread:
+    #0 legacy::RefreshTargetMetrics() /workspace/scratch/dcd3add4b73f/baseline-check/src/legacy_messages.cpp:114 (legacy-baseline-tsan+0x295e) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #1 legacy::SetTargetWindow(void*) /workspace/scratch/dcd3add4b73f/baseline-check/src/legacy_messages.cpp:92 (legacy-baseline-tsan+0x2743) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #2 main tests/unit/legacy_thread_tests.cpp:12 (legacy-baseline-tsan+0x33ab) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+
+  Previous write of size 4 at 0x55895fea51e0 by thread T1:
+    #0 legacy::RefreshTargetMetrics() /workspace/scratch/dcd3add4b73f/baseline-check/src/legacy_messages.cpp:114 (legacy-baseline-tsan+0x295e) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #1 operator() tests/unit/legacy_thread_tests.cpp:11 (legacy-baseline-tsan+0x32f5) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #2 __invoke_impl<void, main()::<lambda()> > /usr/include/c++/14/bits/invoke.h:61 (legacy-baseline-tsan+0x3b0a) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #3 __invoke<main()::<lambda()> > /usr/include/c++/14/bits/invoke.h:96 (legacy-baseline-tsan+0x3a85) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #4 _M_invoke<0> /usr/include/c++/14/bits/std_thread.h:301 (legacy-baseline-tsan+0x39ea) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #5 operator() /usr/include/c++/14/bits/std_thread.h:308 (legacy-baseline-tsan+0x3994) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #6 _M_run /usr/include/c++/14/bits/std_thread.h:253 (legacy-baseline-tsan+0x394e) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #7 <null> <null> (libstdc++.so.6+0xe1223) (BuildId: 133b71e0013695cc7832680a74edb51008c4fc4c)
+
+  Location is global 'legacy::(anonymous namespace)::g_doubleClickHeight' of size 4 at 0x55895fea51e0 (legacy-baseline-tsan+0x241e0)
+
+  Thread T1 (tid=16, running) created by main thread at:
+    #0 pthread_create ../../../../src/libsanitizer/tsan/tsan_interceptors_posix.cpp:1022 (libtsan.so.2+0x568a6) (BuildId: 99ef88596cb10a8ccf307fe1a9070f66a44b1624)
+    #1 std::thread::_M_start_thread(std::unique_ptr<std::thread::_State, std::default_delete<std::thread::_State> >, void (*)()) <null> (libstdc++.so.6+0xe12f8) (BuildId: 133b71e0013695cc7832680a74edb51008c4fc4c)
+    #2 main tests/unit/legacy_thread_tests.cpp:11 (legacy-baseline-tsan+0x3370) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+
+SUMMARY: ThreadSanitizer: data race /workspace/scratch/dcd3add4b73f/baseline-check/src/legacy_messages.cpp:114 in legacy::RefreshTargetMetrics()
+==================
+==================
+WARNING: ThreadSanitizer: data race (pid=14)
+  Write of size 4 at 0x55895fea51d0 by main thread:
+    #0 legacy::SetTargetWindow(void*) /workspace/scratch/dcd3add4b73f/baseline-check/src/legacy_messages.cpp:90 (legacy-baseline-tsan+0x271b) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #1 main tests/unit/legacy_thread_tests.cpp:12 (legacy-baseline-tsan+0x33ab) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+
+  Previous read of size 4 at 0x55895fea51d0 by thread T1:
+    #0 legacy::TrackCursor() /workspace/scratch/dcd3add4b73f/baseline-check/src/legacy_messages.cpp:140 (legacy-baseline-tsan+0x2ae4) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #1 operator() tests/unit/legacy_thread_tests.cpp:11 (legacy-baseline-tsan+0x32f0) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #2 __invoke_impl<void, main()::<lambda()> > /usr/include/c++/14/bits/invoke.h:61 (legacy-baseline-tsan+0x3b0a) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #3 __invoke<main()::<lambda()> > /usr/include/c++/14/bits/invoke.h:96 (legacy-baseline-tsan+0x3a85) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #4 _M_invoke<0> /usr/include/c++/14/bits/std_thread.h:301 (legacy-baseline-tsan+0x39ea) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #5 operator() /usr/include/c++/14/bits/std_thread.h:308 (legacy-baseline-tsan+0x3994) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #6 _M_run /usr/include/c++/14/bits/std_thread.h:253 (legacy-baseline-tsan+0x394e) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #7 <null> <null> (libstdc++.so.6+0xe1223) (BuildId: 133b71e0013695cc7832680a74edb51008c4fc4c)
+
+  Location is global 'legacy::(anonymous namespace)::g_lastPostedX' of size 4 at 0x55895fea51d0 (legacy-baseline-tsan+0x241d0)
+
+  Thread T1 (tid=16, running) created by main thread at:
+    #0 pthread_create ../../../../src/libsanitizer/tsan/tsan_interceptors_posix.cpp:1022 (libtsan.so.2+0x568a6) (BuildId: 99ef88596cb10a8ccf307fe1a9070f66a44b1624)
+    #1 std::thread::_M_start_thread(std::unique_ptr<std::thread::_State, std::default_delete<std::thread::_State> >, void (*)()) <null> (libstdc++.so.6+0xe12f8) (BuildId: 133b71e0013695cc7832680a74edb51008c4fc4c)
+    #2 main tests/unit/legacy_thread_tests.cpp:11 (legacy-baseline-tsan+0x3370) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+
+SUMMARY: ThreadSanitizer: data race /workspace/scratch/dcd3add4b73f/baseline-check/src/legacy_messages.cpp:90 in legacy::SetTargetWindow(void*)
+==================
+==================
+WARNING: ThreadSanitizer: data race (pid=14)
+  Write of size 4 at 0x55895fea51d0 by thread T1:
+    #0 legacy::TrackCursor() /workspace/scratch/dcd3add4b73f/baseline-check/src/legacy_messages.cpp:143 (legacy-baseline-tsan+0x2b3c) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #1 operator() tests/unit/legacy_thread_tests.cpp:11 (legacy-baseline-tsan+0x32f0) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #2 __invoke_impl<void, main()::<lambda()> > /usr/include/c++/14/bits/invoke.h:61 (legacy-baseline-tsan+0x3b0a) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #3 __invoke<main()::<lambda()> > /usr/include/c++/14/bits/invoke.h:96 (legacy-baseline-tsan+0x3a85) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #4 _M_invoke<0> /usr/include/c++/14/bits/std_thread.h:301 (legacy-baseline-tsan+0x39ea) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #5 operator() /usr/include/c++/14/bits/std_thread.h:308 (legacy-baseline-tsan+0x3994) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #6 _M_run /usr/include/c++/14/bits/std_thread.h:253 (legacy-baseline-tsan+0x394e) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #7 <null> <null> (libstdc++.so.6+0xe1223) (BuildId: 133b71e0013695cc7832680a74edb51008c4fc4c)
+
+  Previous write of size 4 at 0x55895fea51d0 by main thread:
+    #0 legacy::SetTargetWindow(void*) /workspace/scratch/dcd3add4b73f/baseline-check/src/legacy_messages.cpp:90 (legacy-baseline-tsan+0x271b) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #1 main tests/unit/legacy_thread_tests.cpp:12 (legacy-baseline-tsan+0x33ab) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+
+  Location is global 'legacy::(anonymous namespace)::g_lastPostedX' of size 4 at 0x55895fea51d0 (legacy-baseline-tsan+0x241d0)
+
+  Thread T1 (tid=16, running) created by main thread at:
+    #0 pthread_create ../../../../src/libsanitizer/tsan/tsan_interceptors_posix.cpp:1022 (libtsan.so.2+0x568a6) (BuildId: 99ef88596cb10a8ccf307fe1a9070f66a44b1624)
+    #1 std::thread::_M_start_thread(std::unique_ptr<std::thread::_State, std::default_delete<std::thread::_State> >, void (*)()) <null> (libstdc++.so.6+0xe12f8) (BuildId: 133b71e0013695cc7832680a74edb51008c4fc4c)
+    #2 main tests/unit/legacy_thread_tests.cpp:11 (legacy-baseline-tsan+0x3370) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+
+SUMMARY: ThreadSanitizer: data race /workspace/scratch/dcd3add4b73f/baseline-check/src/legacy_messages.cpp:143 in legacy::TrackCursor()
+==================
+==================
+WARNING: ThreadSanitizer: data race (pid=14)
+  Write of size 4 at 0x55895fea51d4 by thread T1:
+    #0 legacy::TrackCursor() /workspace/scratch/dcd3add4b73f/baseline-check/src/legacy_messages.cpp:144 (legacy-baseline-tsan+0x2b64) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #1 operator() tests/unit/legacy_thread_tests.cpp:11 (legacy-baseline-tsan+0x32f0) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #2 __invoke_impl<void, main()::<lambda()> > /usr/include/c++/14/bits/invoke.h:61 (legacy-baseline-tsan+0x3b0a) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #3 __invoke<main()::<lambda()> > /usr/include/c++/14/bits/invoke.h:96 (legacy-baseline-tsan+0x3a85) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #4 _M_invoke<0> /usr/include/c++/14/bits/std_thread.h:301 (legacy-baseline-tsan+0x39ea) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #5 operator() /usr/include/c++/14/bits/std_thread.h:308 (legacy-baseline-tsan+0x3994) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #6 _M_run /usr/include/c++/14/bits/std_thread.h:253 (legacy-baseline-tsan+0x394e) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #7 <null> <null> (libstdc++.so.6+0xe1223) (BuildId: 133b71e0013695cc7832680a74edb51008c4fc4c)
+
+  Previous write of size 4 at 0x55895fea51d4 by main thread:
+    #0 legacy::SetTargetWindow(void*) /workspace/scratch/dcd3add4b73f/baseline-check/src/legacy_messages.cpp:91 (legacy-baseline-tsan+0x2734) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #1 main tests/unit/legacy_thread_tests.cpp:12 (legacy-baseline-tsan+0x33ab) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+
+  Location is global 'legacy::(anonymous namespace)::g_lastPostedY' of size 4 at 0x55895fea51d4 (legacy-baseline-tsan+0x241d4)
+
+  Thread T1 (tid=16, running) created by main thread at:
+    #0 pthread_create ../../../../src/libsanitizer/tsan/tsan_interceptors_posix.cpp:1022 (libtsan.so.2+0x568a6) (BuildId: 99ef88596cb10a8ccf307fe1a9070f66a44b1624)
+    #1 std::thread::_M_start_thread(std::unique_ptr<std::thread::_State, std::default_delete<std::thread::_State> >, void (*)()) <null> (libstdc++.so.6+0xe12f8) (BuildId: 133b71e0013695cc7832680a74edb51008c4fc4c)
+    #2 main tests/unit/legacy_thread_tests.cpp:11 (legacy-baseline-tsan+0x3370) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+
+SUMMARY: ThreadSanitizer: data race /workspace/scratch/dcd3add4b73f/baseline-check/src/legacy_messages.cpp:144 in legacy::TrackCursor()
+==================
+==================
+WARNING: ThreadSanitizer: data race (pid=14)
+  Write of size 4 at 0x55895fea5284 by thread T1:
+    #0 legacy::RefreshTargetMetrics() /workspace/scratch/dcd3add4b73f/baseline-check/src/legacy_messages.cpp:107 (legacy-baseline-tsan+0x2894) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #1 operator() tests/unit/legacy_thread_tests.cpp:11 (legacy-baseline-tsan+0x32f5) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #2 __invoke_impl<void, main()::<lambda()> > /usr/include/c++/14/bits/invoke.h:61 (legacy-baseline-tsan+0x3b0a) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #3 __invoke<main()::<lambda()> > /usr/include/c++/14/bits/invoke.h:96 (legacy-baseline-tsan+0x3a85) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #4 _M_invoke<0> /usr/include/c++/14/bits/std_thread.h:301 (legacy-baseline-tsan+0x39ea) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #5 operator() /usr/include/c++/14/bits/std_thread.h:308 (legacy-baseline-tsan+0x3994) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #6 _M_run /usr/include/c++/14/bits/std_thread.h:253 (legacy-baseline-tsan+0x394e) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #7 <null> <null> (libstdc++.so.6+0xe1223) (BuildId: 133b71e0013695cc7832680a74edb51008c4fc4c)
+
+  Previous write of size 4 at 0x55895fea5284 by main thread:
+    #0 legacy::RefreshTargetMetrics() /workspace/scratch/dcd3add4b73f/baseline-check/src/legacy_messages.cpp:107 (legacy-baseline-tsan+0x2894) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #1 legacy::SetTargetWindow(void*) /workspace/scratch/dcd3add4b73f/baseline-check/src/legacy_messages.cpp:92 (legacy-baseline-tsan+0x2743) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #2 main tests/unit/legacy_thread_tests.cpp:12 (legacy-baseline-tsan+0x33ab) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+
+  Location is global 'legacy::(anonymous namespace)::g_clientWidth' of size 4 at 0x55895fea5284 (legacy-baseline-tsan+0x24284)
+
+  Thread T1 (tid=16, running) created by main thread at:
+    #0 pthread_create ../../../../src/libsanitizer/tsan/tsan_interceptors_posix.cpp:1022 (libtsan.so.2+0x568a6) (BuildId: 99ef88596cb10a8ccf307fe1a9070f66a44b1624)
+    #1 std::thread::_M_start_thread(std::unique_ptr<std::thread::_State, std::default_delete<std::thread::_State> >, void (*)()) <null> (libstdc++.so.6+0xe12f8) (BuildId: 133b71e0013695cc7832680a74edb51008c4fc4c)
+    #2 main tests/unit/legacy_thread_tests.cpp:11 (legacy-baseline-tsan+0x3370) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+
+SUMMARY: ThreadSanitizer: data race /workspace/scratch/dcd3add4b73f/baseline-check/src/legacy_messages.cpp:107 in legacy::RefreshTargetMetrics()
+==================
+==================
+WARNING: ThreadSanitizer: data race (pid=14)
+  Write of size 4 at 0x55895fea51dc by main thread:
+    #0 legacy::RefreshTargetMetrics() /workspace/scratch/dcd3add4b73f/baseline-check/src/legacy_messages.cpp:113 (legacy-baseline-tsan+0x293d) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #1 legacy::SetTargetWindow(void*) /workspace/scratch/dcd3add4b73f/baseline-check/src/legacy_messages.cpp:92 (legacy-baseline-tsan+0x2743) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #2 main tests/unit/legacy_thread_tests.cpp:12 (legacy-baseline-tsan+0x33ab) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+
+  Previous write of size 4 at 0x55895fea51dc by thread T1:
+    #0 legacy::RefreshTargetMetrics() /workspace/scratch/dcd3add4b73f/baseline-check/src/legacy_messages.cpp:113 (legacy-baseline-tsan+0x293d) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #1 operator() tests/unit/legacy_thread_tests.cpp:11 (legacy-baseline-tsan+0x32f5) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #2 __invoke_impl<void, main()::<lambda()> > /usr/include/c++/14/bits/invoke.h:61 (legacy-baseline-tsan+0x3b0a) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #3 __invoke<main()::<lambda()> > /usr/include/c++/14/bits/invoke.h:96 (legacy-baseline-tsan+0x3a85) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #4 _M_invoke<0> /usr/include/c++/14/bits/std_thread.h:301 (legacy-baseline-tsan+0x39ea) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #5 operator() /usr/include/c++/14/bits/std_thread.h:308 (legacy-baseline-tsan+0x3994) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #6 _M_run /usr/include/c++/14/bits/std_thread.h:253 (legacy-baseline-tsan+0x394e) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+    #7 <null> <null> (libstdc++.so.6+0xe1223) (BuildId: 133b71e0013695cc7832680a74edb51008c4fc4c)
+
+  Location is global 'legacy::(anonymous namespace)::g_doubleClickWidth' of size 4 at 0x55895fea51dc (legacy-baseline-tsan+0x241dc)
+
+  Thread T1 (tid=16, running) created by main thread at:
+    #0 pthread_create ../../../../src/libsanitizer/tsan/tsan_interceptors_posix.cpp:1022 (libtsan.so.2+0x568a6) (BuildId: 99ef88596cb10a8ccf307fe1a9070f66a44b1624)
+    #1 std::thread::_M_start_thread(std::unique_ptr<std::thread::_State, std::default_delete<std::thread::_State> >, void (*)()) <null> (libstdc++.so.6+0xe12f8) (BuildId: 133b71e0013695cc7832680a74edb51008c4fc4c)
+    #2 main tests/unit/legacy_thread_tests.cpp:11 (legacy-baseline-tsan+0x3370) (BuildId: 971cb98313d99309f2ebc2a7fdb4d229656d47c4)
+
+SUMMARY: ThreadSanitizer: data race /workspace/scratch/dcd3add4b73f/baseline-check/src/legacy_messages.cpp:113 in legacy::RefreshTargetMetrics()
+==================
+ThreadSanitizer: reported 10 warnings
+baseline cursor TSan exit_code=66

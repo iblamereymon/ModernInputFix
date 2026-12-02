@@ -1,0 +1,10 @@
+FAIL: foreground WM_INPUT cleanup required even on read failure
+wm_cleanup exit_code=1
+FAIL: truncated mouse payload must be diagnosed, not accepted as zero movement
+short_mouse exit_code=1
+FAIL: header size beyond returned bytes rejected
+bad_packet_size exit_code=1
+PASS: acceptance
+valid_mouse exit_code=0
+FAIL: raw burst must yield and clean all handled messages before control processing
+bounded_burst exit_code=1

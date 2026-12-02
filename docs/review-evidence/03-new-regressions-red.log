@@ -1,0 +1,6 @@
+FAIL: reset clears both held and pending latch
+reset_latch exit_code=1
+FAIL: LONG chunks retain signed overflow remainder
+overflow_conservation exit_code=1
+FAIL: released slot cannot deliver stale movement
+inactive_take exit_code=1

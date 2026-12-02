@@ -1,0 +1,7 @@
+PASS: critical hotfix duplicate_arrival
+PASS: critical hotfix absolute_arrival
+PASS: critical hotfix registration_idempotent
+PASS: critical hotfix foreign_owner
+PASS: critical hotfix native_yield
+PASS: critical hotfix native_failure
+PASS: critical hotfix secondary_yield

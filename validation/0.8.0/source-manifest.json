@@ -1,0 +1,751 @@
+{
+  "version": "0.8.0-dev",
+  "scope": "Source/configuration/build/test/vendor files; complete package integrity is in SHA256SUMS",
+  "files": [
+    {
+      "path": ".github/release/README.txt",
+      "sha256": "4bcac856b50a7bd0a88635b830f09cb0a8a2d63d35d3880d0f24af9b590d50a5",
+      "bytes": 309
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "sha256": "11225408d4aa545135f54a3201989451e36b89fa77df957d53c4c283345aa04e",
+      "bytes": 6418
+    },
+    {
+      "path": "CMakeLists.txt",
+      "sha256": "7bd3ffa51f808d93fc6a9eaef6a38f9bb3a71d1386c5c7e96ddf74655233d3d6",
+      "bytes": 3766
+    },
+    {
+      "path": "LICENSE",
+      "sha256": "2e42a5bee0004ca202e05830b271052eaa331be4d917a024f78ddec8c32ba671",
+      "bytes": 1095
+    },
+    {
+      "path": "ModernInputFix.ini",
+      "sha256": "35da9f4f49e6a9cc3e7b5102e0352a5720a293191815742636c82a79356e2c46",
+      "bytes": 1066
+    },
+    {
+      "path": "ModernInputFix.testing.ini",
+      "sha256": "6bbaf39ff8900921d4c2551475829539aff8f6306fa212026e462684a94bdfc2",
+      "bytes": 1168
+    },
+    {
+      "path": "cmake/toolchains/mingw-i686.cmake",
+      "sha256": "54a0e6fb456c4d779c6fd7e9cd1a5eea51d178699b796dcb15d87ce8b7870f5c",
+      "bytes": 1149
+    },
+    {
+      "path": "src/HighPollingRateFix.cpp",
+      "sha256": "99bb0c379935458dd1c11713b8f0b83073caae303ac2bf72f7888f8378694aa7",
+      "bytes": 10557
+    },
+    {
+      "path": "src/HighPollingRateFix.rc",
+      "sha256": "9d46f96166bfb00a4878c32d2f35028578c9cd301bd50e04f0b9316c2327c6c2",
+      "bytes": 1084
+    },
+    {
+      "path": "src/HighPollingRateFix.vcxproj",
+      "sha256": "2d2ab21e559ab0bdeef5f57e324d5c2fdbbeccd5d2c3618fac55a4831b0a0706",
+      "bytes": 7409
+    },
+    {
+      "path": "src/HighPollingRateFix.vcxproj.filters",
+      "sha256": "15eeb2c9c529e8a8dddc7777311544e21b6415ff0bd921951e5198231221276d",
+      "bytes": 1512
+    },
+    {
+      "path": "src/buffer_policy.h",
+      "sha256": "85d33eb17710ca4f344fc10eb52743936d19590dad1cc2523ada1a5c160a4a0d",
+      "bytes": 1088
+    },
+    {
+      "path": "src/camera_flow_contract.h",
+      "sha256": "949fa16123ad6c69182cea233a61ce4a7e93278490180b6aa97f092c9f129a7d",
+      "bytes": 8573
+    },
+    {
+      "path": "src/camera_operand_plan.h",
+      "sha256": "07fe10f607c7fcf76e15e4681e546ffbda1fb974163216e9ee33c86f0f081bd7",
+      "bytes": 3413
+    },
+    {
+      "path": "src/camera_probe.h",
+      "sha256": "098564b60d15a9abc83e0f7ffc01d374ff6e253c204156e21465fe6f65a24251",
+      "bytes": 3654
+    },
+    {
+      "path": "src/camera_sensitivity.h",
+      "sha256": "0081621d2811fb05cd88f7b639fae7390155feaa8a9562f25866b5b7438e3d93",
+      "bytes": 1189
+    },
+    {
+      "path": "src/clock.cpp",
+      "sha256": "b382a4b91ec0715030cd288f61e6d8b0629161fee3710b9a8a86587eb339bf52",
+      "bytes": 990
+    },
+    {
+      "path": "src/clock.h",
+      "sha256": "40263b6fd5b22d9645111f66922403ac1084691aa932687dcd28e9ea1b86f6c2",
+      "bytes": 371
+    },
+    {
+      "path": "src/config.cpp",
+      "sha256": "bbbd3c76cfe4980f4ad764ada76f81d790a5cfcdfc6667e7fadd9b330ee0e981",
+      "bytes": 6126
+    },
+    {
+      "path": "src/config.h",
+      "sha256": "d87d85982747ebe8bc0a62d834cca8e16023bd4e3dc75f7c0c7c2718f27dc564",
+      "bytes": 1150
+    },
+    {
+      "path": "src/cursor_fix.cpp",
+      "sha256": "512a9988561df40ae8796926a481ab64c5e0a2a335cf564ce8460377e0a826cb",
+      "bytes": 3600
+    },
+    {
+      "path": "src/cursor_fix.h",
+      "sha256": "f6c3dbb6fdd3f24b87945cfbe8fd4ecbe71be20ab65e07d08fbe29b2af17cec5",
+      "bytes": 229
+    },
+    {
+      "path": "src/device_manager.cpp",
+      "sha256": "6b6c4ec34ec6b7f615e5f2fb58e7caea424da48a0d82ee539fe3c6c7da68ba25",
+      "bytes": 4656
+    },
+    {
+      "path": "src/device_manager.h",
+      "sha256": "cb58d4cbf890e604e555545e2b115de6523c69cd77a68a128fad8eae2a833aa7",
+      "bytes": 1415
+    },
+    {
+      "path": "src/dpi_awareness.cpp",
+      "sha256": "8a9b5bce7e0ef509a48d5fac45fac6ba675d717c7d7c93bde2e686e3b9477c89",
+      "bytes": 5171
+    },
+    {
+      "path": "src/dpi_awareness.h",
+      "sha256": "d1983e72c9b9cebfa03808465f04d326d5ab1e57c6bff2b0b738b0eecf2ee57e",
+      "bytes": 1059
+    },
+    {
+      "path": "src/hooks.cpp",
+      "sha256": "3a3159e6b302b9dabcc108f095887b8178d1c3c331ae7e9e5248c0ac6b3b701c",
+      "bytes": 2444
+    },
+    {
+      "path": "src/hooks.h",
+      "sha256": "ada95f00f7f8a7fb1c2a6b51cbbde6dbb8306a0f19c072108a17cfad5282bd62",
+      "bytes": 387
+    },
+    {
+      "path": "src/input_timing.h",
+      "sha256": "613a0a751e5e667e221751aa4952cd6428eef7d0f4c6034ea46d948451600525",
+      "bytes": 1026
+    },
+    {
+      "path": "src/latency_metrics.h",
+      "sha256": "63b9a2879b13164ebcc2fbe42bf9b3b57df544cbbcf87f6df65fbc485b06662c",
+      "bytes": 3290
+    },
+    {
+      "path": "src/legacy_messages.cpp",
+      "sha256": "292c30ebc7313b979435cc3e7b97ac4d93e17bc133e05d97cf62a71843686c98",
+      "bytes": 10581
+    },
+    {
+      "path": "src/legacy_messages.h",
+      "sha256": "2c846d85bb0314a7120cb1ededdaca1ba6564d11c3deeb6f5a9aed860e67a7e2",
+      "bytes": 1219
+    },
+    {
+      "path": "src/logger.cpp",
+      "sha256": "c100f0665cf36e753fd2bc02f4629966ee785eb562021306a4aca5a9e537e69b",
+      "bytes": 7368
+    },
+    {
+      "path": "src/logger.h",
+      "sha256": "d063924e0c10e29d0a7ba5bec5ab416a2dcd72fbb32f375d1ade923b4bee504f",
+      "bytes": 2384
+    },
+    {
+      "path": "src/logger_windows.cpp",
+      "sha256": "7a296e2c5adf16eba25a5c00d0661e84b261b7b01cf08553cf9fefa5a8385458",
+      "bytes": 11215
+    },
+    {
+      "path": "src/mouse_device.cpp",
+      "sha256": "75c25679878ec5322fef2f79b4b715eafe2f3a9672468fa477bc1682338c9f61",
+      "bytes": 21188
+    },
+    {
+      "path": "src/mouse_device.h",
+      "sha256": "95532f990d59edf5c17b2bafe9a3492e5a358cfcf0bbc83d90f48a03db2a13a6",
+      "bytes": 4333
+    },
+    {
+      "path": "src/patch_transaction.h",
+      "sha256": "988905942cc68f67639d425b9f6867f3b824e240524c8f9d0db626384bb314ac",
+      "bytes": 2193
+    },
+    {
+      "path": "src/raw_buffer.cpp",
+      "sha256": "6cc04a8a5dd7b60c5929348ee3946fe55b8f3ca5ad4da63675b0fd6c48d04802",
+      "bytes": 2752
+    },
+    {
+      "path": "src/raw_buffer.h",
+      "sha256": "2c70783086979b60945677e1ec5208e12dbc1679658da4dc0fd15f896509aa04",
+      "bytes": 651
+    },
+    {
+      "path": "src/raw_input.cpp",
+      "sha256": "11b190a24863cbff4ea47af645483ed8f8511a455c33acb2dbd040742da45081",
+      "bytes": 37851
+    },
+    {
+      "path": "src/raw_input.h",
+      "sha256": "efc3a1f3d0673915e0056e22e8e4c9ad0130b6322e9736470aecdc6f38d2f2b6",
+      "bytes": 2011
+    },
+    {
+      "path": "src/raw_startup.cpp",
+      "sha256": "95e1bf59ebe0d5adab23efe8d8a063b46d21c9984cfc5193e8a97b035bf7f593",
+      "bytes": 2998
+    },
+    {
+      "path": "src/raw_startup.h",
+      "sha256": "aba38c31ef1d3786cceb5d1cadfae3f8985ead051e2db5c0f4ba13a43d900055",
+      "bytes": 738
+    },
+    {
+      "path": "src/resource.h",
+      "sha256": "b3adf106d95b8934f690943f2921308b90be5b766c4c8ba250c792de56400201",
+      "bytes": 13
+    },
+    {
+      "path": "src/runtime.cpp",
+      "sha256": "e3dc785507b0179977cbe581118d83c31da2d9904f1cbfc5c12498a2d44d7647",
+      "bytes": 1666
+    },
+    {
+      "path": "src/runtime.h",
+      "sha256": "b790a006ab5d4f1b18ccb27f69eb39a7728c4bf1d525db56830caf5335ea960c",
+      "bytes": 268
+    },
+    {
+      "path": "src/sensitivity_fix.cpp",
+      "sha256": "b551bb1f01c7c7bbd6e117c80b17be5cac0b87b7d0dd55008abb4157d60a8303",
+      "bytes": 15672
+    },
+    {
+      "path": "src/sensitivity_fix.h",
+      "sha256": "ac0050eaf87c1b4a54a021dee8ca772b58e40ce54bd4e8ab671e2c6ee8ef565e",
+      "bytes": 1614
+    },
+    {
+      "path": "src/thread_freeze.cpp",
+      "sha256": "bcf72fdf88e0144a3fa48fab44834b6e63e5cc577e8a06a446ba51fb657346fb",
+      "bytes": 966
+    },
+    {
+      "path": "src/thread_freeze.h",
+      "sha256": "f1a6ce914e2f7b4a888b9406a2c5eda6272b6012cfd5bb233dcf3fd88c47df45",
+      "bytes": 993
+    },
+    {
+      "path": "src/version.h",
+      "sha256": "a866454cb58a0a6092181badf1f82b8e755398f46fe1bc0e471b4494ea997cb4",
+      "bytes": 259
+    },
+    {
+      "path": "tests/README.md",
+      "sha256": "8b3338183918235a195ed95d676bb115dbc30164b84dbb9777448d9c84feaf7b",
+      "bytes": 3574
+    },
+    {
+      "path": "tests/benchmarks/core_benchmark.cpp",
+      "sha256": "497371876617abfe6810b4ab1661bc4ef56b9e3bae65a613113b8922a3c0867f",
+      "bytes": 3419
+    },
+    {
+      "path": "tests/benchmarks/device_cache_benchmark.cpp",
+      "sha256": "84982a7afe8759f1dd77455cb9f803c9f87082cee1d964600a84d5e54309492c",
+      "bytes": 1159
+    },
+    {
+      "path": "tests/benchmarks/pipeline_benchmark.cpp",
+      "sha256": "2829fe7523be94e7da7f0babc74ed4d44f0179189115bf6ec8e6ec325ce4fa79",
+      "bytes": 5445
+    },
+    {
+      "path": "tests/benchmarks/raw_decoder_benchmark.cpp",
+      "sha256": "f079567b640887d0aca607909637c9f5776946e2a37d0704e22ac7f268c2eb83",
+      "bytes": 2229
+    },
+    {
+      "path": "tests/benchmarks/results-template.csv",
+      "sha256": "b1b610e044a0df85e8779cc7fb352ded06252e12eb9a060988802622aeab25f7",
+      "bytes": 511
+    },
+    {
+      "path": "tests/fixtures/camera_mouse_blocks.S",
+      "sha256": "363175906a92fbb9a7291111da62b7b3ec6dd58e54d43ee0608b7b0cb5bbe682",
+      "bytes": 3339
+    },
+    {
+      "path": "tests/integration/README.md",
+      "sha256": "d6b9f4e5004f06d71e438554923bd6122b42cb740b26f83954f15318616e517f",
+      "bytes": 506
+    },
+    {
+      "path": "tests/integration/linux_x87_entry.S",
+      "sha256": "793dc4270a53769774ba213cee814c385fff5028426d0d2374eb8b26f15dbb73",
+      "bytes": 581
+    },
+    {
+      "path": "tests/integration/linux_x87_runner.c",
+      "sha256": "efed342346c72171564652e89b11c8cdb721760c24c3a6195c8d243e03fc3d9c",
+      "bytes": 3492
+    },
+    {
+      "path": "tests/integration/windows_directinput_smoke.cpp",
+      "sha256": "d52fca178841c863f22a2d82f92685eca8d4e124579b8f3b207b40a7edb8a645",
+      "bytes": 2574
+    },
+    {
+      "path": "tests/integration/windows_input_smoke.cpp",
+      "sha256": "012cfccc2b455e3132d834ee9fb1e49fe397033d09efaa1f99f5b12b513ece6e",
+      "bytes": 2396
+    },
+    {
+      "path": "tests/integration/windows_startup_smoke.cpp",
+      "sha256": "3e53bb0e30ee34f17a53d9eac0941fc470cda8711804d0febdaa37a664dbf3d4",
+      "bytes": 1680
+    },
+    {
+      "path": "tests/p1/bootstrap_tests.cpp",
+      "sha256": "0f0df113931c4a931b39ef2dbac300ddb8a104a8625aa811f862aa6edd72f3d2",
+      "bytes": 4158
+    },
+    {
+      "path": "tests/p1/config_tests.cpp",
+      "sha256": "58738b720cd101d47d9109873e4b2e6bed103295f812d5d86c470fd99d9c0b12",
+      "bytes": 1799
+    },
+    {
+      "path": "tests/p1/hooks_tests.cpp",
+      "sha256": "86be13314b144c0189a24cac782e929ff2225b36de70936c275bf5a0f6abd931",
+      "bytes": 2786
+    },
+    {
+      "path": "tests/p1/logger_sink_tests.cpp",
+      "sha256": "36b1ff931f579efaf0b3a3927f2b3622228c8457ca6f99f6fc9c65f09455c756",
+      "bytes": 1437
+    },
+    {
+      "path": "tests/p1/logger_tests.cpp",
+      "sha256": "8ee2328135beb46bc6733e014ca5a6298f443323504a495d7280931ea6b38e5b",
+      "bytes": 765
+    },
+    {
+      "path": "tests/p1/proxy_boundary_stub.cpp",
+      "sha256": "dbf262ed213e5f93e438c65811b5ede3d85f40f312778248cc8b7c62800fbc59",
+      "bytes": 2574
+    },
+    {
+      "path": "tests/p1/raw_startup_tests.cpp",
+      "sha256": "59cf0b750e850f71d5fed4594da2e3039ef0bd33cf7d79a02657ea9e63055f5b",
+      "bytes": 2424
+    },
+    {
+      "path": "tests/p1/runtime_tests.cpp",
+      "sha256": "902e2e43067b1338c523404d7c51862c1c361601da8543d771882e016f20c6ac",
+      "bytes": 1280
+    },
+    {
+      "path": "tests/support/dinput.h",
+      "sha256": "6433f444129a20c626c957971727ddaae3624347f5fcf25496dc88e53e968aa5",
+      "bytes": 7259
+    },
+    {
+      "path": "tests/support/directinput_device_stub.h",
+      "sha256": "6cf6794b332db0a30192895259d2176e23813faf7b606b2a3c7a95c56c453e5a",
+      "bytes": 3351
+    },
+    {
+      "path": "tests/support/mouse_format_fixture.h",
+      "sha256": "39cf68ebb462419e1ebdd6b13fc32aa278d8d0e6aa5c5beba83240714c073028",
+      "bytes": 1021
+    },
+    {
+      "path": "tests/support/process.h",
+      "sha256": "bbe709957586572cacbd388165a5a6db9ebd92b77dee5b7f510496fdd11c79af",
+      "bytes": 365
+    },
+    {
+      "path": "tests/support/windows.h",
+      "sha256": "9538b22347a61858e0921d594272743dc6384a50a6317a04b79dc5386b449508",
+      "bytes": 19481
+    },
+    {
+      "path": "tests/support/windows_sync.cpp",
+      "sha256": "d122ba80d4f3be867de545b776303e6b4d5ffe64598667d08295feb2b9e205d3",
+      "bytes": 4644
+    },
+    {
+      "path": "tests/tooling/test_verify_pe.py",
+      "sha256": "2db301f58de79e43283d8880437663e08bc916f269b6de492d8bd62bfa7dd1d5",
+      "bytes": 1890
+    },
+    {
+      "path": "tests/unit/advanced_input_tests.cpp",
+      "sha256": "37050b183e201d49acaac5445ea53835a50e114a78b7e4d1180122df6d8b9c9c",
+      "bytes": 12259
+    },
+    {
+      "path": "tests/unit/buffer_policy_tests.cpp",
+      "sha256": "e11169390b090f4eb7228bc6bd9666618f50a931b0fb915eb3c418aeacd1f330",
+      "bytes": 1255
+    },
+    {
+      "path": "tests/unit/camera_080_tests.cpp",
+      "sha256": "454ba2bc27c91746590fa484c6ee1a34b2c4df1de69101b2c427a2a592610015",
+      "bytes": 3100
+    },
+    {
+      "path": "tests/unit/camera_engine_tests.cpp",
+      "sha256": "993dd945b80c0f6577fc6284d39e2b085062eca96b391aed87f9bbaa740e8c65",
+      "bytes": 2276
+    },
+    {
+      "path": "tests/unit/camera_flow_tests.cpp",
+      "sha256": "28f251e4dfe828a879fba5274ac5e402000354ee5093c62646332a8dd7e30117",
+      "bytes": 3092
+    },
+    {
+      "path": "tests/unit/camera_native_dataset.cpp",
+      "sha256": "982f4310848d03f653b93931f395aaf65c1d720dc86b9a67df0162ac13f9393a",
+      "bytes": 3149
+    },
+    {
+      "path": "tests/unit/camera_operand_plan_tests.cpp",
+      "sha256": "77144488fe1102f6afa6234e80a7f62087f6436961a4ff63f183ce9fddce794a",
+      "bytes": 2415
+    },
+    {
+      "path": "tests/unit/camera_probe_tests.cpp",
+      "sha256": "c70554c49e118fa3f638eb150eead257be13776a123ab823e4f74ddf0e6b34fc",
+      "bytes": 2048
+    },
+    {
+      "path": "tests/unit/clock_timing_tests.cpp",
+      "sha256": "826b9c4546d043febb4738466ae78a21d9c1fb6143aede97a13f81b75c759f91",
+      "bytes": 1006
+    },
+    {
+      "path": "tests/unit/config_v2_tests.cpp",
+      "sha256": "f0bff38d63408c30b3e5fe607c0590ff6faed62766ad6013575cc253c13a5b92",
+      "bytes": 993
+    },
+    {
+      "path": "tests/unit/continuation_tests.cpp",
+      "sha256": "1d1ae2e86045d73f26a37ee6063a4e77650f026c217a86c125b26b6f4b42f1cc",
+      "bytes": 11721
+    },
+    {
+      "path": "tests/unit/critical_hotfix_tests.cpp",
+      "sha256": "0ef68ade534c2ba60e9b5d985d6a56bb5e2b1c3bf2f610a8fec4985ab603b11d",
+      "bytes": 7426
+    },
+    {
+      "path": "tests/unit/cursor_clip_tests.cpp",
+      "sha256": "f9e1277e59f61c3656202e695d22a0ddb0f78607be69bf0e04681e084c1ab58f",
+      "bytes": 1061
+    },
+    {
+      "path": "tests/unit/dpi_initialization_tests.cpp",
+      "sha256": "6fa7aada2e39b41f04c5e0debc9919b6cf3998ccb38d70efe8e71091f693e498",
+      "bytes": 2440
+    },
+    {
+      "path": "tests/unit/dpi_scope_tests.cpp",
+      "sha256": "f8535d524e851d4331c0d778ec2f6cde56780b0a329f308756fc3637baa13919",
+      "bytes": 1385
+    },
+    {
+      "path": "tests/unit/input_precision_tests.cpp",
+      "sha256": "7d20be590cb867d1202fb9580ec99f82bef31815ab09bcbdd23955785883d664",
+      "bytes": 3841
+    },
+    {
+      "path": "tests/unit/integrated_camera_input_tests.cpp",
+      "sha256": "d3ec85065d427faab006e8847e650e67f40effc3f76c1274386a1b343a0e77e0",
+      "bytes": 2529
+    },
+    {
+      "path": "tests/unit/latency_tail_tests.cpp",
+      "sha256": "65ecbf298c71c57ed74e8d6d05e0544936f8a0fddd9b7ad9681fb2fbf240c348",
+      "bytes": 369
+    },
+    {
+      "path": "tests/unit/legacy_thread_tests.cpp",
+      "sha256": "812d408d2ebef0df95ab15550cc44515b52530268aff4e33ffbf83e35100327e",
+      "bytes": 1462
+    },
+    {
+      "path": "tests/unit/modules_tests.cpp",
+      "sha256": "be78904e96c84dd6c3c28413448a71e174c87031c2b1e200af76d42aeb9f7183",
+      "bytes": 2597
+    },
+    {
+      "path": "tests/unit/mouse_contract_tests.cpp",
+      "sha256": "b3062e745af6754eb7b98c6fa9162b196d65296068e9c906393847207ed31b77",
+      "bytes": 10613
+    },
+    {
+      "path": "tests/unit/mouse_notification_tests.cpp",
+      "sha256": "a2018d31c2384a1114b73b6abaf4e9dac5ae489a401998b58283c16d9cfc8a87",
+      "bytes": 2707
+    },
+    {
+      "path": "tests/unit/patch_transaction_tests.cpp",
+      "sha256": "e929d7bb412c0bbca8035979e4a795a758cb9d23ea2c0bc4ab031d396d28a82f",
+      "bytes": 1828
+    },
+    {
+      "path": "tests/unit/performance_tests.cpp",
+      "sha256": "1048f503836e27b54eb885b42d5c0861e78dd859c497ae904581cd07497e2afc",
+      "bytes": 3462
+    },
+    {
+      "path": "tests/unit/queue_filter_tests.cpp",
+      "sha256": "91b69a10d3e1c27f449cde1adfadee025868385010a08936c61924d96609b924",
+      "bytes": 383
+    },
+    {
+      "path": "tests/unit/raw_input_characterization.cpp",
+      "sha256": "e07061e4edaf0e6ccbe71099c834db841bcf5b7b36becc66f1ebd121d216ee3c",
+      "bytes": 11298
+    },
+    {
+      "path": "tests/unit/raw_input_concurrency_tests.cpp",
+      "sha256": "4059ff2c8307618f0c82a70ee4c970f6cbffcc214b1f8e0024d99d72104b69a7",
+      "bytes": 3560
+    },
+    {
+      "path": "tests/unit/raw_input_notification_tests.cpp",
+      "sha256": "f9b0981ba5d836b36f0b191a7a5af5bf4ad558d9fb567963ac84a4287717fce3",
+      "bytes": 3254
+    },
+    {
+      "path": "tests/unit/raw_modules_tests.cpp",
+      "sha256": "d2fb3f912415e7676be6fc9e178af7d0c83beaf550792ff0c43108c09c97ab7c",
+      "bytes": 4320
+    },
+    {
+      "path": "tests/unit/sensitivity_tests.cpp",
+      "sha256": "2165284a50b6d73b9f7d98027ad0dc0e908aa4eaf8c24fadc11d1767caec4f32",
+      "bytes": 1347
+    },
+    {
+      "path": "tests/unit/variable_camera_input_tests.cpp",
+      "sha256": "90250ebf9285809c806bb8298b40fd63eebce82e4b472d5fe2c8a33aed5a28c7",
+      "bytes": 3525
+    },
+    {
+      "path": "tools/build-mingw.sh",
+      "sha256": "82bddd60cc1341e8bd74a3b3d931e749e60f4f832a8e7d35df713afd061204bc",
+      "bytes": 452
+    },
+    {
+      "path": "tools/build-native-smokes-mingw.sh",
+      "sha256": "3ea85d20ba3eab51b675c2b08e01240e40a1ff494dc69f7a50671f951dabae03",
+      "bytes": 1379
+    },
+    {
+      "path": "tools/build-release.ps1",
+      "sha256": "cf4924b63548931447491aba3d019568fa2832f6bce0f35e29e38e71bf6bef1a",
+      "bytes": 530
+    },
+    {
+      "path": "tools/package-release.py",
+      "sha256": "49b7d90f5d8541a1cf215acab9bf07f5ca09c27d12fff3fa1eb1be1baf60c0d3",
+      "bytes": 3118
+    },
+    {
+      "path": "tools/run_060_benchmark.py",
+      "sha256": "0e2b803ae9034dca5fc3e50e911a2676c57e185178fc831e7f404a604f867957",
+      "bytes": 3260
+    },
+    {
+      "path": "tools/run_070_benchmarks.py",
+      "sha256": "6907c876d44b2c5b791294b4e916695a77549c44db5d4e95dea926d8f610a244",
+      "bytes": 3848
+    },
+    {
+      "path": "tools/run_070_tests.py",
+      "sha256": "001e70eb30e8e2dac964caf673b2b215c126ae24c11431af8960ca22e523038e",
+      "bytes": 2459
+    },
+    {
+      "path": "tools/run_080_benchmarks.py",
+      "sha256": "ba667c062c0c7268351f2953f3fcd28d772b5754ae82cae9e24d7f55835f2226",
+      "bytes": 4316
+    },
+    {
+      "path": "tools/run_080_tests.py",
+      "sha256": "4cd7182017f55b3a4b8e2573fb31155f102bf632ca08aa9e5b71c1b32c18a972",
+      "bytes": 2165
+    },
+    {
+      "path": "tools/run_advanced_tests.py",
+      "sha256": "281a6035790a6d3e7e16e071faceb4929c612c91352ca4ee4631d0a7a4fd35c2",
+      "bytes": 1759
+    },
+    {
+      "path": "tools/run_comparative_benchmark.py",
+      "sha256": "f3b25b6673d89c954c6cbd07cd65bc1d5035635057b748de5611d0f90f2db50d",
+      "bytes": 2217
+    },
+    {
+      "path": "tools/run_critical_tests.py",
+      "sha256": "2886f1dc38cbe775c5109fc83ed2175b8e99d69baafe28a9af8df172e774a5e8",
+      "bytes": 1400
+    },
+    {
+      "path": "tools/run_decoder_benchmark.py",
+      "sha256": "cc9c26caab24afb2ce94b0ae00315fda1027957afffe07f12315eade08a651c0",
+      "bytes": 652
+    },
+    {
+      "path": "tools/run_feature_tests.py",
+      "sha256": "df53cdec6fce1bb474ba5cc2f4f48ebf47df1a7564f48db8ad570a62108ca834",
+      "bytes": 3954
+    },
+    {
+      "path": "tools/run_integrity_tests.py",
+      "sha256": "3ddde5f6c79ca451c0bdc789ad4ce48a6eed401f07a3e79148375f0140dc6b9c",
+      "bytes": 2102
+    },
+    {
+      "path": "tools/run_native_directinput_smoke.py",
+      "sha256": "8ba0a261616c6b7a78301ee5e8578ecef722beb9a8b943a37e4d918bc9a3df6b",
+      "bytes": 1100
+    },
+    {
+      "path": "tools/run_native_input_smoke.py",
+      "sha256": "a8a4abef90030f5c8bb6884029d38b1acebe0719bec27ca5b5365f7065343b63",
+      "bytes": 958
+    },
+    {
+      "path": "tools/run_native_startup_smoke.py",
+      "sha256": "ae75969fe2efe3b162bd5e7199a9deacb694845e737f2b95a5ff373222ddfd4f",
+      "bytes": 633
+    },
+    {
+      "path": "tools/run_p1_tests.py",
+      "sha256": "1cf513b29a41f97295eb5a1cebfd7312c9d4d88d4f172c243c37aa380f5c1a04",
+      "bytes": 2954
+    },
+    {
+      "path": "tools/run_performance_tests.py",
+      "sha256": "63890d43b11d1568862f46c29cd6f48a672ecb0d3fb5857d64f5495077219810",
+      "bytes": 1044
+    },
+    {
+      "path": "tools/run_tests.py",
+      "sha256": "3b7f61ce1ba342d7ffcafbc9739927bef4a0df03b141b641b8d833a15f5b6410",
+      "bytes": 2839
+    },
+    {
+      "path": "tools/run_x87_tests.py",
+      "sha256": "43a354902736820999e636d9bf9d4bd6afc8df582e76f22894f48ad6d1b2df9c",
+      "bytes": 2462
+    },
+    {
+      "path": "tools/verify_baseline.py",
+      "sha256": "14fd23b4d77d4459e7e4236461671dfd9062575b1bcad1ef3db5ce8d42299927",
+      "bytes": 1550
+    },
+    {
+      "path": "tools/verify_continuation_regressions.py",
+      "sha256": "c02de984b3e2ed4586d392dc786564a08cba43eebd659e99a335494297fa2a21",
+      "bytes": 3541
+    },
+    {
+      "path": "tools/verify_integrity_mutations.py",
+      "sha256": "39a00057adaaf89daa52ed6f2a4e46984f3eab58fa824a8246d6c79c729d88b1",
+      "bytes": 2463
+    },
+    {
+      "path": "tools/verify_p1_regressions.py",
+      "sha256": "3c5a09ddb515ca6f6147d77058df9410cab09d0367c065e28843286634b197a1",
+      "bytes": 2032
+    },
+    {
+      "path": "tools/verify_pe.py",
+      "sha256": "19c1094ed172b82a89d62f839b101fdc59f7c6e29c089ea5fb75b769bedc2bba",
+      "bytes": 4980
+    },
+    {
+      "path": "vendor/minhook/LICENSE.txt",
+      "sha256": "d5c2224982b0b95a16b098a561335fa93f3eaf4d0aa964b7843edb986df78dc8",
+      "bytes": 4365
+    },
+    {
+      "path": "vendor/minhook/include/MinHook.h",
+      "sha256": "62dff05e63155c6bf8135c36a0d79dedbdcaaede9da26fe38daf0bea34323e38",
+      "bytes": 7530
+    },
+    {
+      "path": "vendor/minhook/src/buffer.c",
+      "sha256": "0ab484d7870c3a8e7a3a1ee61e2070072cf445ed85b619d4c4207fed34356d99",
+      "bytes": 9814
+    },
+    {
+      "path": "vendor/minhook/src/buffer.h",
+      "sha256": "9769702bd625249e59a19ede05c84365fcc7707e1fa0e5df08df42227cee13e3",
+      "bytes": 1820
+    },
+    {
+      "path": "vendor/minhook/src/hde/hde32.c",
+      "sha256": "5da4941e9044f7b325c7f952b5840089e365f374740b7fe7318805d08c0d6c32",
+      "bytes": 9318
+    },
+    {
+      "path": "vendor/minhook/src/hde/hde32.h",
+      "sha256": "5132de5be8ac7a9d054420f5caef0fb01437faa892f03b3cdc77f795973bf15a",
+      "bytes": 2450
+    },
+    {
+      "path": "vendor/minhook/src/hde/pstdint.h",
+      "sha256": "604d1cdf45c5a95bc9cf1bbf39ca05ef83013541101d34971c5cd7577e3d5247",
+      "bytes": 1662
+    },
+    {
+      "path": "vendor/minhook/src/hde/table32.h",
+      "sha256": "43bf687a9fff071b5f46070db4d36c846f8e069cdc57485ee897c499aacdde23",
+      "bytes": 3508
+    },
+    {
+      "path": "vendor/minhook/src/hook.c",
+      "sha256": "edcce4c81985d7dd5b73feae96d6498c8f749b1bca4c3d2d9926ea9a17a84755",
+      "bytes": 26626
+    },
+    {
+      "path": "vendor/minhook/src/trampoline.c",
+      "sha256": "f13a169f803ff5a8e45c58ce668b4377a9878c0fc4452369b8a1325065186b2b",
+      "bytes": 10718
+    },
+    {
+      "path": "vendor/minhook/src/trampoline.h",
+      "sha256": "53ed9934492320617a27bfd952ffe7f5b7a4a1d09963d4512447082fe7b727b4",
+      "bytes": 3759
+    }
+  ]
+}

@@ -1,0 +1,181 @@
+{
+  "scope": "Production camera contracts and variable-frame input integration; host/API doubles, not native GTA.",
+  "sanitize": true,
+  "results": [
+    {
+      "command": [
+        "as",
+        "--32",
+        "tests/fixtures/camera_mouse_blocks.S",
+        "-o",
+        "/workspace/ModernInputFix/build/tests080-asan/camera-blocks.o"
+      ],
+      "exit_code": 0,
+      "output": ""
+    },
+    {
+      "command": [
+        "objcopy",
+        "-O",
+        "binary",
+        "-j",
+        ".rodata",
+        "/workspace/ModernInputFix/build/tests080-asan/camera-blocks.o",
+        "/workspace/ModernInputFix/build/tests080-asan/camera-blocks.bin"
+      ],
+      "exit_code": 0,
+      "output": ""
+    },
+    {
+      "command": [
+        "g++",
+        "-DMIF_HOST_TESTING=1",
+        "-std=c++17",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Werror",
+        "-pthread",
+        "-Isrc",
+        "-Itests/support",
+        "tests/unit/camera_080_tests.cpp",
+        "src/sensitivity_fix.cpp",
+        "src/logger.cpp",
+        "-o",
+        "/workspace/ModernInputFix/build/tests080-asan/gains",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer",
+        "-g"
+      ],
+      "exit_code": 0,
+      "output": ""
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/tests080-asan/gains"
+      ],
+      "exit_code": 0,
+      "output": "PASS: five production camera targets, axis settings/menu/external references, float cells and 1650 FOV/FPS/aspect combinations\n"
+    },
+    {
+      "command": [
+        "g++",
+        "-DMIF_HOST_TESTING=1",
+        "-std=c++17",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Werror",
+        "-pthread",
+        "-Isrc",
+        "-Itests/support",
+        "tests/unit/camera_flow_tests.cpp",
+        "vendor/minhook/src/hde/hde32.c",
+        "-o",
+        "/workspace/ModernInputFix/build/tests080-asan/flow",
+        "-D_M_IX86=1",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer",
+        "-g",
+        "-fno-sanitize=alignment"
+      ],
+      "exit_code": 0,
+      "output": ""
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/tests080-asan/flow",
+        "/workspace/ModernInputFix/build/tests080-asan/camera-blocks.bin"
+      ],
+      "exit_code": 0,
+      "output": "PASS: FirstPersonPed ordered flow, scalar ownership, coefficients, mutations\nPASS: FollowPedWithMouse ordered flow, scalar ownership, coefficients, mutations\nPASS: M16_1stPerson ordered flow, scalar ownership, coefficients, mutations\nPASS: Rocket ordered flow, scalar ownership, coefficients, mutations\nPASS: AimWeapon ordered flow, scalar ownership, coefficients, mutations\nPASS: 355 arithmetic/flow mutations rejected\n"
+    },
+    {
+      "command": [
+        "g++",
+        "-DMIF_HOST_TESTING=1",
+        "-std=c++17",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Werror",
+        "-pthread",
+        "-Isrc",
+        "-Itests/support",
+        "tests/unit/variable_camera_input_tests.cpp",
+        "src/raw_startup.cpp",
+        "src/logger.cpp",
+        "tests/support/windows_sync.cpp",
+        "src/device_manager.cpp",
+        "src/raw_buffer.cpp",
+        "src/cursor_fix.cpp",
+        "src/dpi_awareness.cpp",
+        "src/sensitivity_fix.cpp",
+        "-o",
+        "/workspace/ModernInputFix/build/tests080-asan/variable",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer",
+        "-g"
+      ],
+      "exit_code": 0,
+      "output": ""
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/tests080-asan/variable"
+      ],
+      "exit_code": 0,
+      "output": "PASS: 245 production capture/consumer scenarios, five camera gains, seven report rates, variable frames, spikes, zoom/reference changes\n"
+    },
+    {
+      "command": [
+        "g++",
+        "-DMIF_HOST_TESTING=1",
+        "-std=c++17",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Werror",
+        "-pthread",
+        "-Isrc",
+        "-Itests/support",
+        "tests/unit/advanced_input_tests.cpp",
+        "src/raw_startup.cpp",
+        "src/logger.cpp",
+        "tests/support/windows_sync.cpp",
+        "src/device_manager.cpp",
+        "src/raw_buffer.cpp",
+        "src/cursor_fix.cpp",
+        "src/dpi_awareness.cpp",
+        "src/sensitivity_fix.cpp",
+        "-o",
+        "/workspace/ModernInputFix/build/tests080-asan/input",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer",
+        "-g"
+      ],
+      "exit_code": 0,
+      "output": ""
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/tests080-asan/input",
+        "clock_budget"
+      ],
+      "exit_code": 0,
+      "output": "PASS: advanced input acceptance\n"
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/tests080-asan/input",
+        "malformed_loss"
+      ],
+      "exit_code": 0,
+      "output": "PASS: advanced input acceptance\n"
+    }
+  ]
+}

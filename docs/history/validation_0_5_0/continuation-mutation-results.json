@@ -1,0 +1,32 @@
+[
+  {
+    "mutation": "missed_focus_epoch",
+    "case": "epoch_reacquire",
+    "exit_code": 1,
+    "output": "FAIL: direct reacquire after focus excursion must establish a fresh epoch\n"
+  },
+  {
+    "mutation": "secondary_window_publication",
+    "case": "native_target",
+    "exit_code": 1,
+    "output": "FAIL: native or unacquired consumer cannot steal the gameplay legacy target\n"
+  },
+  {
+    "mutation": "premature_cursor_cache",
+    "case": "cursor_retry",
+    "exit_code": 1,
+    "output": "FAIL: same stationary coordinate retries after a failed cursor post\n"
+  },
+  {
+    "mutation": "client_clamped_wheel",
+    "case": "wheel_screen",
+    "exit_code": 1,
+    "output": "FAIL: wheel screen coordinates must not use client-clamped coordinates\n"
+  },
+  {
+    "mutation": "native_cached_gate",
+    "case": "native_setters",
+    "exit_code": 1,
+    "output": "FAIL: native alias can unacquire without updating proxy cache; native format decides\n"
+  }
+]

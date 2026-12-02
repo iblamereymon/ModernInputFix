@@ -1,0 +1,179 @@
+{
+  "kind": "synthetic source harness; no Windows ABI or runtime validation",
+  "results": [
+    {
+      "case": "characterization",
+      "status": "PASS",
+      "exit_code": 0,
+      "output": "PASS: characterization of movement, buttons, scroll and slots\n"
+    },
+    {
+      "case": "stress",
+      "status": "PASS",
+      "exit_code": 0,
+      "output": "PASS: synthetic 125 Hz x 60 virtual seconds, 7500 reports, 8 consumers\nPASS: synthetic 250 Hz x 60 virtual seconds, 15000 reports, 8 consumers\nPASS: synthetic 500 Hz x 60 virtual seconds, 30000 reports, 8 consumers\nPASS: synthetic 1000 Hz x 60 virtual seconds, 60000 reports, 8 consumers\nPASS: synthetic 2000 Hz x 60 virtual seconds, 120000 reports, 8 consumers\nPASS: synthetic 4000 Hz x 60 virtual seconds, 240000 reports, 8 consumers\nPASS: synthetic 8000 Hz x 60 virtual seconds, 480000 reports, 8 consumers\n"
+    },
+    {
+      "case": "startup_retry",
+      "status": "PASS",
+      "exit_code": 0,
+      "output": "PASS: acceptance\n"
+    },
+    {
+      "case": "class_failure",
+      "status": "PASS",
+      "exit_code": 0,
+      "output": "PASS: acceptance\n"
+    },
+    {
+      "case": "window_failure",
+      "status": "PASS",
+      "exit_code": 0,
+      "output": "PASS: acceptance\n"
+    },
+    {
+      "case": "registration_failure",
+      "status": "PASS",
+      "exit_code": 0,
+      "output": "PASS: acceptance\n"
+    },
+    {
+      "case": "timer_failure",
+      "status": "PASS",
+      "exit_code": 0,
+      "output": "PASS: acceptance\n"
+    },
+    {
+      "case": "timer_failure_new_owner",
+      "status": "PASS",
+      "exit_code": 0,
+      "output": "PASS: acceptance\n"
+    },
+    {
+      "case": "cleanup_failure",
+      "status": "PASS",
+      "exit_code": 0,
+      "output": "PASS: acceptance\n"
+    },
+    {
+      "case": "read_error_diagnostic",
+      "status": "PASS",
+      "exit_code": 0,
+      "output": "PASS: acceptance\n"
+    },
+    {
+      "case": "axis_snapshot",
+      "status": "PASS",
+      "exit_code": 0,
+      "output": "PASS: acceptance\n"
+    },
+    {
+      "case": "reset_buttons",
+      "status": "PASS",
+      "exit_code": 0,
+      "output": "PASS: acceptance\n"
+    },
+    {
+      "case": "slot_generation",
+      "status": "PASS",
+      "exit_code": 0,
+      "output": "PASS: acceptance\n"
+    },
+    {
+      "case": "overflow",
+      "status": "PASS",
+      "exit_code": 0,
+      "output": "PASS: acceptance\n"
+    },
+    {
+      "case": "notification_isolation",
+      "status": "PASS",
+      "exit_code": 0,
+      "output": "PASS: acceptance\n"
+    },
+    {
+      "case": "focus_release",
+      "status": "PASS",
+      "exit_code": 0,
+      "output": "PASS: acceptance\n"
+    },
+    {
+      "case": "reset_latch",
+      "status": "PASS",
+      "exit_code": 0,
+      "output": "PASS: acceptance\n"
+    },
+    {
+      "case": "overflow_conservation",
+      "status": "PASS",
+      "exit_code": 0,
+      "output": "PASS: acceptance\n"
+    },
+    {
+      "case": "inactive_take",
+      "status": "PASS",
+      "exit_code": 0,
+      "output": "PASS: acceptance\n"
+    },
+    {
+      "case": "wm_cleanup",
+      "status": "PASS",
+      "exit_code": 0,
+      "output": "PASS: acceptance\n"
+    },
+    {
+      "case": "short_mouse",
+      "status": "PASS",
+      "exit_code": 0,
+      "output": "PASS: acceptance\n"
+    },
+    {
+      "case": "bad_packet_size",
+      "status": "PASS",
+      "exit_code": 0,
+      "output": "PASS: acceptance\n"
+    },
+    {
+      "case": "valid_mouse",
+      "status": "PASS",
+      "exit_code": 0,
+      "output": "PASS: acceptance\n"
+    },
+    {
+      "case": "bounded_burst",
+      "status": "PASS",
+      "exit_code": 0,
+      "output": "PASS: acceptance\n"
+    },
+    {
+      "case": "qpc_focus_fallback",
+      "status": "PASS",
+      "exit_code": 0,
+      "output": "PASS: acceptance\n"
+    },
+    {
+      "case": "background_flush",
+      "status": "PASS",
+      "exit_code": 0,
+      "output": "PASS: acceptance\n"
+    },
+    {
+      "case": "absolute_focus_epoch",
+      "status": "PASS",
+      "exit_code": 0,
+      "output": "PASS: acceptance\n"
+    },
+    {
+      "case": "finite_backlog_boundary",
+      "status": "PASS",
+      "exit_code": 0,
+      "output": "PASS: acceptance\n"
+    },
+    {
+      "case": "wheel_backlog",
+      "status": "PASS",
+      "exit_code": 0,
+      "output": "PASS: acceptance\n"
+    }
+  ]
+}

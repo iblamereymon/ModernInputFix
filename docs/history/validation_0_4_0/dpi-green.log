@@ -1,0 +1,7 @@
+PASS: DPI async
+PASS: DPI unsupported
+PASS: DPI shcore
+PASS: DPI denied
+PASS: DPI unknown
+PASS: DPI window
+PASS: DPI aware

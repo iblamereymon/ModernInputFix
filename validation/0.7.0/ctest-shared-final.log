@@ -1,0 +1,10 @@
+Internal ctest changing into directory: /workspace/scratch/1aac19767da0/work/ModernInputFix/build/host070
+Test project /workspace/scratch/1aac19767da0/work/ModernInputFix/build/host070
+    Start 11: run_070_tests
+    Start 10: run_advanced_tests
+1/2 Test #10: run_advanced_tests ...............   Passed    4.97 sec
+2/2 Test #11: run_070_tests ....................   Passed    7.33 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   7.33 sec

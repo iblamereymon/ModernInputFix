@@ -1,0 +1,14 @@
+PASS: continuation wheel_screen
+PASS: continuation wheel_both
+PASS: continuation wheel_client_independent
+PASS: continuation cursor_retry
+PASS: continuation post_diagnostic
+PASS: continuation foreground_reacquire
+PASS: continuation epoch_reacquire
+PASS: continuation poll_focus
+PASS: continuation poll_capture
+PASS: continuation fault_reacquire
+PASS: continuation native_target
+PASS: continuation inactive_target
+PASS: continuation native_setters
+PASS: continuation lost_setter

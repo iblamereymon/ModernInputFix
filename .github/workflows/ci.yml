@@ -1,0 +1,143 @@
+name: ModernInputFix development checks
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 tools/verify_baseline.py
+      - run: python3 tools/run_tests.py
+      - run: python3 tools/run_p1_tests.py
+      - run: python3 tools/run_feature_tests.py
+      - run: python3 tools/run_critical_tests.py
+      - run: python3 tools/run_performance_tests.py
+      - run: python3 tools/run_advanced_tests.py
+      - run: python3 tools/run_070_tests.py
+      - run: python3 tools/run_080_tests.py
+      - name: Execute x87 fragments or record unsupported host
+        run: |
+          x87_status=0
+          python3 tools/run_x87_tests.py || x87_status=$?
+          if [ "$x87_status" -ne 0 ] && [ "$x87_status" -ne 77 ]; then exit "$x87_status"; fi
+      - run: python3 tools/run_integrity_tests.py
+      - run: python3 tools/verify_integrity_mutations.py
+      - run: python3 tools/verify_p1_regressions.py
+      - run: python3 tools/verify_continuation_regressions.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: synthetic-results
+          path: |
+            build/tests/results.json
+            build/p1-tests/results.json
+            build/feature-tests/results.json
+            build/integrity-tests/results.json
+            build/integrity-mutations/results.json
+            build/continuation-mutations/results.json
+            build/tests070/results.json
+            build/tests080/results.json
+            build/x87-execution/results.json
+  windows:
+    runs-on: windows-2022
+    strategy:
+      fail-fast: false
+      matrix:
+        configuration: [Debug, Release]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: microsoft/setup-msbuild@v2
+      - name: Verify immutable baseline
+        run: python tools/verify_baseline.py
+      - name: Compile untouched ZIP reference
+        shell: pwsh
+        run: |
+          Expand-Archive baseline/upstream-v1.0.7.zip build/reference
+          msbuild build/reference/sa-high-polling-rate-fix-main/HighPollingRateFix.sln /t:Rebuild /p:Configuration=${{ matrix.configuration }} /p:Platform=Win32 /bl:build/baseline-${{ matrix.configuration }}.binlog
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Compile development tree and analyze own C++
+        shell: pwsh
+        run: |
+          msbuild HighPollingRateFix.sln /t:Rebuild /p:Configuration=${{ matrix.configuration }} /p:Platform=Win32 /p:RunCodeAnalysis=true /bl:build/development-${{ matrix.configuration }}.binlog
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build with CMake and inspect PE32
+        shell: pwsh
+        run: |
+          cmake -S . -B build/cmake -A Win32
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cmake --build build/cmake --config ${{ matrix.configuration }} --verbose
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/verify_pe.py build/cmake/${{ matrix.configuration }}/ModernInputFix.asi
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tests/tooling/test_verify_pe.py build/cmake/${{ matrix.configuration }}/ModernInputFix.asi
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Run source harness with x86 MSVC
+        shell: cmd
+        run: |
+          for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\Common7\Tools\VsDevCmd.bat" -arch=x86 -host_arch=x64
+          python tools\run_tests.py --compiler cl
+          if errorlevel 1 exit /b 1
+          python tools\run_p1_tests.py --compiler cl
+          if errorlevel 1 exit /b 1
+          python tools\run_integrity_tests.py --compiler cl
+          if errorlevel 1 exit /b 1
+          python tools\run_feature_tests.py --compiler cl
+          if errorlevel 1 exit /b 1
+          python tools\run_native_startup_smoke.py
+          if errorlevel 1 exit /b 1
+          python tools\run_native_input_smoke.py
+          if errorlevel 1 exit /b 1
+          python tools\run_native_directinput_smoke.py
+      - name: Hash development artifact
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash build/ModernInputFix.asi -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  ModernInputFix.asi" | Set-Content build/ModernInputFix.asi.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: baseline-${{ matrix.configuration }}-Win32
+          path: |
+            build/*.binlog
+            build/*.asi
+            build/*.sha256
+            build/*.map
+            build/cmake/${{ matrix.configuration }}/ModernInputFix.asi
+            build/tests/results.json
+            build/p1-tests/results.json
+            build/feature-tests/results.json
+            build/integrity-tests/results.json
+            build/integrity-mutations/results.json
+            build/continuation-mutations/results.json
+  mingw-release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install x86 cross compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-mingw-w64-i686-posix g++-mingw-w64-i686-posix ninja-build
+      - name: Configure and build real Windows Release
+        run: |
+          cmake -S . -B build/mingw -G Ninja -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/mingw-i686.cmake -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/mingw --verbose
+      - name: Verify architecture and static dependencies
+        run: |
+          python3 tools/verify_pe.py build/mingw/ModernInputFix.asi > build/mingw/pe-report.json
+          python3 tests/tooling/test_verify_pe.py build/mingw/ModernInputFix.asi
+          i686-w64-mingw32-objdump -p build/mingw/ModernInputFix.asi > build/mingw/pe-objdump.txt
+          sha256sum build/mingw/ModernInputFix.asi > build/mingw/ModernInputFix.asi.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ModernInputFix-MinGW-Release-x86-development
+          path: |
+            build/mingw/ModernInputFix.asi
+            build/mingw/ModernInputFix.map
+            build/mingw/ModernInputFix.asi.sha256
+            build/mingw/pe-report.json
+            build/mingw/pe-objdump.txt

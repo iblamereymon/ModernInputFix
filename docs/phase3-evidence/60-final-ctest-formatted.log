@@ -1,0 +1,19 @@
+Test project /workspace/scratch/dcd3add4b73f/ModernInputFix/build/phase3-host
+    Start 1: run_p1_tests
+1/7 Test #1: run_p1_tests .....................   Passed    9.04 sec
+    Start 2: run_tests
+2/7 Test #2: run_tests ........................   Passed    3.97 sec
+    Start 3: run_integrity_tests
+3/7 Test #3: run_integrity_tests ..............   Passed    8.76 sec
+    Start 4: run_feature_tests
+4/7 Test #4: run_feature_tests ................   Passed    8.86 sec
+    Start 5: verify_p1_regressions
+5/7 Test #5: verify_p1_regressions ............   Passed    3.99 sec
+    Start 6: verify_integrity_mutations
+6/7 Test #6: verify_integrity_mutations .......   Passed    4.09 sec
+    Start 7: verify_baseline
+7/7 Test #7: verify_baseline ..................   Passed    0.03 sec
+
+100% tests passed out of 7
+
+Total Test time (real) =  38.75 sec

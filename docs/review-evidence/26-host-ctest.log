@@ -1,0 +1,151 @@
+UpdateCTestConfiguration  from :/workspace/scratch/dcd3add4b73f/ModernInputFix/build/host-review/DartConfiguration.tcl
+Test project /workspace/scratch/dcd3add4b73f/ModernInputFix/build/host-review
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+    Start 1: run_p1_tests
+
+1: Test command: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 "/workspace/scratch/dcd3add4b73f/ModernInputFix/tools/run_p1_tests.py"
+1: Working Directory: /workspace/scratch/dcd3add4b73f/ModernInputFix/build/host-review
+1: Test timeout computed to be: 10000000
+1: PASS: configuration validation (10 scenarios)
+1: PASS: hook ownership, retention, coordination and concurrent callers
+1: PASS: raw startup retry, timeout, concurrent callers and terminal fallback
+1: PASS: concurrent diagnostic aggregation and drain
+1: PASS: diagnostics disabled
+1: PASS: diagnostics unwritable
+1: PASS: diagnostics thread_failure
+1: PASS: diagnostics version_export
+1: PASS: diagnostics missing_version_export
+1: PASS: configuration file/path boundaries
+1: PASS: bootstrap pin_failure
+1: PASS: bootstrap bootstrap_thread_failure
+1: PASS: bootstrap disabled
+1: PASS: bootstrap load_failure
+1: PASS: bootstrap export_failure
+1: PASS: bootstrap enable_failure
+1: PASS: bootstrap freeze_timeout
+1: PASS: bootstrap late_creation_failure
+1: PASS: bootstrap raw_failure_preserves_real_device
+1: PASS: 19 P1 scenario invocations; native Windows/ASI/game gates pending
+1/6 Test #1: run_p1_tests .....................   Passed    6.42 sec
+test 2
+    Start 2: run_tests
+
+2: Test command: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 "/workspace/scratch/dcd3add4b73f/ModernInputFix/tools/run_tests.py"
+2: Working Directory: /workspace/scratch/dcd3add4b73f/ModernInputFix/build/host-review
+2: Test timeout computed to be: 10000000
+2: PASS: characterization
+2: PASS: characterization of movement, buttons, scroll and slots
+2: PASS: stress
+2: PASS: synthetic 125 Hz x 60 virtual seconds, 7500 reports, 8 consumers
+2: PASS: synthetic 250 Hz x 60 virtual seconds, 15000 reports, 8 consumers
+2: PASS: synthetic 500 Hz x 60 virtual seconds, 30000 reports, 8 consumers
+2: PASS: synthetic 1000 Hz x 60 virtual seconds, 60000 reports, 8 consumers
+2: PASS: synthetic 2000 Hz x 60 virtual seconds, 120000 reports, 8 consumers
+2: PASS: synthetic 4000 Hz x 60 virtual seconds, 240000 reports, 8 consumers
+2: PASS: synthetic 8000 Hz x 60 virtual seconds, 480000 reports, 8 consumers
+2: PASS: startup_retry
+2: PASS: acceptance
+2: PASS: class_failure
+2: PASS: acceptance
+2: PASS: window_failure
+2: PASS: acceptance
+2: PASS: registration_failure
+2: PASS: acceptance
+2: PASS: timer_failure
+2: PASS: acceptance
+2: PASS: timer_failure_new_owner
+2: PASS: acceptance
+2: PASS: cleanup_failure
+2: PASS: acceptance
+2: PASS: read_error_diagnostic
+2: PASS: acceptance
+2: PASS: axis_snapshot
+2: PASS: acceptance
+2: PASS: reset_buttons
+2: PASS: acceptance
+2: PASS: slot_generation
+2: PASS: acceptance
+2: PASS: overflow
+2: PASS: acceptance
+2: PASS: notification_isolation
+2: PASS: acceptance
+2: PASS: focus_release
+2: PASS: acceptance
+2: PASS: reset_latch
+2: PASS: acceptance
+2: PASS: overflow_conservation
+2: PASS: acceptance
+2: PASS: inactive_take
+2: PASS: acceptance
+2: PASS: wm_cleanup
+2: PASS: acceptance
+2: PASS: short_mouse
+2: PASS: acceptance
+2: PASS: bad_packet_size
+2: PASS: acceptance
+2: PASS: valid_mouse
+2: PASS: acceptance
+2: PASS: bounded_burst
+2: PASS: acceptance
+2: PASS: qpc_focus_fallback
+2: PASS: acceptance
+2: PASS: background_flush
+2: PASS: acceptance
+2: PASS: absolute_focus_epoch
+2: PASS: acceptance
+2: PASS: finite_backlog_boundary
+2: PASS: acceptance
+2: PASS: wheel_backlog
+2: PASS: acceptance
+2: 29 raw source cases; every acceptance regression is required to pass.
+2/6 Test #2: run_tests ........................   Passed    2.80 sec
+test 3
+    Start 3: run_integrity_tests
+
+3: Test command: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 "/workspace/scratch/dcd3add4b73f/ModernInputFix/tools/run_integrity_tests.py"
+3: Working Directory: /workspace/scratch/dcd3add4b73f/ModernInputFix/build/host-review
+3: Test timeout computed to be: 10000000
+3: PASS: notification isolation, duplication failure, lifetime, unregister and reuse
+3: PASS: 40000 diagonal reports, four concurrent consumers, controlled in-flight slot reuse
+3: PASS: actual proxy notification HRESULT, publication, acquired rejection, rollback and destruction
+3/6 Test #3: run_integrity_tests ..............   Passed    6.41 sec
+test 4
+    Start 4: verify_p1_regressions
+
+4: Test command: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 "/workspace/scratch/dcd3add4b73f/ModernInputFix/tools/verify_p1_regressions.py"
+4: Working Directory: /workspace/scratch/dcd3add4b73f/ModernInputFix/build/host-review
+4: Test timeout computed to be: 10000000
+4: DETECTED: missing_freeze_gate FAIL: no hooks without mutex
+4: DETECTED: reclaim_failed_activation FAIL: failed activation retains possibly executing trampoline
+4: DETECTED: sticky_start_failure FAIL: A06: failed startup retries
+4: PASS: all three regressions rejected; actual production source was not modified
+4/6 Test #4: verify_p1_regressions ............   Passed    3.13 sec
+test 5
+    Start 5: verify_integrity_mutations
+
+5: Test command: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 "/workspace/scratch/dcd3add4b73f/ModernInputFix/tools/verify_integrity_mutations.py"
+5: Working Directory: /workspace/scratch/dcd3add4b73f/ModernInputFix/build/host-review
+5: Test timeout computed to be: 10000000
+5: DETECTED: missing_producer_guard FAIL: A01: every concurrent diagonal snapshot remains coherent
+5: DETECTED: premature_event_publication FAIL: rejected event was never published to capture
+5: PASS: both input/notification mutations rejected; production files unchanged
+5/6 Test #5: verify_integrity_mutations .......   Passed    2.60 sec
+test 6
+    Start 6: verify_baseline
+
+6: Test command: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 "/workspace/scratch/dcd3add4b73f/ModernInputFix/tools/verify_baseline.py"
+6: Working Directory: /workspace/scratch/dcd3add4b73f/ModernInputFix/build/host-review
+6: Test timeout computed to be: 10000000
+6: PASS: 36 original ZIP members verified; vendor/license/solution unchanged
+6: P1 source changes are intentional; review their Git diff and tests separately
+6/6 Test #6: verify_baseline ..................   Passed    0.04 sec
+
+100% tests passed out of 6
+
+Total Test time (real) =  21.40 sec

@@ -1,0 +1,7 @@
+gcc-mingw-w64-base_14.2.0-19+27+b1_amd64.deb
+gcc-mingw-w64-i686-posix_14.2.0-19+27+b1_amd64.deb
+gcc-mingw-w64-i686-posix-runtime_14.2.0-19+27+b1_amd64.deb
+g++-mingw-w64-i686-posix_14.2.0-19+27+b1_amd64.deb
+binutils-mingw-w64-i686_2.44-3+12+b1_amd64.deb
+mingw-w64-common_12.0.0-5_all.deb
+mingw-w64-i686-dev_12.0.0-5_all.deb

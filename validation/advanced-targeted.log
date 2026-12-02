@@ -1,0 +1,9 @@
+PASS: camera field reads, failure/switch/nonfinite rejection, bounded FIFO and overflow
+PASS: real clock conversion, unavailable clock, concurrent frequency publication/read
+read_fault PASS: advanced input acceptance
+histogram PASS: advanced input acceptance
+age PASS: advanced input acceptance
+sensitivity_refresh PASS: advanced input acceptance
+full_burst PASS: advanced input acceptance
+batch_then_error PASS: advanced input acceptance
+thread_control PASS: advanced input acceptance

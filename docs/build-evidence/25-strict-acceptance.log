@@ -1,0 +1,40 @@
+PASS: characterization
+PASS: characterization of movement, buttons, scroll and slots
+PASS: stress
+PASS: synthetic 125 Hz x 60 virtual seconds, 7500 reports, 8 consumers
+PASS: synthetic 250 Hz x 60 virtual seconds, 15000 reports, 8 consumers
+PASS: synthetic 500 Hz x 60 virtual seconds, 30000 reports, 8 consumers
+PASS: synthetic 1000 Hz x 60 virtual seconds, 60000 reports, 8 consumers
+PASS: synthetic 2000 Hz x 60 virtual seconds, 120000 reports, 8 consumers
+PASS: synthetic 4000 Hz x 60 virtual seconds, 240000 reports, 8 consumers
+PASS: synthetic 8000 Hz x 60 virtual seconds, 480000 reports, 8 consumers
+PASS: startup_retry
+PASS: acceptance
+PASS: class_failure
+PASS: acceptance
+PASS: window_failure
+PASS: acceptance
+PASS: registration_failure
+PASS: acceptance
+PASS: timer_failure
+PASS: acceptance
+PASS: timer_failure_new_owner
+PASS: acceptance
+PASS: cleanup_failure
+PASS: acceptance
+PASS: read_error_diagnostic
+PASS: acceptance
+KNOWN_RED: axis_snapshot
+FAIL: A01: one diagonal report split across snapshots
+KNOWN_RED: reset_buttons
+FAIL: A02: reset leaves held buttons
+KNOWN_RED: slot_generation
+FAIL: A03: stale producer writes into recycled slot
+KNOWN_RED: overflow
+FAIL: A04: accumulator wraps and reverses sign
+KNOWN_RED: notification_isolation
+FAIL: A05: second device replaces first notification
+KNOWN_RED: focus_release
+FAIL: A07: background release discarded and held state survives reacquire
+Known reds are OPEN defects, not passing acceptance tests.
+strict acceptance actual_exit_code=1 (expected 1: six open functional defects)

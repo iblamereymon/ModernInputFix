@@ -1,0 +1,13 @@
+path,rate,old_ns,new_ns,time_reduction_percent,old_data_calls,new_data_calls,old_buffer_calls,new_buffer_calls,old_message_calls,new_message_calls
+capture_accumulate,125,64.702,44.993,30.46,0,0,0,0,0,0
+capture_accumulate,500,46.971,55.434,-18.02,0,0,0,0,0,0
+capture_accumulate,1000,49.701,42.235,15.02,0,0,0,0,0,0
+capture_accumulate,2000,46.614,44.955,3.56,0,0,0,0,0,0
+capture_accumulate,4000,46.467,50.828,-9.39,0,0,0,0,0,0
+capture_accumulate,8000,44.378,43.713,1.5,0,0,0,0,0,0
+queued_fake_win32,125,45.427,47.890,-5.42,202,101,202,202,303,202
+queued_fake_win32,500,52.814,47.470,10.12,505,202,505,505,606,303
+queued_fake_win32,1000,47.561,46.942,1.3,1010,303,1010,1010,1111,404
+queued_fake_win32,2000,46.913,50.379,-7.39,2020,505,2020,2020,2121,606
+queued_fake_win32,4000,79.359,52.796,33.47,3939,1010,3939,4040,4040,1111
+queued_fake_win32,8000,56.803,48.535,14.56,7878,2020,7878,7979,7979,2121

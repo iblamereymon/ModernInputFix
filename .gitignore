@@ -1,0 +1,19 @@
+*.log
+.vs/
+*.user
+.agents/
+.claude/
+.codex/
+
+build/
+references/
+
+# Delivery outputs (kept outside tracked preparation tree).
+/ModernInputFix-history.bundle
+/SHA256SUMS.txt
+
+__pycache__/
+*.pyc
+
+# Downloaded technical references are not redistributed.
+/research/

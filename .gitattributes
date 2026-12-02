@@ -1,0 +1,26 @@
+* text=auto eol=lf
+
+Config/*.ini text eol=crlf
+*.sln text eol=crlf
+*.vcxproj text eol=crlf
+*.filters text eol=crlf
+*.rc text eol=crlf
+*.ps1 text eol=crlf
+.github/release/README.txt text eol=crlf
+
+*.png binary
+*.asi binary
+*.dll binary
+*.zip binary
+
+# Preserve the audited baseline bytes on every platform checkout.
+src/** -text
+vendor/** -text
+HighPollingRateFix.sln -text
+LICENSE -text
+
+*.vcxproj whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+*.filters whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+
+# Keep archived release-readme bytes; this file is not an active distribution stage.
+.github/release/README.txt -text

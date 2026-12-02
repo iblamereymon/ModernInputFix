@@ -1,0 +1,1 @@
+PASS: 40000 diagonal reports, four concurrent consumers, controlled in-flight slot reuse

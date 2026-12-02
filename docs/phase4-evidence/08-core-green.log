@@ -1,0 +1,9 @@
+PASS: continuation foreground_reacquire
+PASS: continuation epoch_reacquire
+PASS: continuation poll_focus
+PASS: continuation poll_capture
+PASS: continuation fault_reacquire
+PASS: continuation native_target
+PASS: continuation inactive_target
+PASS: continuation native_setters
+PASS: continuation lost_setter
