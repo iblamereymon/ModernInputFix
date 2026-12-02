@@ -11,7 +11,10 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
-      - run: python3 tools/verify_baseline.py
+      - name: Configure portable CTest suites
+        run: cmake -S . -B build/host -DMIF_BUILD_ASI=OFF -DMIF_BUILD_HOST_TESTS=ON
+      - name: Execute portable CTest suites
+        run: ctest --test-dir build/host --output-on-failure --output-junit results.xml
       - run: python3 tools/run_tests.py
       - run: python3 tools/run_p1_tests.py
       - run: python3 tools/run_feature_tests.py
@@ -43,6 +46,8 @@ jobs:
             build/tests070/results.json
             build/tests080/results.json
             build/x87-execution/results.json
+            build/host/results.xml
+            build/host/Testing/Temporary/LastTest.log
   windows:
     runs-on: windows-2022
     strategy:
@@ -68,7 +73,7 @@ jobs:
       - name: Build with CMake and inspect PE32
         shell: pwsh
         run: |
-          cmake -S . -B build/cmake -A Win32
+          cmake -S . -B build/cmake -A Win32 -DMIF_BUILD_NATIVE_TESTS=ON
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cmake --build build/cmake --config ${{ matrix.configuration }} --verbose
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -88,16 +93,50 @@ jobs:
           if errorlevel 1 exit /b 1
           python tools\run_feature_tests.py --compiler cl
           if errorlevel 1 exit /b 1
-          python tools\run_native_startup_smoke.py
+          ctest --test-dir build/cmake -C ${{ matrix.configuration }} --output-on-failure --output-junit native-results.xml
           if errorlevel 1 exit /b 1
-          python tools\run_native_input_smoke.py
-          if errorlevel 1 exit /b 1
-          python tools\run_native_directinput_smoke.py
-      - name: Hash development artifact
+      - name: Package and verify native distribution
         shell: pwsh
         run: |
-          $hash = (Get-FileHash build/ModernInputFix.asi -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$hash  ModernInputFix.asi" | Set-Content build/ModernInputFix.asi.sha256
+          $ErrorActionPreference = 'Stop'
+          $config = '${{ matrix.configuration }}'
+          $stage = "build/package-$config"
+          cmake --install build/cmake --config $config --prefix $stage
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/verify_pe.py "$stage/ModernInputFix.asi" | Set-Content "$stage/PE_REPORT.json"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $pe = Get-Content "$stage/PE_REPORT.json" -Raw | ConvertFrom-Json
+          if (($pe.file_version -join '.') -ne '0.8.0.0') { throw 'Unexpected plugin version' }
+          Copy-Item README.md,NATIVE_VALIDATION.md,FINAL_REVIEW_PT-BR.md $stage
+          $provenance = [ordered]@{
+            version = '0.8.0-dev'; configuration = $config; architecture = 'x86'
+            compiler = 'MSVC'; commit = '${{ github.sha }}'; run = '${{ github.run_id }}'
+            native_smokes = 'CTest passed'; game_validation = 'NOT RUN'
+            asi_sha256 = $pe.sha256
+          }
+          $provenance | ConvertTo-Json | Set-Content "$stage/BUILD_PROVENANCE.json"
+          $checksums = Get-ChildItem $stage -File -Recurse | Sort-Object FullName | ForEach-Object {
+            $relative = [IO.Path]::GetRelativePath((Resolve-Path $stage).Path, $_.FullName).Replace('\', '/')
+            '{0}  {1}' -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant(), $relative
+          }
+          $checksums | Set-Content "$stage/SHA256SUMS"
+          New-Item build/dist -ItemType Directory -Force | Out-Null
+          $archive = "build/dist/ModernInputFix-0.8.0-dev-$config-x86.zip"
+          Compress-Archive "$stage/*" $archive -Force
+          $verify = "build/verify-$config"
+          Expand-Archive $archive $verify -Force
+          foreach ($line in Get-Content "$verify/SHA256SUMS") {
+            $expected, $relative = $line -split '  ', 2
+            $actual = (Get-FileHash (Join-Path $verify $relative) -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($actual -ne $expected) { throw "Package checksum mismatch $relative" }
+          }
+          $hash = (Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $([IO.Path]::GetFileName($archive))" | Set-Content "$archive.sha256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ModernInputFix-MSVC-${{ matrix.configuration }}-x86
+          if-no-files-found: error
+          path: build/dist/*
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -108,6 +147,8 @@ jobs:
             build/*.sha256
             build/*.map
             build/cmake/${{ matrix.configuration }}/ModernInputFix.asi
+            build/cmake/native-results.xml
+            build/cmake/Testing/Temporary/LastTest.log
             build/tests/results.json
             build/p1-tests/results.json
             build/feature-tests/results.json
