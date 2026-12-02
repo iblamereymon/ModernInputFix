@@ -113,7 +113,7 @@ jobs:
             }
           }
           Get-ChildItem build -Filter '*-msvc.log' | ForEach-Object {
-            Get-Content $_.FullName | Select-Object -Last 5 | ForEach-Object { Write-Output "::error::$_" }
+            Get-Content $_.FullName | Select-String "error|fatal|FAIL|exit -|exit [1-9]" | Select-Object -Last 8 | ForEach-Object { Write-Output "::error::$($_.Line)" }
           }
           if (Test-Path build/native-ctest.log) {
             Get-Content build/native-ctest.log | Select-Object -Last 80 | ForEach-Object { Write-Output "::error::$_" }
