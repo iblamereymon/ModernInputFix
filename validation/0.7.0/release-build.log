@@ -1,0 +1,10 @@
+[1/10] Building CXX object CMakeFiles/ModernInputFix.dir/src/runtime.cpp.obj
+[2/10] Building CXX object CMakeFiles/ModernInputFix.dir/src/logger_windows.cpp.obj
+[3/10] Building CXX object CMakeFiles/ModernInputFix.dir/src/config.cpp.obj
+[4/10] Building CXX object CMakeFiles/ModernInputFix.dir/src/dpi_awareness.cpp.obj
+[5/10] Building CXX object CMakeFiles/ModernInputFix.dir/src/HighPollingRateFix.cpp.obj
+[6/10] Building CXX object CMakeFiles/ModernInputFix.dir/src/cursor_fix.cpp.obj
+[7/10] Building CXX object CMakeFiles/ModernInputFix.dir/src/sensitivity_fix.cpp.obj
+[8/10] Building CXX object CMakeFiles/ModernInputFix.dir/src/raw_input.cpp.obj
+[9/10] Building CXX object CMakeFiles/ModernInputFix.dir/src/mouse_device.cpp.obj
+[10/10] Linking CXX shared library ModernInputFix.asi

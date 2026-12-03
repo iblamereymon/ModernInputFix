@@ -1,0 +1,63 @@
+{
+  "project": "ModernInputFix",
+  "version": "0.5.0-dev",
+  "base_archive": "ModernInputFix-0.4.0-dev-Release-x86(1).zip",
+  "base_archive_sha256": "c3bd103e0f0e139c120b949ba1161258ed5eaeeac0b4e57ab7e019127d14457f",
+  "source": "supplied 0.4.0 archive; no Git commit invented",
+  "cmake": "4.5.1",
+  "compiler": "i686-w64-mingw32-g++-posix GCC 14-posix",
+  "configuration": "Release",
+  "architecture": "Windows i686/x86",
+  "build_attempts": 1,
+  "full_regression_rounds": 1,
+  "binary": {
+    "format": "PE32 DLL",
+    "machine": "i386",
+    "machine_hex": "0x014c",
+    "bits": 32,
+    "size_bytes": 1136324,
+    "sha256": "bad91d1891a74cf0a5a1afb4bebae0792968721ef2fce986899db79dc6998df7",
+    "image_base": "0x6aec0000",
+    "entry_rva": "0x13b0",
+    "dll_characteristics": "0x140",
+    "aslr": true,
+    "nx_compatible": true,
+    "sections": [
+      ".text",
+      ".data",
+      ".rdata",
+      "/4",
+      ".bss",
+      ".idata",
+      ".tls",
+      ".rsrc",
+      ".reloc",
+      "/14",
+      "/29",
+      "/41",
+      "/55",
+      "/67",
+      "/78",
+      "/94",
+      "/110"
+    ],
+    "imports": [
+      "KERNEL32.dll",
+      "msvcrt.dll",
+      "USER32.dll"
+    ],
+    "relocations": true,
+    "resources": true,
+    "file_version": [
+      0,
+      5,
+      0,
+      0
+    ],
+    "exports": [],
+    "export_function_slots": 0,
+    "scope": "static container/import validation only; not Windows/game execution"
+  },
+  "runtime_validation": "NOT RUN on Windows/GTA/SA-MP",
+  "scope": "Local unsigned build provenance; not certification"
+}

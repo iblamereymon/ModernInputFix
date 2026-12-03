@@ -1,0 +1,36 @@
+Change Dir: '/workspace/scratch/dcd3add4b73f/ModernInputFix/build/final-debug-x86'
+
+Run Build Command(s): /workspace/scratch/dcd3add4b73f/toolchain-py/cmake/data/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile -j2
+/workspace/scratch/dcd3add4b73f/toolchain-py/cmake/data/bin/cmake -S/workspace/scratch/dcd3add4b73f/ModernInputFix -B/workspace/scratch/dcd3add4b73f/ModernInputFix/build/final-debug-x86 --check-build-system CMakeFiles/Makefile.cmake 0
+/workspace/scratch/dcd3add4b73f/toolchain-py/cmake/data/bin/cmake -E cmake_progress_start /workspace/scratch/dcd3add4b73f/ModernInputFix/build/final-debug-x86/CMakeFiles /workspace/scratch/dcd3add4b73f/ModernInputFix/build/final-debug-x86//CMakeFiles/progress.marks
+/usr/bin/gmake  -f CMakeFiles/Makefile2 all
+gmake[1]: Entering directory '/workspace/scratch/dcd3add4b73f/ModernInputFix/build/final-debug-x86'
+/usr/bin/gmake  -f CMakeFiles/minhook.dir/build.make CMakeFiles/minhook.dir/depend
+gmake[2]: Entering directory '/workspace/scratch/dcd3add4b73f/ModernInputFix/build/final-debug-x86'
+cd /workspace/scratch/dcd3add4b73f/ModernInputFix/build/final-debug-x86 && /workspace/scratch/dcd3add4b73f/toolchain-py/cmake/data/bin/cmake -E cmake_depends "Unix Makefiles" /workspace/scratch/dcd3add4b73f/ModernInputFix /workspace/scratch/dcd3add4b73f/ModernInputFix /workspace/scratch/dcd3add4b73f/ModernInputFix/build/final-debug-x86 /workspace/scratch/dcd3add4b73f/ModernInputFix/build/final-debug-x86 /workspace/scratch/dcd3add4b73f/ModernInputFix/build/final-debug-x86/CMakeFiles/minhook.dir/DependInfo.cmake "--color=" minhook
+gmake[2]: Leaving directory '/workspace/scratch/dcd3add4b73f/ModernInputFix/build/final-debug-x86'
+/usr/bin/gmake  -f CMakeFiles/minhook.dir/build.make CMakeFiles/minhook.dir/build
+gmake[2]: Entering directory '/workspace/scratch/dcd3add4b73f/ModernInputFix/build/final-debug-x86'
+gmake[2]: Nothing to be done for 'CMakeFiles/minhook.dir/build'.
+gmake[2]: Leaving directory '/workspace/scratch/dcd3add4b73f/ModernInputFix/build/final-debug-x86'
+[ 20%] Built target minhook
+/usr/bin/gmake  -f CMakeFiles/ModernInputFix.dir/build.make CMakeFiles/ModernInputFix.dir/depend
+gmake[2]: Entering directory '/workspace/scratch/dcd3add4b73f/ModernInputFix/build/final-debug-x86'
+cd /workspace/scratch/dcd3add4b73f/ModernInputFix/build/final-debug-x86 && /workspace/scratch/dcd3add4b73f/toolchain-py/cmake/data/bin/cmake -E cmake_depends "Unix Makefiles" /workspace/scratch/dcd3add4b73f/ModernInputFix /workspace/scratch/dcd3add4b73f/ModernInputFix /workspace/scratch/dcd3add4b73f/ModernInputFix/build/final-debug-x86 /workspace/scratch/dcd3add4b73f/ModernInputFix/build/final-debug-x86 /workspace/scratch/dcd3add4b73f/ModernInputFix/build/final-debug-x86/CMakeFiles/ModernInputFix.dir/DependInfo.cmake "--color=" ModernInputFix
+Dependencies file "CMakeFiles/ModernInputFix.dir/src/sensitivity_fix.cpp.obj.d" is newer than depends file "/workspace/scratch/dcd3add4b73f/ModernInputFix/build/final-debug-x86/CMakeFiles/ModernInputFix.dir/compiler_depend.internal".
+Consolidate compiler generated dependencies of target ModernInputFix
+gmake[2]: Leaving directory '/workspace/scratch/dcd3add4b73f/ModernInputFix/build/final-debug-x86'
+/usr/bin/gmake  -f CMakeFiles/ModernInputFix.dir/build.make CMakeFiles/ModernInputFix.dir/build
+gmake[2]: Entering directory '/workspace/scratch/dcd3add4b73f/ModernInputFix/build/final-debug-x86'
+[ 25%] Building CXX object CMakeFiles/ModernInputFix.dir/src/sensitivity_fix.cpp.obj
+/workspace/scratch/dcd3add4b73f/mingw-root/usr/bin/i686-w64-mingw32-g++-posix -DDIRECTINPUT_VERSION=0x0800 -DModernInputFix_EXPORTS -DNOMINMAX -DUNICODE -DWIN32 -DWIN32_LEAN_AND_MEAN -D_CRT_SECURE_NO_WARNINGS -D_UNICODE -D_USRDLL -D_WIN32_WINNT=0x0601 -D_WINDOWS @CMakeFiles/ModernInputFix.dir/includes_CXX.rsp -g -std=c++17 -Wall -Wextra -Wpedantic -Werror -MD -MT CMakeFiles/ModernInputFix.dir/src/sensitivity_fix.cpp.obj -MF CMakeFiles/ModernInputFix.dir/src/sensitivity_fix.cpp.obj.d -o CMakeFiles/ModernInputFix.dir/src/sensitivity_fix.cpp.obj -c /workspace/scratch/dcd3add4b73f/ModernInputFix/src/sensitivity_fix.cpp
+[ 29%] Linking CXX shared library ModernInputFix.asi
+/workspace/scratch/dcd3add4b73f/toolchain-py/cmake/data/bin/cmake -E cmake_link_script CMakeFiles/ModernInputFix.dir/link.txt --verbose=1
+/workspace/scratch/dcd3add4b73f/toolchain-py/cmake/data/bin/cmake -E rm -f CMakeFiles/ModernInputFix.dir/objects.a
+/workspace/scratch/dcd3add4b73f/mingw-root/usr/bin/i686-w64-mingw32-ar qc CMakeFiles/ModernInputFix.dir/objects.a @CMakeFiles/ModernInputFix.dir/objects1.rsp
+/workspace/scratch/dcd3add4b73f/mingw-root/usr/bin/i686-w64-mingw32-g++-posix -g -shared -static -static-libgcc -static-libstdc++ -Wl,--exclude-all-symbols -Wl,--dynamicbase -Wl,--nxcompat -Wl,-Map,/workspace/scratch/dcd3add4b73f/ModernInputFix/build/final-debug-x86/ModernInputFix.map -o ModernInputFix.asi -Wl,--out-implib,libModernInputFix.dll.a -Wl,--major-image-version,0,--minor-image-version,0 -Wl,--whole-archive CMakeFiles/ModernInputFix.dir/objects.a -Wl,--no-whole-archive @CMakeFiles/ModernInputFix.dir/linkLibs.rsp
+gmake[2]: Leaving directory '/workspace/scratch/dcd3add4b73f/ModernInputFix/build/final-debug-x86'
+[100%] Built target ModernInputFix
+gmake[1]: Leaving directory '/workspace/scratch/dcd3add4b73f/ModernInputFix/build/final-debug-x86'
+/workspace/scratch/dcd3add4b73f/toolchain-py/cmake/data/bin/cmake -E cmake_progress_start /workspace/scratch/dcd3add4b73f/ModernInputFix/build/final-debug-x86/CMakeFiles 0
+

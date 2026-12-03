@@ -1,0 +1,13 @@
+The bundle contains these 9 refs:
+b772db6eb0c5862d804ee56da43dda2de97fcf98 refs/heads/development/0.3.1-core-hardening
+92b6c14cd7c95af3d116fcef977830a6c851118d refs/heads/development/0.4-critical-hotfix
+b772db6eb0c5862d804ee56da43dda2de97fcf98 refs/remotes/origin/HEAD
+7ac5b17fe26f6c1aea7efc3a701fd46da2080a2d refs/remotes/origin/development/0.3-core-and-modules
+b772db6eb0c5862d804ee56da43dda2de97fcf98 refs/remotes/origin/development/0.3.1-core-hardening
+bffae920640ed2372848e528aad353b304864028 refs/tags/archive-baseline/v1.0.7
+9d8cc93d271096e21a62e7dc42b892f781ffc82e refs/tags/baseline/0.2.0-dev
+7ac5b17fe26f6c1aea7efc3a701fd46da2080a2d refs/tags/baseline/0.3.0-dev
+92b6c14cd7c95af3d116fcef977830a6c851118d HEAD
+The bundle records a complete history.
+The bundle uses this hash algorithm: sha1
+/workspace/scratch/dcd3add4b73f/delivery/ModernInputFix-0.4.0-dev-Release-x86/ModernInputFix-history.bundle is okay

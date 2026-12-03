@@ -1,0 +1,117 @@
+{
+  "scope": "actual 0.3.0 proxy/legacy source with Win32 doubles",
+  "results": [
+    {
+      "case": "wheel_screen",
+      "exit_code": 1,
+      "output": "FAIL: wheel screen coordinates must not use client-clamped coordinates\n"
+    },
+    {
+      "case": "wheel_both",
+      "exit_code": 1,
+      "output": "FAIL: each wheel flag must be posted exactly once, independently of client conversion\n"
+    },
+    {
+      "case": "wheel_client_independent",
+      "exit_code": 1,
+      "output": "FAIL: each wheel flag must be posted exactly once, independently of client conversion\n"
+    },
+    {
+      "case": "wheel_small_negative",
+      "exit_code": 1,
+      "output": "FAIL: wheel screen coordinates must not use client-clamped coordinates\n"
+    },
+    {
+      "case": "cursor_retry",
+      "exit_code": 1,
+      "output": "FAIL: same stationary coordinate retries after a failed cursor post\n"
+    },
+    {
+      "case": "post_diagnostic",
+      "exit_code": 1,
+      "output": "FAIL: failed button posts are aggregated with original error code\n"
+    },
+    {
+      "case": "failed_down_double",
+      "exit_code": 1,
+      "output": "FAIL: undelivered down must not seed a fabricated double-click\n"
+    },
+    {
+      "case": "foreground_reacquire",
+      "exit_code": 1,
+      "output": "FAIL: already-acquired cache cannot hide current foreground loss\n"
+    },
+    {
+      "case": "epoch_reacquire",
+      "exit_code": 1,
+      "output": "FAIL: direct reacquire after focus excursion must establish a fresh epoch\n"
+    },
+    {
+      "case": "poll_focus",
+      "exit_code": 1,
+      "output": "FAIL: Poll must report acquisition loss\n"
+    },
+    {
+      "case": "poll_capture",
+      "exit_code": 1,
+      "output": "FAIL: Poll detects capture failure and delegates after one native acquisition\n"
+    },
+    {
+      "case": "fault_reacquire",
+      "exit_code": 1,
+      "output": "FAIL: Acquire cannot hide capture failure or acquire native twice\n"
+    },
+    {
+      "case": "native_target",
+      "exit_code": 1,
+      "output": "FAIL: native or unacquired consumer cannot steal the gameplay legacy target\n"
+    },
+    {
+      "case": "inactive_target",
+      "exit_code": 1,
+      "output": "FAIL: native or unacquired consumer cannot steal the gameplay legacy target\n"
+    },
+    {
+      "case": "native_setters",
+      "exit_code": 1,
+      "output": "FAIL: native alias can unacquire without updating proxy cache; native format decides\n"
+    },
+    {
+      "case": "lost_setter",
+      "exit_code": 1,
+      "output": "FAIL: focus-lost raw acquisition cannot reject a valid format change as acquired\n"
+    },
+    {
+      "case": "idempotent_acquire",
+      "exit_code": 0,
+      "output": "PASS: continuation idempotent_acquire\n"
+    },
+    {
+      "case": "fault_acquire_error",
+      "exit_code": 1,
+      "output": "FAIL: native acquire error is propagated once on capture loss\n"
+    },
+    {
+      "case": "fault_no_fallback",
+      "exit_code": 1,
+      "output": "FAIL: disabled fallback never calls native input on capture loss\n"
+    },
+    {
+      "case": "data_focus",
+      "exit_code": 1,
+      "output": "FAIL: unbuffered read still observes acquisition loss\n"
+    },
+    {
+      "case": "data_capture_failure",
+      "exit_code": 1,
+      "output": "FAIL: GetDeviceData also falls back consistently on capture failure\n"
+    },
+    {
+      "case": "secondary_acquire_fail",
+      "exit_code": 1,
+      "output": "FAIL: failed secondary acquisition preserves primary target\n"
+    }
+  ],
+  "failed": 21,
+  "passed": 1
+}

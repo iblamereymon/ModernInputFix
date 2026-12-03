@@ -1,0 +1,2 @@
+Command: msbuild HighPollingRateFix.sln /t:Rebuild /p:Configuration=Release /p:Platform=Win32
+NOT RUN: msbuild executable unavailable on Linux; MSVC v143 and Windows SDK are not installed.

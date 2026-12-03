@@ -1,0 +1,76 @@
+{
+  "version": "0.3.1-dev",
+  "base_commit": "7ac5b17fe26f6c1aea7efc3a701fd46da2080a2d",
+  "base_zip_sha256": "caf9762ebf7093b4523e42bc608e940e335e0b5a25314182bed60c2b7dd41fa0",
+  "pe": {
+    "format": "PE32 DLL",
+    "machine": "i386",
+    "machine_hex": "0x014c",
+    "bits": 32,
+    "size_bytes": 1128158,
+    "sha256": "44a1afe3b2f1b595e2545719b6079162f3050900ba551146a503e905203d763c",
+    "image_base": "0x6aec0000",
+    "entry_rva": "0x13b0",
+    "dll_characteristics": "0x140",
+    "aslr": true,
+    "nx_compatible": true,
+    "sections": [
+      ".text",
+      ".data",
+      ".rdata",
+      "/4",
+      ".bss",
+      ".idata",
+      ".tls",
+      ".rsrc",
+      ".reloc",
+      "/14",
+      "/29",
+      "/41",
+      "/55",
+      "/67",
+      "/78",
+      "/94",
+      "/110"
+    ],
+    "imports": [
+      "KERNEL32.dll",
+      "msvcrt.dll",
+      "USER32.dll"
+    ],
+    "relocations": true,
+    "resources": true,
+    "file_version": [
+      0,
+      3,
+      1,
+      0
+    ],
+    "exports": [],
+    "export_function_slots": 0,
+    "scope": "static container/import validation only; not Windows/game execution"
+  },
+  "tools": {
+    "cmake": "cmake version 4.5.1",
+    "cross_cxx": "i686-w64-mingw32-g++-posix (GCC) 14-posix",
+    "binutils": "GNU objdump (GNU Binutils) 2.44",
+    "host_cxx": "g++ (Debian 14.2.0-19) 14.2.0"
+  },
+  "clean_release": true,
+  "debug_cross_build": true,
+  "own_warnings": 0,
+  "errors": 0,
+  "ctest": "8/8",
+  "feature_scenarios": 47,
+  "new_scenarios": 22,
+  "native_execution": false,
+  "game_execution": false,
+  "windows_smokes": "cross compilation only",
+  "lsan": "blocked by ptrace",
+  "runtime_commit": "0ff9472ff3e29ba2b8d121071897d5e8f9c7beb2",
+  "new_scenarios_against_0_3_0": {
+    "fail": 21,
+    "pass": 1,
+    "scope": "API boundary doubles, not a game run"
+  }
+}

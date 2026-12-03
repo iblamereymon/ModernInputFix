@@ -1,0 +1,72 @@
+[
+  {
+    "case": "duplicate_arrival",
+    "exit_code": 0,
+    "output": "PASS: critical hotfix duplicate_arrival\n"
+  },
+  {
+    "case": "absolute_arrival",
+    "exit_code": 0,
+    "output": "PASS: critical hotfix absolute_arrival\n"
+  },
+  {
+    "case": "registration_idempotent",
+    "exit_code": 0,
+    "output": "PASS: critical hotfix registration_idempotent\n"
+  },
+  {
+    "case": "foreign_owner",
+    "exit_code": 0,
+    "output": "PASS: critical hotfix foreign_owner\n"
+  },
+  {
+    "case": "native_yield",
+    "exit_code": 0,
+    "output": "PASS: critical hotfix native_yield\n"
+  },
+  {
+    "case": "native_failure",
+    "exit_code": 0,
+    "output": "PASS: critical hotfix native_failure\n"
+  },
+  {
+    "case": "secondary_yield",
+    "exit_code": 0,
+    "output": "PASS: critical hotfix secondary_yield\n"
+  },
+  {
+    "case": "overlay_once",
+    "exit_code": 0,
+    "output": "PASS: critical hotfix overlay_once\n"
+  },
+  {
+    "case": "nvidia_owner",
+    "exit_code": 0,
+    "output": "PASS: critical hotfix nvidia_owner\n"
+  },
+  {
+    "case": "sensitivity_null",
+    "exit_code": 0,
+    "output": "PASS: critical hotfix sensitivity_null\n"
+  },
+  {
+    "case": "sensitivity_unacquired",
+    "exit_code": 0,
+    "output": "PASS: critical hotfix sensitivity_unacquired\n"
+  },
+  {
+    "case": "sensitivity_focus",
+    "exit_code": 0,
+    "output": "PASS: critical hotfix sensitivity_focus\n"
+  },
+  {
+    "case": "sensitivity_buffered",
+    "exit_code": 0,
+    "output": "PASS: critical hotfix sensitivity_buffered\n"
+  },
+  {
+    "case": "sensitivity_valid",
+    "exit_code": 0,
+    "output": "PASS: critical hotfix sensitivity_valid\n"
+  }
+]

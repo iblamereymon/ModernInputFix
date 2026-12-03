@@ -1,0 +1,4 @@
+DETECTED: missing_freeze_gate FAIL: no hooks without mutex
+DETECTED: reclaim_failed_activation FAIL: failed activation retains possibly executing trampoline
+DETECTED: sticky_start_failure FAIL: A06: failed startup retries
+PASS: all three regressions rejected; actual production source was not modified

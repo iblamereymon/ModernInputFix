@@ -1,0 +1,25 @@
+Test project /workspace/scratch/7c68a4e769ba/project/ModernInputFix-0.5.0-dev-Release-x86/build/host-050
+      Start  1: run_p1_tests
+      Start  2: run_tests
+ 1/10 Test  #2: run_tests .........................   Passed    4.22 sec
+      Start  3: run_integrity_tests
+ 2/10 Test  #1: run_p1_tests ......................   Passed    9.15 sec
+      Start  4: run_feature_tests
+ 3/10 Test  #3: run_integrity_tests ...............   Passed    9.10 sec
+      Start  5: verify_p1_regressions
+ 4/10 Test  #5: verify_p1_regressions .............   Passed    4.35 sec
+      Start  6: verify_integrity_mutations
+ 5/10 Test  #6: verify_integrity_mutations ........   Passed    4.68 sec
+      Start  7: verify_continuation_regressions
+ 6/10 Test  #4: run_feature_tests .................   Passed   13.33 sec
+      Start  8: run_critical_tests
+ 7/10 Test  #8: run_critical_tests ................   Passed    2.15 sec
+      Start  9: run_performance_tests
+ 8/10 Test  #9: run_performance_tests .............   Passed    2.73 sec
+      Start 10: verify_baseline
+ 9/10 Test #10: verify_baseline ...................   Passed    0.03 sec
+10/10 Test  #7: verify_continuation_regressions ...   Passed   10.13 sec
+
+100% tests passed out of 10
+
+Total Test time (real) =  32.49 sec

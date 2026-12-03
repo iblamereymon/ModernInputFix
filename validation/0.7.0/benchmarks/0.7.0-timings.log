@@ -1,0 +1,5 @@
+metric=capture_processing count=10000 mean_us=0.005 median_upper_us=0 p95_upper_us=0 p99_upper_us=0 max_us=33 sum_saturated=0
+metric=accumulator_lock_wait count=20000 mean_us=0.001 median_upper_us=0 p95_upper_us=0 p99_upper_us=0 max_us=18 sum_saturated=0
+metric=oldest_capture_entry_age count=10000 mean_us=0.007 median_upper_us=0 p95_upper_us=0 p99_upper_us=0 max_us=33 sum_saturated=0
+metric=newest_capture_entry_age count=10000 mean_us=0.007 median_upper_us=0 p95_upper_us=0 p99_upper_us=0 max_us=33 sum_saturated=0
+metric=oldest_before_unlock_publication_age count=10000 mean_us=0.005 median_upper_us=0 p95_upper_us=0 p99_upper_us=0 max_us=33 sum_saturated=0

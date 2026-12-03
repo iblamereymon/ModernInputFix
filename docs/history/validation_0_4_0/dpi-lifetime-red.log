@@ -1,0 +1,54 @@
+=================================================================
+==15==ERROR: AddressSanitizer: stack-use-after-scope on address 0x7fadfe000100 at pc 0x5614222e9c73 bp 0x7fff2c7aca30 sp 0x7fff2c7aca28
+READ of size 8 at 0x7fadfe000100 thread T0
+    #0 0x5614222e9c72 in mif::DpiScope::~DpiScope() src/dpi_awareness.cpp:99
+    #1 0x5614222e7ae3 in main tests/unit/dpi_scope_tests.cpp:35
+    #2 0x7fadffdd7ca7  (/lib/x86_64-linux-gnu/libc.so.6+0x29ca7) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #3 0x7fadffdd7d64 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x29d64) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #4 0x5614222e7410 in _start (/workspace/scratch/dcd3add4b73f/ModernInputFix/build/dpi-lifetime-red+0x66410) (BuildId: 345bd855aac4da5315d5dad36d7114582d4bfd32)
+
+Address 0x7fadfe000100 is located in stack of thread T0 at offset 256 in frame
+    #0 0x5614222e76ed in main tests/unit/dpi_scope_tests.cpp:19
+
+  This frame has 6 object(s):
+    [32, 48) 'scope' (line 24)
+    [64, 80) 'scope' (line 29)
+    [96, 112) 'temporary' (line 35)
+    [128, 144) 'scope' (line 39)
+    [160, 208) 'api' (line 20)
+    [240, 288) '<unknown>' <== Memory access at offset 256 is inside this variable
+HINT: this may be a false positive if your program uses some custom stack unwind mechanism, swapcontext or vfork
+      (longjmp and C++ exceptions *are* supported)
+SUMMARY: AddressSanitizer: stack-use-after-scope src/dpi_awareness.cpp:99 in mif::DpiScope::~DpiScope()
+Shadow bytes around the buggy address:
+  0x7fadfdfffe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7fadfdffff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7fadfdffff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7fadfe000000: f1 f1 f1 f1 f8 f8 f2 f2 f8 f8 f2 f2 00 00 f2 f2
+  0x7fadfe000080: 00 00 f2 f2 00 00 00 00 00 00 f2 f2 f2 f2 f8 f8
+=>0x7fadfe000100:[f8]f8 f8 f8 f3 f3 f3 f3 00 00 00 00 00 00 00 00
+  0x7fadfe000180: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7fadfe000200: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7fadfe000280: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7fadfe000300: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7fadfe000380: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==15==ABORTING

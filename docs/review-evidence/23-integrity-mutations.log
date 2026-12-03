@@ -1,0 +1,3 @@
+DETECTED: missing_producer_guard FAIL: A01: every concurrent diagonal snapshot remains coherent
+DETECTED: premature_event_publication FAIL: rejected event was never published to capture
+PASS: both input/notification mutations rejected; production files unchanged

@@ -1,0 +1,4 @@
+Command: msbuild HighPollingRateFix.sln /t:Rebuild /p:Configuration=Debug /p:Platform=Win32 /p:RunCodeAnalysis=true
+NOT RUN: MSBuild executable unavailable; no ASI compilation occurred.
+Command: msbuild HighPollingRateFix.sln /t:Rebuild /p:Configuration=Release /p:Platform=Win32 /p:RunCodeAnalysis=true
+NOT RUN: MSBuild executable unavailable; no ASI compilation occurred.

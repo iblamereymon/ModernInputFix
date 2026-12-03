@@ -1,0 +1,121 @@
+{
+  "status": "PASS",
+  "scope": "current source with Windows/CRT/COM doubles and host threads, not native validation",
+  "sanitizers": false,
+  "results": [
+    {
+      "program": "config",
+      "case": null,
+      "exit_code": 0,
+      "output": "PASS: configuration validation (10 scenarios)\n"
+    },
+    {
+      "program": "hooks",
+      "case": null,
+      "exit_code": 0,
+      "output": "PASS: hook ownership, retention, coordination and concurrent callers\n"
+    },
+    {
+      "program": "startup",
+      "case": null,
+      "exit_code": 0,
+      "output": "PASS: raw startup retry, timeout, concurrent callers and terminal fallback\n"
+    },
+    {
+      "program": "logger",
+      "case": null,
+      "exit_code": 0,
+      "output": "PASS: concurrent diagnostic aggregation and drain\n"
+    },
+    {
+      "program": "logger_sink",
+      "case": "disabled",
+      "exit_code": 0,
+      "output": "PASS: diagnostics disabled\n"
+    },
+    {
+      "program": "logger_sink",
+      "case": "unwritable",
+      "exit_code": 0,
+      "output": "PASS: diagnostics unwritable\n"
+    },
+    {
+      "program": "logger_sink",
+      "case": "thread_failure",
+      "exit_code": 0,
+      "output": "PASS: diagnostics thread_failure\n"
+    },
+    {
+      "program": "logger_sink",
+      "case": "version_export",
+      "exit_code": 0,
+      "output": "PASS: diagnostics version_export\n"
+    },
+    {
+      "program": "logger_sink",
+      "case": "missing_version_export",
+      "exit_code": 0,
+      "output": "PASS: diagnostics missing_version_export\n"
+    },
+    {
+      "program": "runtime",
+      "case": null,
+      "exit_code": 0,
+      "output": "PASS: configuration file/path boundaries\n"
+    },
+    {
+      "program": "bootstrap",
+      "case": "pin_failure",
+      "exit_code": 0,
+      "output": "PASS: bootstrap pin_failure\n"
+    },
+    {
+      "program": "bootstrap",
+      "case": "bootstrap_thread_failure",
+      "exit_code": 0,
+      "output": "PASS: bootstrap bootstrap_thread_failure\n"
+    },
+    {
+      "program": "bootstrap",
+      "case": "disabled",
+      "exit_code": 0,
+      "output": "PASS: bootstrap disabled\n"
+    },
+    {
+      "program": "bootstrap",
+      "case": "load_failure",
+      "exit_code": 0,
+      "output": "PASS: bootstrap load_failure\n"
+    },
+    {
+      "program": "bootstrap",
+      "case": "export_failure",
+      "exit_code": 0,
+      "output": "PASS: bootstrap export_failure\n"
+    },
+    {
+      "program": "bootstrap",
+      "case": "enable_failure",
+      "exit_code": 0,
+      "output": "PASS: bootstrap enable_failure\n"
+    },
+    {
+      "program": "bootstrap",
+      "case": "freeze_timeout",
+      "exit_code": 0,
+      "output": "PASS: bootstrap freeze_timeout\n"
+    },
+    {
+      "program": "bootstrap",
+      "case": "late_creation_failure",
+      "exit_code": 0,
+      "output": "PASS: bootstrap late_creation_failure\n"
+    },
+    {
+      "program": "bootstrap",
+      "case": "raw_failure_preserves_real_device",
+      "exit_code": 0,
+      "output": "PASS: bootstrap raw_failure_preserves_real_device\n"
+    }
+  ]
+}

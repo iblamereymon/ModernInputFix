@@ -1,0 +1,37 @@
+[
+  {
+    "case": "duplicate_arrival",
+    "exit_code": 0,
+    "output": "PASS: critical hotfix duplicate_arrival\n"
+  },
+  {
+    "case": "absolute_arrival",
+    "exit_code": 0,
+    "output": "PASS: critical hotfix absolute_arrival\n"
+  },
+  {
+    "case": "registration_idempotent",
+    "exit_code": 0,
+    "output": "PASS: critical hotfix registration_idempotent\n"
+  },
+  {
+    "case": "foreign_owner",
+    "exit_code": 0,
+    "output": "PASS: critical hotfix foreign_owner\n"
+  },
+  {
+    "case": "native_yield",
+    "exit_code": 0,
+    "output": "PASS: critical hotfix native_yield\n"
+  },
+  {
+    "case": "native_failure",
+    "exit_code": 0,
+    "output": "PASS: critical hotfix native_failure\n"
+  },
+  {
+    "case": "secondary_yield",
+    "exit_code": 0,
+    "output": "PASS: critical hotfix secondary_yield\n"
+  }
+]

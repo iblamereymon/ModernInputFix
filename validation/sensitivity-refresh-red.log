@@ -1,0 +1,36 @@
+tests/unit/advanced_input_tests.cpp: In function ‘int main(int, char**)’:
+tests/unit/advanced_input_tests.cpp:15:8: error: ‘SensitivityTracker’ is not a member of ‘mif’; did you mean ‘SensitivityTargets’?
+   15 |   mif::SensitivityTracker tracker;mif::Settings settings;settings.linkAxes=false;settings.sensitivityX=.5;settings.sensitivityY=2;
+      |        ^~~~~~~~~~~~~~~~~~
+      |        SensitivityTargets
+tests/unit/advanced_input_tests.cpp:17:9: error: ‘tracker’ was not declared in this scope
+   17 |   Check(tracker.Refresh(settings,.0025,.0015,false,t)==mif::SensitivityRefresh::Changed,"first sensitivity publication");
+      |         ^~~~~~~
+tests/unit/advanced_input_tests.cpp:17:61: error: ‘mif::SensitivityRefresh’ has not been declared
+   17 |   Check(tracker.Refresh(settings,.0025,.0015,false,t)==mif::SensitivityRefresh::Changed,"first sensitivity publication");
+      |                                                             ^~~~~~~~~~~~~~~~~~
+tests/unit/advanced_input_tests.cpp:19:90: error: ‘mif::SensitivityRefresh’ has not been declared
+   19 |   for(unsigned i=0;i<10000;++i)Check(tracker.Refresh(settings,.0025,.0015,false,t)==mif::SensitivityRefresh::Unchanged,"stable menu sources need no publication");
+      |                                                                                          ^~~~~~~~~~~~~~~~~~
+tests/unit/advanced_input_tests.cpp:20:60: error: ‘mif::SensitivityRefresh’ has not been declared
+   20 |   Check(tracker.Refresh(settings,.003,.0015,false,t)==mif::SensitivityRefresh::Changed&&t.x==.0015&&t.y==.006,"menu slider changes reference, without multiplying old targets");
+      |                                                            ^~~~~~~~~~~~~~~~~~
+tests/unit/advanced_input_tests.cpp:21:83: error: ‘mif::SensitivityRefresh’ has not been declared
+   21 |   settings.linkAxes=true;Check(tracker.Refresh(settings,.003,.0015,false,t)==mif::SensitivityRefresh::Changed&&t.y==.0015,"LinkAxes change invalidates cache");
+      |                                                                                   ^~~~~~~~~~~~~~~~~~
+tests/unit/advanced_input_tests.cpp:22:92: error: ‘mif::SensitivityRefresh’ has not been declared
+   22 |   settings.fixAxisImbalance=false;Check(tracker.Refresh(settings,.003,.0015,false,t)==mif::SensitivityRefresh::Changed&&t.y==.00075,"original Y reference preserved");
+      |                                                                                            ^~~~~~~~~~~~~~~~~~
+tests/unit/advanced_input_tests.cpp:23:59: error: ‘mif::SensitivityRefresh’ has not been declared
+   23 |   Check(tracker.Refresh(settings,.003,.0015,true,t)==mif::SensitivityRefresh::Changed&&t.y==.0015,"recognized scalar correction not duplicated");
+      |                                                           ^~~~~~~~~~~~~~~~~~
+tests/unit/advanced_input_tests.cpp:24:58: error: ‘mif::SensitivityRefresh’ has not been declared
+   24 |   Check(tracker.Refresh(settings,NAN,.0015,true,t)==mif::SensitivityRefresh::Invalid,"invalid source rejected");
+      |                                                          ^~~~~~~~~~~~~~~~~~
+Traceback (most recent call last):
+  File "/workspace/scratch/7c68a4e769ba/work/ModernInputFix-0.6.0-dev-Release-x86/tools/run_advanced_tests.py", line 5, in <module>
+    b=subprocess.run(['g++','-DMIF_HOST_TESTING=1','-std=c++17','-O2','-Wall','-Wextra','-Wpedantic','-Werror','-pthread','-Isrc','-Itests/support','tests/unit/advanced_input_tests.cpp',*common,'-o',str(o/'advanced')],cwd=r,capture_output=True,text=True);print(b.stdout+b.stderr,end='');b.check_returncode()
+                                                                                                                                                                                                                                                                                               ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 502, in check_returncode
+    raise CalledProcessError(self.returncode, self.args, self.stdout,
+subprocess.CalledProcessError: Command '['g++', '-DMIF_HOST_TESTING=1', '-std=c++17', '-O2', '-Wall', '-Wextra', '-Wpedantic', '-Werror', '-pthread', '-Isrc', '-Itests/support', 'tests/unit/advanced_input_tests.cpp', 'src/raw_startup.cpp', 'src/logger.cpp', 'tests/support/windows_sync.cpp', 'src/device_manager.cpp', 'src/raw_buffer.cpp', 'src/cursor_fix.cpp', 'src/dpi_awareness.cpp', 'src/sensitivity_fix.cpp', '-o', '/workspace/scratch/7c68a4e769ba/work/ModernInputFix-0.6.0-dev-Release-x86/build/advanced-tests/advanced']' returned non-zero exit status 1.

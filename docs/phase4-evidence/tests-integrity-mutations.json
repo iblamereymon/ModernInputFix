@@ -1,0 +1,12 @@
+[
+  {
+    "mutation": "missing_producer_guard",
+    "exit_code": 1,
+    "output": "FAIL: A01: every concurrent diagonal snapshot remains coherent\n"
+  },
+  {
+    "mutation": "premature_event_publication",
+    "exit_code": 1,
+    "output": "FAIL: acquired change rejected without touching inner registration\n"
+  }
+]

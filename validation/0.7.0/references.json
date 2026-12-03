@@ -1,0 +1,311 @@
+[
+  {
+    "repository": "gta-reversed",
+    "url": "https://github.com/gta-reversed/gta-reversed.git",
+    "commit": "7beed6d04dc4a113dcce06e096c1d432882896de",
+    "license_review": "No explicit LICENSE found in checked root; no code incorporated",
+    "new_code_incorporated": false,
+    "files": [
+      {
+        "path": "source/game_sa/Cam.cpp",
+        "sha256": "bbdff0d0f8124e863ed6ff2eb65c67bbe0a0af814950ecb2ab6f52f28d3ab46a"
+      },
+      {
+        "path": "source/game_sa/Camera.cpp",
+        "sha256": "5da8818d75d6c190f76651150dd517afb4dd718159d0cd2d88c097373b919a06"
+      },
+      {
+        "path": "source/game_sa/Pad.cpp",
+        "sha256": "d8e5c02e9c9b787cbdb96a15aadc8a200495385887e56635f07adbfb2901a1d9"
+      },
+      {
+        "path": "source/game_sa/MouseControllerState.h",
+        "sha256": "f9db479eeaf5bd6e51f86fd62f8baa0379f0fb66599f68bea0f3a85c8fcfa8a3"
+      },
+      {
+        "path": "source/game_sa/Timer.cpp",
+        "sha256": "bdcf3e6cc2896606c52bafe799a5ac574f7b6847a41ed61e74b2ddce9634a0d7"
+      },
+      {
+        "path": "source/game_sa/MenuManager.cpp",
+        "sha256": "bc29aa3d3ac586849f444d598ba1fa56296aa443427fe0d593a7731d9fad8d38"
+      },
+      {
+        "path": "source/game_sa/Frontend/MenuManager_Input.cpp",
+        "sha256": "2b8a1b1b1500d2494f59d70ebe65bfb810adb972035110f841354fdd803b57b1"
+      }
+    ]
+  },
+  {
+    "repository": "plugin-sdk",
+    "url": "https://github.com/DK22Pac/plugin-sdk.git",
+    "commit": "15f15b60bbf74c106e1b496ff92c98764abf4605",
+    "license_review": "zlib style",
+    "new_code_incorporated": false,
+    "files": [
+      {
+        "path": "plugin_sa/game_sa/CCamera.cpp",
+        "sha256": "5d68435989ff6a813e863b1148482bac4ee2b32c5c53c498ee1470cb9ffb42e2"
+      },
+      {
+        "path": "plugin_sa/game_sa/CCam.h",
+        "sha256": "bb2395600b4b9533b84b41f3984e02f03645f5fdb690149ff4fe7815065bb230"
+      },
+      {
+        "path": "plugin_sa/game_sa/CPad.cpp",
+        "sha256": "3017cebc43381bfc5a56717bef1bc65ce1a250e6e77786b042911d75d8f9e532"
+      },
+      {
+        "path": "plugin_sa/game_sa/CTimer.cpp",
+        "sha256": "37c2db16e6eca49c1283c62d5303789223f94e2bcc7385775c1a5c4d04036362"
+      },
+      {
+        "path": "LICENSE",
+        "sha256": "c097c542f5f806378e28e3866af83ea1692ae1f0026bcf5bff4b6637254f22fc"
+      }
+    ]
+  },
+  {
+    "repository": "SilentPatch",
+    "url": "https://github.com/CookiePLMonster/SilentPatch.git",
+    "commit": "74976544adc196fa664831ddc59778e684cf6af0",
+    "license_review": "MIT",
+    "new_code_incorporated": false,
+    "files": [
+      {
+        "path": "SilentPatchSA/SilentPatchSA.cpp",
+        "sha256": "49929176aa8fba715b1064cea6a895f0977482e696744796f8ddca2f33744138"
+      },
+      {
+        "path": "LICENSE",
+        "sha256": "24aeff80a8dab805c2f455cae59e56af12637e50b404ab31988b7024e6dc2c63"
+      }
+    ]
+  },
+  {
+    "repository": "HighPollingRateFix",
+    "url": "https://github.com/sonochiwa/sa-high-polling-rate-fix.git",
+    "commit": "9daf019bce179c82b39208af2da0ed8e9458e1dd",
+    "license_review": "MIT; existing project base retained",
+    "new_code_incorporated": false,
+    "files": [
+      {
+        "path": "src/raw_input.cpp",
+        "sha256": "a061801f163d090559aab4d388bb52cdc98e501b09bb8abdab80ea46894bb5cd"
+      },
+      {
+        "path": "src/mouse_device.cpp",
+        "sha256": "f971039f9da0dbc6eff40d232e5fc6f17fa2fece0fca56a8a034c9c19d8eebd4"
+      },
+      {
+        "path": "LICENSE",
+        "sha256": "2e42a5bee0004ca202e05830b271052eaa331be4d917a024f78ddec8c32ba671"
+      }
+    ]
+  },
+  {
+    "repository": "HighFpsFixes",
+    "url": "https://github.com/sonochiwa/sa-high-fps-fixes.git",
+    "commit": "7c3d8652e8275a8dd0782b56a4108d7c40e82b1c",
+    "license_review": "MIT",
+    "new_code_incorporated": false,
+    "files": [
+      {
+        "path": "src/camera/follow_camera.cpp",
+        "sha256": "315d32a82282b941c09e240b541ec2142222138b8758130ab6b8bd5c64a5ba35"
+      },
+      {
+        "path": "src/camera/aim_camera.cpp",
+        "sha256": "29b7ef4afcc4d61dc3dd018eb22cb91feb35355f804384b38ee00ceb410dc97d"
+      },
+      {
+        "path": "src/game/sites/camera.h",
+        "sha256": "056cf2b77e35ee8b77f9872ce3d43e6e3445d8cdf11ad7d21db583fbbe7fd0e9"
+      },
+      {
+        "path": "src/core/timestep.cpp",
+        "sha256": "92a3354bc3a6325fa22cad121dfdfdc6837fb1882f65f15cbc222d583ee76159"
+      },
+      {
+        "path": "LICENSE",
+        "sha256": "2e42a5bee0004ca202e05830b271052eaa331be4d917a024f78ddec8c32ba671"
+      }
+    ]
+  },
+  {
+    "repository": "AspectRatioFixes",
+    "url": "https://github.com/sonochiwa/sa-aspect-ratio-fixes.git",
+    "commit": "de5d7178f0b66dc4973bd6d11f134a02dec7a2f2",
+    "license_review": "MIT",
+    "new_code_incorporated": false,
+    "files": [
+      {
+        "path": "src/world.cpp",
+        "sha256": "73ab1ede19f46c44ceae3a7165312d28dbb95185a61bdd98e0bd49fa8d1dd45d"
+      },
+      {
+        "path": "src/addresses.h",
+        "sha256": "899d47d53a4237753a1401ba6128e016b1b7efd7ad8a532a52a2568c2e990d61"
+      },
+      {
+        "path": "src/geometry.cpp",
+        "sha256": "d7cd7129698bce2375d9cc446c0daadf1569be505c90d42036278c1d433357f7"
+      },
+      {
+        "path": "LICENSE",
+        "sha256": "2e42a5bee0004ca202e05830b271052eaa331be4d917a024f78ddec8c32ba671"
+      }
+    ]
+  },
+  {
+    "repository": "WidescreenFixesPack",
+    "url": "https://github.com/ThirteenAG/WidescreenFixesPack.git",
+    "commit": "f10753bbc51b866fca36dc320ed5dd4829c56741",
+    "license_review": "GPL-3.0; no code copied",
+    "new_code_incorporated": false,
+    "files": [
+      {
+        "path": "source/GTASA.FusionFix/Camera.ixx",
+        "sha256": "c61de423e32b8ff04b405677eebf9438184a5f437475797d628be04151383d01"
+      },
+      {
+        "path": "source/GTASA.FusionFix/Pad.ixx",
+        "sha256": "e4f16d39332126072335883644d310aab134e4e5dd4adbef89fd122805e50a61"
+      },
+      {
+        "path": "source/GTASA.FusionFix/Draw.ixx",
+        "sha256": "9cb90ea17dfe7f473b572aebc15e1d213be99ab4aab27868aa70d9ac0cb388cf"
+      },
+      {
+        "path": "source/GTASA.FusionFix/HighFPS.ixx",
+        "sha256": "406043259cee05b3d7d229a40c76b289dce3d6d6713f7df6a9fb430aeff4c774"
+      },
+      {
+        "path": "license",
+        "sha256": "e57f1c320b8cf8798a7d2ff83a6f9e06a33a03585f6e065fea97f1d86db84052"
+      }
+    ]
+  },
+  {
+    "repository": "SAMP-Sensfix",
+    "url": "https://github.com/Montrii/SAMP-Sensfix.git",
+    "commit": "1ef9bd2a46b6bc6af27c135675f97f77c1b9867e",
+    "license_review": "MIT",
+    "new_code_incorporated": false,
+    "files": [
+      {
+        "path": "Sensfix/sensfix.lua",
+        "sha256": "897e9a51129d6bcea40b4796de499405c7cc6da2b4f8c9bcbb41dbe5b941d272"
+      },
+      {
+        "path": "LICENSE",
+        "sha256": "537280dce439f4fa1209e4bb5cf63af58bc01a49c15de17dad8d5632d88e56c7"
+      }
+    ]
+  },
+  {
+    "repository": "Sensitivity-Fix-Set",
+    "url": "https://github.com/Vahinkolaukausosuma/GTA-SA-Sensitivity-Fix-Set.git",
+    "commit": "00fead3d8447465c3d43267dce35e2028a94b43a",
+    "license_review": "No explicit LICENSE found; no code incorporated",
+    "new_code_incorporated": false,
+    "files": [
+      {
+        "path": "Gtasa_sensfix/main.cpp",
+        "sha256": "af3bd93ceec795cc49bd50c73a5069e96ee859d7980e264ebd3ec8a312ee40ba"
+      }
+    ]
+  },
+  {
+    "repository": "SDL",
+    "url": "https://github.com/libsdl-org/SDL.git",
+    "commit": "f741721795ee8ed7ab7938dacd1483c8592ca40b",
+    "license_review": "zlib",
+    "new_code_incorporated": false,
+    "files": [
+      {
+        "path": "src/video/windows/SDL_windowsevents.c",
+        "sha256": "294173ba3c13635f91e39c1ab56fafc95668a48fe1f02eec3017e42a9c40fd2a"
+      },
+      {
+        "path": "LICENSE.txt",
+        "sha256": "1c040b8271b37e5076359f8fd54240e371114112924d2df81ef87c7d6a1dfdfd"
+      }
+    ]
+  },
+  {
+    "repository": "DirectXTK",
+    "url": "https://github.com/microsoft/DirectXTK.git",
+    "commit": "e6612353f64301c4f358ef8af0c39b58de40fe49",
+    "license_review": "MIT",
+    "new_code_incorporated": false,
+    "files": [
+      {
+        "path": "Src/Mouse.cpp",
+        "sha256": "82ad11f9cfc653a976c05e7de1aef707dba5e204ad2c24ee606571069836fac5"
+      },
+      {
+        "path": "LICENSE",
+        "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+      }
+    ]
+  },
+  {
+    "repository": "win32",
+    "url": "https://github.com/MicrosoftDocs/win32.git",
+    "commit": "bc82a65f74ef2c4f2f44a3d7db5f7cfebfdc3583",
+    "license_review": "CC-BY-4.0 documents; snippets have separate LICENSE-CODE",
+    "new_code_incorporated": false,
+    "files": [
+      {
+        "path": "desktop-src/inputdev/using-raw-input.md",
+        "sha256": "709089bc5cdc1f1f78613ead32c407e0e23599eb976103a7b3bc002be4066aa3"
+      },
+      {
+        "path": "desktop-src/inputdev/about-raw-input.md",
+        "sha256": "e1b32333031c83def1a3d453047ee3984bd81a886bf8a20ad6058e72f82423a8"
+      },
+      {
+        "path": "desktop-src/inputdev/raw-input.md",
+        "sha256": "770326d986be2d15cefa0c6ff07c2fe459f1b98fa4d15a4e900369006cebff5d"
+      },
+      {
+        "path": "desktop-src/SysInfo/acquiring-high-resolution-time-stamps.md",
+        "sha256": "9940692898e96979ce2549155942d0ab2347aa50b925fe656c6c5c983fc9706a"
+      },
+      {
+        "path": "LICENSE",
+        "sha256": "7183ef9749eb9b75e710a81a4c812a9405cc184f087500581a973e5929ac3f5e"
+      }
+    ]
+  },
+  {
+    "repository": "sdk-api",
+    "url": "https://github.com/MicrosoftDocs/sdk-api.git",
+    "commit": "656e9656bfaef34dd29cd7ee9e1146aec17e924c",
+    "license_review": "CC-BY-4.0 documents; snippets have separate LICENSE-CODE",
+    "new_code_incorporated": false,
+    "files": [
+      {
+        "path": "sdk-api-src/content/winuser/nf-winuser-getrawinputbuffer.md",
+        "sha256": "9a485644dc55a2bc464a82929729eb3f43f165545cd18750622108f3f8e87f87"
+      },
+      {
+        "path": "sdk-api-src/content/winuser/nf-winuser-getrawinputdata.md",
+        "sha256": "f96918c0040fdc305be096ed8ffa183888860e6684ddb16f1ef856e1bea00546"
+      },
+      {
+        "path": "sdk-api-src/content/winuser/nf-winuser-registerrawinputdevices.md",
+        "sha256": "7cb688fcd092e96ae20c5c7353459b294060e266d13543d51d40c04825589fd0"
+      },
+      {
+        "path": "sdk-api-src/content/winuser/nf-winuser-defrawinputproc.md",
+        "sha256": "cd520f8949d1524db285222c47f5cfaa7c68952b62a9e0ccfd6076b23ac93016"
+      },
+      {
+        "path": "LICENSE",
+        "sha256": "7183ef9749eb9b75e710a81a4c812a9405cc184f087500581a973e5929ac3f5e"
+      }
+    ]
+  }
+]

@@ -1,0 +1,2 @@
+PASS: 36 original ZIP members verified; vendor/license/solution unchanged
+P1 source changes are intentional; review their Git diff and tests separately

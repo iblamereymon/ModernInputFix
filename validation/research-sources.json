@@ -1,0 +1,41 @@
+{
+  "retrieved": "2026-12-02",
+  "files": [
+    {
+      "name": "Cam.cpp",
+      "url": "https://raw.githubusercontent.com/gta-reversed/gta-reversed/master/source/game_sa/Cam.cpp",
+      "sha256": "bbdff0d0f8124e863ed6ff2eb65c67bbe0a0af814950ecb2ab6f52f28d3ab46a"
+    },
+    {
+      "name": "SilentPatchSA.cpp",
+      "url": "https://raw.githubusercontent.com/CookiePLMonster/SilentPatch/dev/SilentPatchSA/SilentPatchSA.cpp",
+      "sha256": "49929176aa8fba715b1064cea6a895f0977482e696744796f8ddca2f33744138"
+    },
+    {
+      "name": "CCamera.cpp",
+      "url": "https://raw.githubusercontent.com/DK22Pac/plugin-sdk/master/plugin_sa/game_sa/CCamera.cpp",
+      "sha256": "5d68435989ff6a813e863b1148482bac4ee2b32c5c53c498ee1470cb9ffb42e2"
+    },
+    {
+      "name": "CCamera.h",
+      "url": "https://raw.githubusercontent.com/DK22Pac/plugin-sdk/master/plugin_sa/game_sa/CCamera.h",
+      "sha256": "4f5f4acd391451f76b0295d09a3dfe39f457e2c7d74c70ef5f9e1f8924f13f76"
+    },
+    {
+      "name": "CCam.h",
+      "url": "https://raw.githubusercontent.com/DK22Pac/plugin-sdk/master/plugin_sa/game_sa/CCam.h",
+      "sha256": "bb2395600b4b9533b84b41f3984e02f03645f5fdb690149ff4fe7815065bb230"
+    },
+    {
+      "name": "CTimer.cpp",
+      "url": "https://raw.githubusercontent.com/DK22Pac/plugin-sdk/master/plugin_sa/game_sa/CTimer.cpp",
+      "sha256": "37c2db16e6eca49c1283c62d5303789223f94e2bcc7385775c1a5c4d04036362"
+    },
+    {
+      "name": "CDraw.cpp",
+      "url": "https://raw.githubusercontent.com/DK22Pac/plugin-sdk/master/plugin_sa/game_sa/CDraw.cpp",
+      "sha256": "5cb01b07df48bdf0b8ec14875e9e29298c06612dd2dda29f59213407bb0f1ca0"
+    }
+  ],
+  "note": "Technical references only, not incorporated/distributed as source code. Fixed-address/field facts used in an independent read-only probe."
+}

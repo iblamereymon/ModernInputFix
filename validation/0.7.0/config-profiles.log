@@ -1,0 +1,2 @@
+PASS: profile work/ModernInputFix/ModernInputFix.ini parses with no unknown/invalid/duplicate keys
+PASS: profile work/ModernInputFix/ModernInputFix.testing.ini parses with no unknown/invalid/duplicate keys

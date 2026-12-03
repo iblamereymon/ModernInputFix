@@ -1,0 +1,21 @@
+[  5%] Building C object CMakeFiles/minhook.dir/vendor/minhook/src/buffer.c.obj
+[ 15%] Building C object CMakeFiles/minhook.dir/vendor/minhook/src/trampoline.c.obj
+[ 15%] Building C object CMakeFiles/minhook.dir/vendor/minhook/src/hde/hde32.c.obj
+[ 21%] Building C object CMakeFiles/minhook.dir/vendor/minhook/src/hook.c.obj
+[ 26%] Linking C static library libminhook.a
+[ 26%] Built target minhook
+[ 36%] Building CXX object CMakeFiles/ModernInputFix.dir/src/config.cpp.obj
+[ 42%] Building CXX object CMakeFiles/ModernInputFix.dir/src/hooks.cpp.obj
+[ 42%] Building CXX object CMakeFiles/ModernInputFix.dir/src/HighPollingRateFix.cpp.obj
+[ 47%] Building CXX object CMakeFiles/ModernInputFix.dir/src/logger.cpp.obj
+[ 52%] Building CXX object CMakeFiles/ModernInputFix.dir/src/logger_windows.cpp.obj
+[ 57%] Building CXX object CMakeFiles/ModernInputFix.dir/src/raw_startup.cpp.obj
+[ 63%] Building CXX object CMakeFiles/ModernInputFix.dir/src/runtime.cpp.obj
+[ 68%] Building CXX object CMakeFiles/ModernInputFix.dir/src/clock.cpp.obj
+[ 73%] Building CXX object CMakeFiles/ModernInputFix.dir/src/legacy_messages.cpp.obj
+[ 78%] Building CXX object CMakeFiles/ModernInputFix.dir/src/mouse_device.cpp.obj
+[ 84%] Building CXX object CMakeFiles/ModernInputFix.dir/src/raw_input.cpp.obj
+[ 89%] Building CXX object CMakeFiles/ModernInputFix.dir/src/thread_freeze.cpp.obj
+[ 94%] Building RC object CMakeFiles/ModernInputFix.dir/src/HighPollingRateFix.rc.res
+[100%] Linking CXX shared library ModernInputFix.asi
+[100%] Built target ModernInputFix

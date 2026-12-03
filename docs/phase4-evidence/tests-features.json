@@ -1,0 +1,287 @@
+{
+  "scope": "0.3 source tests on host Win32/COM doubles; no Windows, GTA or hardware qualification.",
+  "results": [
+    {
+      "program": "modules",
+      "case": null,
+      "exit_code": 0,
+      "output": "PASS: physical-device ownership, absolute epochs and native/WOW64 bounded batch decoding\n"
+    },
+    {
+      "program": "config_v2",
+      "case": null,
+      "exit_code": 0,
+      "output": "PASS: schema 1/2 compatibility, finite multiplier bounds and effective module settings\n"
+    },
+    {
+      "program": "dpi_scope",
+      "case": null,
+      "exit_code": 0,
+      "output": "PASS: target-window DPI scope restores caller context and honors disable\n"
+    },
+    {
+      "program": "cursor_clip",
+      "case": null,
+      "exit_code": 0,
+      "output": "PASS: cursor ownership, negative origin, no redundant clip and preservation of foreign confinement\n"
+    },
+    {
+      "program": "legacy_thread",
+      "case": null,
+      "exit_code": 0,
+      "output": "PASS: concurrent target publication, capture-owned cursor metrics and negative screen origin\n"
+    },
+    {
+      "program": "sensitivity",
+      "case": null,
+      "exit_code": 0,
+      "output": "PASS: neutral native scalar, independent/linked multipliers, existing correction and nonfinite rejection\n"
+    },
+    {
+      "program": "mouse_contract",
+      "case": "identity",
+      "exit_code": 0,
+      "output": "PASS: DirectInput contract identity\n"
+    },
+    {
+      "program": "mouse_contract",
+      "case": "unicode",
+      "exit_code": 0,
+      "output": "PASS: DirectInput contract unicode\n"
+    },
+    {
+      "program": "mouse_contract",
+      "case": "format",
+      "exit_code": 0,
+      "output": "PASS: DirectInput contract format\n"
+    },
+    {
+      "program": "mouse_contract",
+      "case": "buffered",
+      "exit_code": 0,
+      "output": "PASS: DirectInput contract buffered\n"
+    },
+    {
+      "program": "mouse_contract",
+      "case": "failed_property",
+      "exit_code": 0,
+      "output": "PASS: DirectInput contract failed_property\n"
+    },
+    {
+      "program": "mouse_contract",
+      "case": "acquired_format",
+      "exit_code": 0,
+      "output": "PASS: DirectInput contract acquired_format\n"
+    },
+    {
+      "program": "mouse_contract",
+      "case": "alias_lifetime",
+      "exit_code": 0,
+      "output": ""
+    },
+    {
+      "program": "mouse_contract",
+      "case": "format_details",
+      "exit_code": 0,
+      "output": ""
+    },
+    {
+      "program": "mouse_contract",
+      "case": "failed_format",
+      "exit_code": 0,
+      "output": "PASS: DirectInput contract failed_format\n"
+    },
+    {
+      "program": "mouse_contract",
+      "case": "failed_buffer",
+      "exit_code": 0,
+      "output": "PASS: DirectInput contract failed_buffer\n"
+    },
+    {
+      "program": "mouse_contract",
+      "case": "focus_acquire",
+      "exit_code": 0,
+      "output": "PASS: DirectInput contract focus_acquire\n"
+    },
+    {
+      "program": "mouse_contract",
+      "case": "focus_epoch",
+      "exit_code": 0,
+      "output": "PASS: DirectInput contract focus_epoch\n"
+    },
+    {
+      "program": "mouse_contract",
+      "case": "native_failure",
+      "exit_code": 0,
+      "output": "PASS: DirectInput contract native_failure\n"
+    },
+    {
+      "program": "mouse_contract",
+      "case": "native_flags",
+      "exit_code": 0,
+      "output": "PASS: DirectInput contract native_flags\n"
+    },
+    {
+      "program": "mouse_contract",
+      "case": "caps_fallback",
+      "exit_code": 0,
+      "output": "PASS: DirectInput contract caps_fallback\n"
+    },
+    {
+      "program": "mouse_contract",
+      "case": "fallback_disabled",
+      "exit_code": 0,
+      "output": "PASS: DirectInput contract fallback_disabled\n"
+    },
+    {
+      "program": "mouse_contract",
+      "case": "slots",
+      "exit_code": 0,
+      "output": "PASS: DirectInput contract slots\n"
+    },
+    {
+      "program": "mouse_contract",
+      "case": "proxy_threads",
+      "exit_code": 0,
+      "output": "PASS: DirectInput contract proxy_threads\n"
+    },
+    {
+      "program": "raw_modules",
+      "case": null,
+      "exit_code": 0,
+      "output": "PASS: hot plug, focus epoch, disabled consumer, latch and Raw Input queue ownership/fallback\n"
+    },
+    {
+      "program": "continuation",
+      "case": "wheel_screen",
+      "exit_code": 0,
+      "output": "PASS: continuation wheel_screen\n"
+    },
+    {
+      "program": "continuation",
+      "case": "wheel_both",
+      "exit_code": 0,
+      "output": "PASS: continuation wheel_both\n"
+    },
+    {
+      "program": "continuation",
+      "case": "wheel_client_independent",
+      "exit_code": 0,
+      "output": "PASS: continuation wheel_client_independent\n"
+    },
+    {
+      "program": "continuation",
+      "case": "wheel_small_negative",
+      "exit_code": 0,
+      "output": "PASS: continuation wheel_small_negative\n"
+    },
+    {
+      "program": "continuation",
+      "case": "cursor_retry",
+      "exit_code": 0,
+      "output": "PASS: continuation cursor_retry\n"
+    },
+    {
+      "program": "continuation",
+      "case": "post_diagnostic",
+      "exit_code": 0,
+      "output": "PASS: continuation post_diagnostic\n"
+    },
+    {
+      "program": "continuation",
+      "case": "failed_down_double",
+      "exit_code": 0,
+      "output": "PASS: continuation failed_down_double\n"
+    },
+    {
+      "program": "continuation",
+      "case": "foreground_reacquire",
+      "exit_code": 0,
+      "output": "PASS: continuation foreground_reacquire\n"
+    },
+    {
+      "program": "continuation",
+      "case": "epoch_reacquire",
+      "exit_code": 0,
+      "output": "PASS: continuation epoch_reacquire\n"
+    },
+    {
+      "program": "continuation",
+      "case": "poll_focus",
+      "exit_code": 0,
+      "output": "PASS: continuation poll_focus\n"
+    },
+    {
+      "program": "continuation",
+      "case": "poll_capture",
+      "exit_code": 0,
+      "output": "PASS: continuation poll_capture\n"
+    },
+    {
+      "program": "continuation",
+      "case": "fault_reacquire",
+      "exit_code": 0,
+      "output": "PASS: continuation fault_reacquire\n"
+    },
+    {
+      "program": "continuation",
+      "case": "native_target",
+      "exit_code": 0,
+      "output": "PASS: continuation native_target\n"
+    },
+    {
+      "program": "continuation",
+      "case": "inactive_target",
+      "exit_code": 0,
+      "output": "PASS: continuation inactive_target\n"
+    },
+    {
+      "program": "continuation",
+      "case": "native_setters",
+      "exit_code": 0,
+      "output": "PASS: continuation native_setters\n"
+    },
+    {
+      "program": "continuation",
+      "case": "lost_setter",
+      "exit_code": 0,
+      "output": "PASS: continuation lost_setter\n"
+    },
+    {
+      "program": "continuation",
+      "case": "idempotent_acquire",
+      "exit_code": 0,
+      "output": "PASS: continuation idempotent_acquire\n"
+    },
+    {
+      "program": "continuation",
+      "case": "fault_acquire_error",
+      "exit_code": 0,
+      "output": "PASS: continuation fault_acquire_error\n"
+    },
+    {
+      "program": "continuation",
+      "case": "fault_no_fallback",
+      "exit_code": 0,
+      "output": "PASS: continuation fault_no_fallback\n"
+    },
+    {
+      "program": "continuation",
+      "case": "data_focus",
+      "exit_code": 0,
+      "output": "PASS: continuation data_focus\n"
+    },
+    {
+      "program": "continuation",
+      "case": "data_capture_failure",
+      "exit_code": 0,
+      "output": "PASS: continuation data_capture_failure\n"
+    },
+    {
+      "program": "continuation",
+      "case": "secondary_acquire_fail",
+      "exit_code": 0,
+      "output": "PASS: continuation secondary_acquire_fail\n"
+    }
+  ]
+}

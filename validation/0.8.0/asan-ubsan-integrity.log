@@ -1,0 +1,3 @@
+PASS: notification isolation, duplication failure, lifetime, unregister and reuse
+PASS: 40000 diagonal reports, four concurrent consumers, controlled in-flight slot reuse
+PASS: actual proxy notification HRESULT, publication, acquired rejection, rollback and destruction

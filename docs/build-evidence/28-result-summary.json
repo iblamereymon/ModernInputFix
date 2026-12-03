@@ -1,0 +1,84 @@
+{
+  "artifact": "ModernInputFix.asi",
+  "version": "0.1.0-dev",
+  "configuration": "Release",
+  "language": "C++17",
+  "real_cross_build": {
+    "exit_code": 0,
+    "warnings": 0,
+    "errors": 0,
+    "log": "09-clean-build-release.log"
+  },
+  "pe_verification": {
+    "format": "PE32 DLL",
+    "machine": "i386",
+    "machine_hex": "0x014c",
+    "bits": 32,
+    "size_bytes": 1017582,
+    "sha256": "b95d93757e485b6f43077c5ccebc6e6ce8353cb6b60404186e497fe3d6b1dee5",
+    "image_base": "0x6aec0000",
+    "entry_rva": "0x13b0",
+    "dll_characteristics": "0x140",
+    "aslr": true,
+    "nx_compatible": true,
+    "sections": [
+      ".text",
+      ".data",
+      ".rdata",
+      "/4",
+      ".bss",
+      ".idata",
+      ".tls",
+      ".rsrc",
+      ".reloc",
+      "/14",
+      "/29",
+      "/41",
+      "/55",
+      "/67",
+      "/78",
+      "/94",
+      "/110"
+    ],
+    "imports": [
+      "KERNEL32.dll",
+      "msvcrt.dll",
+      "USER32.dll"
+    ],
+    "relocations": true,
+    "resources": true,
+    "scope": "static container/import validation only; not Windows/game execution"
+  },
+  "host_ctest": {
+    "command_groups": 4,
+    "exit_code": 0,
+    "note": "known acceptance failures recognized, not fixed"
+  },
+  "p1_scenarios": 19,
+  "raw_passing_groups": 10,
+  "known_red": [
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A05",
+    "A07"
+  ],
+  "strict_acceptance_exit_code": 1,
+  "mutation_regressions_rejected": 3,
+  "pe_checker_tests": 7,
+  "asan_ubsan": {
+    "p1_scenarios": 19,
+    "exit_code": 0,
+    "leak_detection": false
+  },
+  "windows_smoke": {
+    "cross_compile_exit_code": 0,
+    "executed": false
+  },
+  "executed_on_windows": false,
+  "executed_in_gta": false,
+  "github_actions_executed": false,
+  "baseline_integrity": "PASS",
+  "binary_qualification": "development only"
+}

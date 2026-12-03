@@ -1,0 +1,61 @@
+{
+  "scope": "Production camera contracts and variable-frame input integration; host/API doubles, not native GTA.",
+  "results": [
+    {
+      "command": [
+        "as",
+        "--32",
+        "tests/fixtures/camera_mouse_blocks.S",
+        "-o",
+        "/workspace/ModernInputFix/build/tests080-asan/camera-blocks.o"
+      ],
+      "exit_code": 0,
+      "output": ""
+    },
+    {
+      "command": [
+        "objcopy",
+        "-O",
+        "binary",
+        "-j",
+        ".rodata",
+        "/workspace/ModernInputFix/build/tests080-asan/camera-blocks.o",
+        "/workspace/ModernInputFix/build/tests080-asan/camera-blocks.bin"
+      ],
+      "exit_code": 0,
+      "output": ""
+    },
+    {
+      "command": [
+        "g++",
+        "-DMIF_HOST_TESTING=1",
+        "-std=c++17",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Werror",
+        "-pthread",
+        "-Isrc",
+        "-Itests/support",
+        "tests/unit/camera_080_tests.cpp",
+        "src/sensitivity_fix.cpp",
+        "src/logger.cpp",
+        "-o",
+        "/workspace/ModernInputFix/build/tests080-asan/gains",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer",
+        "-g"
+      ],
+      "exit_code": 0,
+      "output": ""
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/tests080-asan/gains"
+      ],
+      "exit_code": 1,
+      "output": "==4484==LeakSanitizer has encountered a fatal error.\n==4484==HINT: For debugging, try setting environment variable LSAN_OPTIONS=verbosity=1:log_threads=1\n==4484==HINT: LeakSanitizer does not work under ptrace (strace, gdb, etc)\n"
+    }
+  ]
+}

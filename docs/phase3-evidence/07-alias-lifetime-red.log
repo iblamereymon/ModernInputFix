@@ -1,0 +1,1 @@
+FAIL: tear-off destruction must not unacquire a surviving native alias

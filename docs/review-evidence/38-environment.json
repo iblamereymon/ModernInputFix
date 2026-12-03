@@ -1,0 +1,49 @@
+{
+  "host": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "base_commit": "a40ec5b0c948441af628258eae5bafd83b73fd7d",
+  "input_release_sha256": "df4268f8feb251d59b64b7589820e9245f4b397cc8e73f21c3770d8585cc2ed9",
+  "versions": {
+    "compiler": {
+      "command": [
+        "../mingw-root/usr/bin/i686-w64-mingw32-g++-posix",
+        "-v"
+      ],
+      "exit_code": 0,
+      "output": "Using built-in specs.\nCOLLECT_GCC=../mingw-root/usr/bin/i686-w64-mingw32-g++-posix\nCOLLECT_LTO_WRAPPER=/workspace/scratch/dcd3add4b73f/mingw-root/usr/bin/../lib/gcc/i686-w64-mingw32/14-posix/lto-wrapper\nTarget: i686-w64-mingw32\nConfigured with: /build/reproducible-path/gcc-mingw-w64-27+b1/src/configure --prefix=/usr --enable-shared --enable-static --disable-multilib --with-system-zlib --libexecdir=/usr/lib --without-included-gettext --libdir=/usr/lib --enable-libstdcxx-time=yes --with-tune=generic --with-headers --enable-version-specific-runtime-libs --enable-fully-dynamic-string --enable-libgomp --program-prefix=i686-w64-mingw32- --target=i686-w64-mingw32 --with-as=/usr/bin/i686-w64-mingw32-as --with-ld=/usr/bin/i686-w64-mingw32-ld --enable-libatomic --enable-libstdcxx-filesystem-ts=yes --enable-dependency-tracking SED=/bin/sed --enable-languages=c,c++,fortran,objc,obj-c++,ada --enable-lto --enable-threads=posix --program-suffix=-posix --disable-sjlj-exceptions --with-dwarf2\nThread model: posix\nSupported LTO compression algorithms: zlib zstd\ngcc version 14-posix (GCC) \n"
+    },
+    "cmake": {
+      "command": [
+        "../toolchain-py/cmake/data/bin/cmake",
+        "--version"
+      ],
+      "exit_code": 0,
+      "output": "cmake version 4.4.5\n\nCMake suite maintained and supported by Kitware (kitware.com/cmake).\n"
+    },
+    "python": {
+      "command": [
+        "python3",
+        "--version"
+      ],
+      "exit_code": 0,
+      "output": "Python 3.12.14\n"
+    },
+    "host_gcc": {
+      "command": [
+        "g++",
+        "--version"
+      ],
+      "exit_code": 0,
+      "output": "g++ (Debian 14.2.0-19) 14.2.0\nCopyright (C) 2024 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n"
+    }
+  },
+  "tool_packages_sha256": {
+    "binutils-mingw-w64-i686_2.44-3+12+b1_amd64.deb": "a8b90b43c53371e436e804a2335bfef77824dbd3d40c74e01acbed04ad333310",
+    "cmake-4.4.5-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl": "85625a9b6d5e88ff99c7eb79123d85570844e77ac076366cf75c609cc0b1b579",
+    "g++-mingw-w64-i686-posix_14.2.0-19+27+b1_amd64.deb": "78eafbd36246d70233e9febb048e8bc43d3dd959a5d6a71b201fbe9638d0d497",
+    "gcc-mingw-w64-base_14.2.0-19+27+b1_amd64.deb": "8d2c64b886ab4a435a78ddc4cd3b510f149b65fbd6be8472e8f460627562718a",
+    "gcc-mingw-w64-i686-posix-runtime_14.2.0-19+27+b1_amd64.deb": "17a77024da685e0a56aac485afc518f9fba4d9ad557bce5d09ba2bf70c56bbb7",
+    "gcc-mingw-w64-i686-posix_14.2.0-19+27+b1_amd64.deb": "31bbc7a215925deb972df1f5a8923e4b9ce3633903e0b30a908eb11dc82cdba6",
+    "mingw-w64-common_12.0.0-5_all.deb": "97dce5d0d8aff1cade4786ad4ef5078345477a598829afcac2e7f2fbc5399990",
+    "mingw-w64-i686-dev_12.0.0-5_all.deb": "ddd5f65c29014ae67b89df146a8016f38056a9d8eadbccd17cae4c00ccd01528"
+  }
+}

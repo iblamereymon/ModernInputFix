@@ -1,0 +1,37 @@
+[
+  {
+    "case": "read_fault",
+    "exit_code": 0,
+    "output": "PASS: advanced input acceptance\n"
+  },
+  {
+    "case": "histogram",
+    "exit_code": 0,
+    "output": "PASS: advanced input acceptance\n"
+  },
+  {
+    "case": "age",
+    "exit_code": 0,
+    "output": "PASS: advanced input acceptance\n"
+  },
+  {
+    "case": "sensitivity_refresh",
+    "exit_code": 0,
+    "output": "PASS: advanced input acceptance\n"
+  },
+  {
+    "case": "full_burst",
+    "exit_code": 0,
+    "output": "PASS: advanced input acceptance\n"
+  },
+  {
+    "case": "batch_then_error",
+    "exit_code": 0,
+    "output": "PASS: advanced input acceptance\n"
+  },
+  {
+    "case": "thread_control",
+    "exit_code": 0,
+    "output": "PASS: advanced input acceptance\n"
+  }
+]

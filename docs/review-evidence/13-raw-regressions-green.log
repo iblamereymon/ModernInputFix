@@ -1,0 +1,55 @@
+PASS: characterization
+PASS: characterization of movement, buttons, scroll and slots
+PASS: stress
+PASS: synthetic 125 Hz x 60 virtual seconds, 7500 reports, 8 consumers
+PASS: synthetic 250 Hz x 60 virtual seconds, 15000 reports, 8 consumers
+PASS: synthetic 500 Hz x 60 virtual seconds, 30000 reports, 8 consumers
+PASS: synthetic 1000 Hz x 60 virtual seconds, 60000 reports, 8 consumers
+PASS: synthetic 2000 Hz x 60 virtual seconds, 120000 reports, 8 consumers
+PASS: synthetic 4000 Hz x 60 virtual seconds, 240000 reports, 8 consumers
+PASS: synthetic 8000 Hz x 60 virtual seconds, 480000 reports, 8 consumers
+PASS: startup_retry
+PASS: acceptance
+PASS: class_failure
+PASS: acceptance
+PASS: window_failure
+PASS: acceptance
+PASS: registration_failure
+PASS: acceptance
+PASS: timer_failure
+PASS: acceptance
+PASS: timer_failure_new_owner
+PASS: acceptance
+PASS: cleanup_failure
+PASS: acceptance
+PASS: read_error_diagnostic
+PASS: acceptance
+PASS: axis_snapshot
+PASS: acceptance
+PASS: reset_buttons
+PASS: acceptance
+PASS: slot_generation
+PASS: acceptance
+PASS: overflow
+PASS: acceptance
+PASS: notification_isolation
+PASS: acceptance
+PASS: focus_release
+PASS: acceptance
+PASS: reset_latch
+PASS: acceptance
+PASS: overflow_conservation
+PASS: acceptance
+PASS: inactive_take
+PASS: acceptance
+PASS: wm_cleanup
+PASS: acceptance
+PASS: short_mouse
+PASS: acceptance
+PASS: bad_packet_size
+PASS: acceptance
+PASS: valid_mouse
+PASS: acceptance
+PASS: bounded_burst
+PASS: acceptance
+24 raw source cases; every acceptance regression is required to pass.

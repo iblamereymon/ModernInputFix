@@ -1,0 +1,105 @@
+UpdateCTestConfiguration  from :/workspace/scratch/dcd3add4b73f/ModernInputFix/build/host/DartConfiguration.tcl
+Test project /workspace/scratch/dcd3add4b73f/ModernInputFix/build/host
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+    Start 1: run_p1_tests
+
+1: Test command: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 "/workspace/scratch/dcd3add4b73f/ModernInputFix/tools/run_p1_tests.py"
+1: Working Directory: /workspace/scratch/dcd3add4b73f/ModernInputFix/build/host
+1: Test timeout computed to be: 10000000
+1: PASS: configuration validation (10 scenarios)
+1: PASS: hook ownership, retention, coordination and concurrent callers
+1: PASS: raw startup retry, timeout, concurrent callers and terminal fallback
+1: PASS: concurrent diagnostic aggregation and drain
+1: PASS: diagnostics disabled
+1: PASS: diagnostics unwritable
+1: PASS: diagnostics thread_failure
+1: PASS: diagnostics version_export
+1: PASS: diagnostics missing_version_export
+1: PASS: configuration file/path boundaries
+1: PASS: bootstrap pin_failure
+1: PASS: bootstrap bootstrap_thread_failure
+1: PASS: bootstrap disabled
+1: PASS: bootstrap load_failure
+1: PASS: bootstrap export_failure
+1: PASS: bootstrap enable_failure
+1: PASS: bootstrap freeze_timeout
+1: PASS: bootstrap late_creation_failure
+1: PASS: bootstrap raw_failure_preserves_real_device
+1: PASS: 19 P1 scenario invocations; native Windows/ASI/game gates pending
+1/4 Test #1: run_p1_tests .....................   Passed    6.39 sec
+test 2
+    Start 2: run_tests
+
+2: Test command: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 "/workspace/scratch/dcd3add4b73f/ModernInputFix/tools/run_tests.py"
+2: Working Directory: /workspace/scratch/dcd3add4b73f/ModernInputFix/build/host
+2: Test timeout computed to be: 10000000
+2: PASS: characterization
+2: PASS: characterization of movement, buttons, scroll and slots
+2: PASS: stress
+2: PASS: synthetic 125 Hz x 60 virtual seconds, 7500 reports, 8 consumers
+2: PASS: synthetic 250 Hz x 60 virtual seconds, 15000 reports, 8 consumers
+2: PASS: synthetic 500 Hz x 60 virtual seconds, 30000 reports, 8 consumers
+2: PASS: synthetic 1000 Hz x 60 virtual seconds, 60000 reports, 8 consumers
+2: PASS: synthetic 2000 Hz x 60 virtual seconds, 120000 reports, 8 consumers
+2: PASS: synthetic 4000 Hz x 60 virtual seconds, 240000 reports, 8 consumers
+2: PASS: synthetic 8000 Hz x 60 virtual seconds, 480000 reports, 8 consumers
+2: PASS: startup_retry
+2: PASS: acceptance
+2: PASS: class_failure
+2: PASS: acceptance
+2: PASS: window_failure
+2: PASS: acceptance
+2: PASS: registration_failure
+2: PASS: acceptance
+2: PASS: timer_failure
+2: PASS: acceptance
+2: PASS: timer_failure_new_owner
+2: PASS: acceptance
+2: PASS: cleanup_failure
+2: PASS: acceptance
+2: PASS: read_error_diagnostic
+2: PASS: acceptance
+2: KNOWN_RED: axis_snapshot
+2: FAIL: A01: one diagonal report split across snapshots
+2: KNOWN_RED: reset_buttons
+2: FAIL: A02: reset leaves held buttons
+2: KNOWN_RED: slot_generation
+2: FAIL: A03: stale producer writes into recycled slot
+2: KNOWN_RED: overflow
+2: FAIL: A04: accumulator wraps and reverses sign
+2: KNOWN_RED: notification_isolation
+2: FAIL: A05: second device replaces first notification
+2: KNOWN_RED: focus_release
+2: FAIL: A07: background release discarded and held state survives reacquire
+2: Known reds are OPEN defects, not passing acceptance tests.
+2/4 Test #2: run_tests ........................   Passed    1.06 sec
+test 3
+    Start 3: verify_p1_regressions
+
+3: Test command: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 "/workspace/scratch/dcd3add4b73f/ModernInputFix/tools/verify_p1_regressions.py"
+3: Working Directory: /workspace/scratch/dcd3add4b73f/ModernInputFix/build/host
+3: Test timeout computed to be: 10000000
+3: DETECTED: missing_freeze_gate FAIL: no hooks without mutex
+3: DETECTED: reclaim_failed_activation FAIL: failed activation retains possibly executing trampoline
+3: DETECTED: sticky_start_failure FAIL: A06: failed startup retries
+3: PASS: all three regressions rejected; actual production source was not modified
+3/4 Test #3: verify_p1_regressions ............   Passed    2.86 sec
+test 4
+    Start 4: verify_baseline
+
+4: Test command: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 "/workspace/scratch/dcd3add4b73f/ModernInputFix/tools/verify_baseline.py"
+4: Working Directory: /workspace/scratch/dcd3add4b73f/ModernInputFix/build/host
+4: Test timeout computed to be: 10000000
+4: PASS: 36 original ZIP members verified; vendor/license/solution unchanged
+4: P1 source changes are intentional; review their Git diff and tests separately
+4/4 Test #4: verify_baseline ..................   Passed    0.03 sec
+
+100% tests passed out of 4
+
+Total Test time (real) =  10.35 sec

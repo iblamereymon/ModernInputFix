@@ -1,0 +1,72 @@
+[
+  {
+    "case": "wheel_screen",
+    "exit": 1,
+    "output": "FAIL: wheel screen coordinates must not use client-clamped coordinates\n"
+  },
+  {
+    "case": "wheel_both",
+    "exit": 1,
+    "output": "FAIL: each wheel flag must be posted exactly once, independently of client conversion\n"
+  },
+  {
+    "case": "wheel_client_independent",
+    "exit": 1,
+    "output": "FAIL: each wheel flag must be posted exactly once, independently of client conversion\n"
+  },
+  {
+    "case": "cursor_retry",
+    "exit": 1,
+    "output": "FAIL: same stationary coordinate retries after a failed cursor post\n"
+  },
+  {
+    "case": "post_diagnostic",
+    "exit": 1,
+    "output": "FAIL: failed button posts are aggregated with original error code\n"
+  },
+  {
+    "case": "foreground_reacquire",
+    "exit": 1,
+    "output": "FAIL: already-acquired cache cannot hide current foreground loss\n"
+  },
+  {
+    "case": "epoch_reacquire",
+    "exit": 1,
+    "output": "FAIL: direct reacquire after focus excursion must establish a fresh epoch\n"
+  },
+  {
+    "case": "poll_focus",
+    "exit": 1,
+    "output": "FAIL: Poll must report acquisition loss\n"
+  },
+  {
+    "case": "poll_capture",
+    "exit": 1,
+    "output": "FAIL: Poll detects capture failure and delegates after one native acquisition\n"
+  },
+  {
+    "case": "fault_reacquire",
+    "exit": 1,
+    "output": "FAIL: Acquire cannot hide capture failure or acquire native twice\n"
+  },
+  {
+    "case": "native_target",
+    "exit": 1,
+    "output": "FAIL: native or unacquired consumer cannot steal the gameplay legacy target\n"
+  },
+  {
+    "case": "inactive_target",
+    "exit": 1,
+    "output": "FAIL: native or unacquired consumer cannot steal the gameplay legacy target\n"
+  },
+  {
+    "case": "native_setters",
+    "exit": 1,
+    "output": "FAIL: native alias can unacquire without updating proxy cache; native format decides\n"
+  },
+  {
+    "case": "lost_setter",
+    "exit": 1,
+    "output": "FAIL: focus-lost raw acquisition cannot reject a valid format change as acquired\n"
+  }
+]

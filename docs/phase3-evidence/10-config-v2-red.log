@@ -1,0 +1,33 @@
+tests/unit/config_v2_tests.cpp: In function ‘int main()’:
+tests/unit/config_v2_tests.cpp:7:29: error: ‘struct mif::Settings’ has no member named ‘sensitivity’
+    7 |  check(s.schemaSupported&&s.sensitivity&&s.sensitivityX==0.5&&s.sensitivityY==2&&!s.linkAxes&&s.bufferedInput);
+      |                             ^~~~~~~~~~~
+tests/unit/config_v2_tests.cpp:7:44: error: ‘struct mif::Settings’ has no member named ‘sensitivityX’
+    7 |  check(s.schemaSupported&&s.sensitivity&&s.sensitivityX==0.5&&s.sensitivityY==2&&!s.linkAxes&&s.bufferedInput);
+      |                                            ^~~~~~~~~~~~
+tests/unit/config_v2_tests.cpp:7:65: error: ‘struct mif::Settings’ has no member named ‘sensitivityY’
+    7 |  check(s.schemaSupported&&s.sensitivity&&s.sensitivityX==0.5&&s.sensitivityY==2&&!s.linkAxes&&s.bufferedInput);
+      |                                                                 ^~~~~~~~~~~~
+tests/unit/config_v2_tests.cpp:7:85: error: ‘struct mif::Settings’ has no member named ‘linkAxes’
+    7 |  check(s.schemaSupported&&s.sensitivity&&s.sensitivityX==0.5&&s.sensitivityY==2&&!s.linkAxes&&s.bufferedInput);
+      |                                                                                     ^~~~~~~~
+tests/unit/config_v2_tests.cpp:7:97: error: ‘struct mif::Settings’ has no member named ‘bufferedInput’
+    7 |  check(s.schemaSupported&&s.sensitivity&&s.sensitivityX==0.5&&s.sensitivityY==2&&!s.linkAxes&&s.bufferedInput);
+      |                                                                                                 ^~~~~~~~~~~~~
+tests/unit/config_v2_tests.cpp:8:133: error: ‘struct mif::Settings’ has no member named ‘sensitivityX’
+    8 |  s=mif::ParseSettings("[Sensitivity]\nSensitivityX=NaN\nSensitivityY=inf\n[General]\nSchemaVersion=1\n");check(s.schemaSupported&&s.sensitivityX==1&&s.sensitivityY==1&&s.invalidValues==2);
+      |                                                                                                                                     ^~~~~~~~~~~~
+tests/unit/config_v2_tests.cpp:8:152: error: ‘struct mif::Settings’ has no member named ‘sensitivityY’
+    8 |  s=mif::ParseSettings("[Sensitivity]\nSensitivityX=NaN\nSensitivityY=inf\n[General]\nSchemaVersion=1\n");check(s.schemaSupported&&s.sensitivityX==1&&s.sensitivityY==1&&s.invalidValues==2);
+      |                                                                                                                                                        ^~~~~~~~~~~~
+tests/unit/config_v2_tests.cpp:9:104: error: ‘struct mif::Settings’ has no member named ‘sensitivityX’
+    9 |  s=mif::ParseSettings("[Sensitivity]\nSensitivityX=0\nSensitivityY=1000\n[DPI]\nMode=Force\n");check(s.sensitivityX==1&&s.sensitivityY==1&&s.invalidValues==3);
+      |                                                                                                        ^~~~~~~~~~~~
+tests/unit/config_v2_tests.cpp:9:123: error: ‘struct mif::Settings’ has no member named ‘sensitivityY’
+    9 |  s=mif::ParseSettings("[Sensitivity]\nSensitivityX=0\nSensitivityY=1000\n[DPI]\nMode=Force\n");check(s.sensitivityX==1&&s.sensitivityY==1&&s.invalidValues==3);
+      |                                                                                                                           ^~~~~~~~~~~~
+tests/unit/config_v2_tests.cpp: At global scope:
+tests/unit/config_v2_tests.cpp:4:13: error: ‘void check(bool)’ defined but not used [-Werror=unused-function]
+    4 | static void check(bool b){if(!b)std::exit(1);}
+      |             ^~~~~
+cc1plus: all warnings being treated as errors

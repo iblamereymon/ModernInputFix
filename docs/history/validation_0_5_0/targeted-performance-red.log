@@ -1,0 +1,35 @@
+tests/unit/performance_tests.cpp: In function ‘int main()’:
+tests/unit/performance_tests.cpp:12:11: error: ‘class mif::DiagnosticCounters’ has no member named ‘Add’
+   12 |     stats.Add(mif::Event::BufferedReports,17,9);
+      |           ^~~
+tests/unit/performance_tests.cpp:12:27: error: ‘BufferedReports’ is not a member of ‘mif::Event’; did you mean ‘BufferedReads’?
+   12 |     stats.Add(mif::Event::BufferedReports,17,9);
+      |                           ^~~~~~~~~~~~~~~
+      |                           BufferedReads
+tests/unit/performance_tests.cpp:13:11: error: ‘class mif::DiagnosticCounters’ has no member named ‘Add’
+   13 |     stats.Add(mif::Event::BufferedReports,25,12);
+      |           ^~~
+tests/unit/performance_tests.cpp:13:27: error: ‘BufferedReports’ is not a member of ‘mif::Event’; did you mean ‘BufferedReads’?
+   13 |     stats.Add(mif::Event::BufferedReports,25,12);
+      |                           ^~~~~~~~~~~~~~~
+      |                           BufferedReads
+tests/unit/performance_tests.cpp:15:11: error: ‘class mif::DiagnosticCounters’ has no member named ‘Add’
+   15 |     stats.Add(mif::Event::BufferedReports,UINT_MAX-3);
+      |           ^~~
+tests/unit/performance_tests.cpp:15:27: error: ‘BufferedReports’ is not a member of ‘mif::Event’; did you mean ‘BufferedReads’?
+   15 |     stats.Add(mif::Event::BufferedReports,UINT_MAX-3);
+      |                           ^~~~~~~~~~~~~~~
+      |                           BufferedReads
+tests/unit/performance_tests.cpp:16:11: error: ‘class mif::DiagnosticCounters’ has no member named ‘Add’
+   16 |     stats.Add(mif::Event::BufferedReports,8);
+      |           ^~~
+tests/unit/performance_tests.cpp:16:27: error: ‘BufferedReports’ is not a member of ‘mif::Event’; did you mean ‘BufferedReads’?
+   16 |     stats.Add(mif::Event::BufferedReports,8);
+      |                           ^~~~~~~~~~~~~~~
+      |                           BufferedReads
+Traceback (most recent call last):
+  File "/workspace/scratch/7c68a4e769ba/project/ModernInputFix-0.5.0-dev-Release-x86/tools/run_performance_tests.py", line 6, in <module>
+    subprocess.run(cmd,cwd=r,check=True)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['g++', '-std=c++17', '-O2', '-Wall', '-Wextra', '-Wpedantic', '-Werror', '-Isrc', 'tests/unit/performance_tests.cpp', 'src/device_manager.cpp', 'src/logger.cpp', '-o', '/workspace/scratch/7c68a4e769ba/project/ModernInputFix-0.5.0-dev-Release-x86/build/performance-tests/performance']' returned non-zero exit status 1.

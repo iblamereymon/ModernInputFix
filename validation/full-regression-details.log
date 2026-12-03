@@ -1,0 +1,350 @@
+Start testing: Dec 02 12:35 -03
+----------------------------------------------------------
+2/11 Testing: run_tests
+2/11 Test: run_tests
+Command: "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12" "/workspace/scratch/7c68a4e769ba/work/ModernInputFix-0.6.0-dev-Release-x86/tools/run_tests.py"
+Directory: /workspace/scratch/7c68a4e769ba/work/ModernInputFix-0.6.0-dev-Release-x86/build/host-060
+"run_tests" start time: Dec 02 12:35 -03
+Output:
+----------------------------------------------------------
+PASS: characterization
+PASS: characterization of movement, buttons, scroll and slots
+PASS: stress
+PASS: synthetic 125 Hz x 60 virtual seconds, 7500 reports, 8 consumers
+PASS: synthetic 250 Hz x 60 virtual seconds, 15000 reports, 8 consumers
+PASS: synthetic 500 Hz x 60 virtual seconds, 30000 reports, 8 consumers
+PASS: synthetic 1000 Hz x 60 virtual seconds, 60000 reports, 8 consumers
+PASS: synthetic 2000 Hz x 60 virtual seconds, 120000 reports, 8 consumers
+PASS: synthetic 4000 Hz x 60 virtual seconds, 240000 reports, 8 consumers
+PASS: synthetic 8000 Hz x 60 virtual seconds, 480000 reports, 8 consumers
+PASS: startup_retry
+PASS: acceptance
+PASS: class_failure
+PASS: acceptance
+PASS: window_failure
+PASS: acceptance
+PASS: registration_failure
+PASS: acceptance
+PASS: timer_failure
+PASS: acceptance
+PASS: timer_failure_new_owner
+PASS: acceptance
+PASS: cleanup_failure
+PASS: acceptance
+PASS: read_error_diagnostic
+PASS: acceptance
+PASS: axis_snapshot
+PASS: acceptance
+PASS: reset_buttons
+PASS: acceptance
+PASS: slot_generation
+PASS: acceptance
+PASS: overflow
+PASS: acceptance
+PASS: notification_isolation
+PASS: acceptance
+PASS: focus_release
+PASS: acceptance
+PASS: reset_latch
+PASS: acceptance
+PASS: overflow_conservation
+PASS: acceptance
+PASS: inactive_take
+PASS: acceptance
+PASS: wm_cleanup
+PASS: acceptance
+PASS: short_mouse
+PASS: acceptance
+PASS: bad_packet_size
+PASS: acceptance
+PASS: valid_mouse
+PASS: acceptance
+PASS: bounded_burst
+PASS: acceptance
+PASS: qpc_focus_fallback
+PASS: acceptance
+PASS: background_flush
+PASS: acceptance
+PASS: absolute_focus_epoch
+PASS: acceptance
+PASS: finite_backlog_boundary
+PASS: acceptance
+PASS: wheel_backlog
+PASS: acceptance
+29 raw source cases; every acceptance regression is required to pass.
+<end of output>
+Test time =   4.09 sec
+----------------------------------------------------------
+Test Passed.
+"run_tests" end time: Dec 02 12:35 -03
+"run_tests" time elapsed: 00:00:04
+----------------------------------------------------------
+
+1/11 Testing: run_p1_tests
+1/11 Test: run_p1_tests
+Command: "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12" "/workspace/scratch/7c68a4e769ba/work/ModernInputFix-0.6.0-dev-Release-x86/tools/run_p1_tests.py"
+Directory: /workspace/scratch/7c68a4e769ba/work/ModernInputFix-0.6.0-dev-Release-x86/build/host-060
+"run_p1_tests" start time: Dec 02 12:35 -03
+Output:
+----------------------------------------------------------
+PASS: configuration validation (10 scenarios)
+PASS: hook ownership, retention, coordination and concurrent callers
+PASS: raw startup retry, timeout, concurrent callers and terminal fallback
+PASS: concurrent diagnostic aggregation and drain
+PASS: diagnostics disabled
+PASS: diagnostics unwritable
+PASS: diagnostics thread_failure
+PASS: diagnostics version_export
+PASS: diagnostics missing_version_export
+PASS: configuration file/path boundaries
+PASS: bootstrap pin_failure
+PASS: bootstrap bootstrap_thread_failure
+PASS: bootstrap disabled
+PASS: bootstrap load_failure
+PASS: bootstrap export_failure
+PASS: bootstrap enable_failure
+PASS: bootstrap freeze_timeout
+PASS: bootstrap late_creation_failure
+PASS: bootstrap raw_failure_preserves_real_device
+PASS: 19 P1 scenario invocations; native Windows/ASI/game gates pending
+<end of output>
+Test time =   8.30 sec
+----------------------------------------------------------
+Test Passed.
+"run_p1_tests" end time: Dec 02 12:35 -03
+"run_p1_tests" time elapsed: 00:00:08
+----------------------------------------------------------
+
+3/11 Testing: run_integrity_tests
+3/11 Test: run_integrity_tests
+Command: "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12" "/workspace/scratch/7c68a4e769ba/work/ModernInputFix-0.6.0-dev-Release-x86/tools/run_integrity_tests.py"
+Directory: /workspace/scratch/7c68a4e769ba/work/ModernInputFix-0.6.0-dev-Release-x86/build/host-060
+"run_integrity_tests" start time: Dec 02 12:35 -03
+Output:
+----------------------------------------------------------
+PASS: notification isolation, duplication failure, lifetime, unregister and reuse
+PASS: 40000 diagonal reports, four concurrent consumers, controlled in-flight slot reuse
+PASS: actual proxy notification HRESULT, publication, acquired rejection, rollback and destruction
+<end of output>
+Test time =   9.01 sec
+----------------------------------------------------------
+Test Passed.
+"run_integrity_tests" end time: Dec 02 12:35 -03
+"run_integrity_tests" time elapsed: 00:00:09
+----------------------------------------------------------
+
+5/11 Testing: verify_p1_regressions
+5/11 Test: verify_p1_regressions
+Command: "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12" "/workspace/scratch/7c68a4e769ba/work/ModernInputFix-0.6.0-dev-Release-x86/tools/verify_p1_regressions.py"
+Directory: /workspace/scratch/7c68a4e769ba/work/ModernInputFix-0.6.0-dev-Release-x86/build/host-060
+"verify_p1_regressions" start time: Dec 02 12:35 -03
+Output:
+----------------------------------------------------------
+DETECTED: missing_freeze_gate FAIL: no hooks without mutex
+DETECTED: reclaim_failed_activation FAIL: failed activation retains possibly executing trampoline
+DETECTED: sticky_start_failure FAIL: A06: failed startup retries
+PASS: all three regressions rejected; actual production source was not modified
+<end of output>
+Test time =   3.91 sec
+----------------------------------------------------------
+Test Passed.
+"verify_p1_regressions" end time: Dec 02 12:35 -03
+"verify_p1_regressions" time elapsed: 00:00:03
+----------------------------------------------------------
+
+4/11 Testing: run_feature_tests
+4/11 Test: run_feature_tests
+Command: "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12" "/workspace/scratch/7c68a4e769ba/work/ModernInputFix-0.6.0-dev-Release-x86/tools/run_feature_tests.py"
+Directory: /workspace/scratch/7c68a4e769ba/work/ModernInputFix-0.6.0-dev-Release-x86/build/host-060
+"run_feature_tests" start time: Dec 02 12:35 -03
+Output:
+----------------------------------------------------------
+PASS: seven patch transaction fault/ownership/rollback cases (memory boundary, not GTA)
+PASS: DPI async
+PASS: DPI unsupported
+PASS: DPI shcore
+PASS: DPI denied
+PASS: DPI unknown
+PASS: DPI window
+PASS: DPI aware
+PASS: physical-device ownership, absolute epochs and native/WOW64 bounded batch decoding
+PASS: schema 1/2 compatibility, finite multiplier bounds and effective module settings
+PASS: target-window DPI scope restores caller context and honors disable
+PASS: cursor ownership, negative origin, no redundant clip and preservation of foreign confinement
+PASS: concurrent target publication, capture-owned cursor metrics and negative screen origin
+PASS: neutral native scalar, independent/linked multipliers, existing correction and nonfinite rejection
+PASS: DirectInput contract identity
+PASS: DirectInput contract unicode
+PASS: DirectInput contract format
+PASS: DirectInput contract buffered
+PASS: DirectInput contract failed_property
+PASS: DirectInput contract acquired_format
+PASS: DirectInput contract failed_format
+PASS: DirectInput contract failed_buffer
+PASS: DirectInput contract focus_acquire
+PASS: DirectInput contract focus_epoch
+PASS: DirectInput contract native_failure
+PASS: DirectInput contract native_flags
+PASS: DirectInput contract caps_fallback
+PASS: DirectInput contract fallback_disabled
+PASS: DirectInput contract slots
+PASS: DirectInput contract proxy_threads
+PASS: hot plug, focus epoch, disabled consumer, latch and Raw Input queue ownership/fallback
+PASS: continuation wheel_screen
+PASS: continuation wheel_both
+PASS: continuation wheel_client_independent
+PASS: continuation wheel_small_negative
+PASS: continuation cursor_retry
+PASS: continuation post_diagnostic
+PASS: continuation failed_down_double
+PASS: continuation foreground_reacquire
+PASS: continuation epoch_reacquire
+PASS: continuation poll_focus
+PASS: continuation poll_capture
+PASS: continuation fault_reacquire
+PASS: continuation native_target
+PASS: continuation inactive_target
+PASS: continuation native_setters
+PASS: continuation lost_setter
+PASS: continuation idempotent_acquire
+PASS: continuation fault_acquire_error
+PASS: continuation fault_no_fallback
+PASS: continuation data_focus
+PASS: continuation data_capture_failure
+PASS: continuation secondary_acquire_fail
+PASS: 55 feature scenario invocations
+<end of output>
+Test time =  12.17 sec
+----------------------------------------------------------
+Test Passed.
+"run_feature_tests" end time: Dec 02 12:35 -03
+"run_feature_tests" time elapsed: 00:00:12
+----------------------------------------------------------
+
+6/11 Testing: verify_integrity_mutations
+6/11 Test: verify_integrity_mutations
+Command: "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12" "/workspace/scratch/7c68a4e769ba/work/ModernInputFix-0.6.0-dev-Release-x86/tools/verify_integrity_mutations.py"
+Directory: /workspace/scratch/7c68a4e769ba/work/ModernInputFix-0.6.0-dev-Release-x86/build/host-060
+"verify_integrity_mutations" start time: Dec 02 12:35 -03
+Output:
+----------------------------------------------------------
+DETECTED: missing_producer_guard FAIL: A01: every concurrent diagonal snapshot remains coherent
+DETECTED: premature_event_publication FAIL: acquired change rejected without touching inner registration
+PASS: both input/notification mutations rejected; production files unchanged
+<end of output>
+Test time =   4.45 sec
+----------------------------------------------------------
+Test Passed.
+"verify_integrity_mutations" end time: Dec 02 12:35 -03
+"verify_integrity_mutations" time elapsed: 00:00:04
+----------------------------------------------------------
+
+8/11 Testing: run_critical_tests
+8/11 Test: run_critical_tests
+Command: "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12" "/workspace/scratch/7c68a4e769ba/work/ModernInputFix-0.6.0-dev-Release-x86/tools/run_critical_tests.py"
+Directory: /workspace/scratch/7c68a4e769ba/work/ModernInputFix-0.6.0-dev-Release-x86/build/host-060
+"run_critical_tests" start time: Dec 02 12:35 -03
+Output:
+----------------------------------------------------------
+PASS: critical hotfix duplicate_arrival
+PASS: critical hotfix absolute_arrival
+PASS: critical hotfix registration_idempotent
+PASS: critical hotfix foreign_owner
+PASS: critical hotfix native_yield
+PASS: critical hotfix native_failure
+PASS: critical hotfix secondary_yield
+PASS: critical hotfix overlay_once
+PASS: critical hotfix nvidia_owner
+PASS: critical hotfix sensitivity_null
+PASS: critical hotfix sensitivity_unacquired
+PASS: critical hotfix sensitivity_focus
+PASS: critical hotfix sensitivity_buffered
+PASS: critical hotfix sensitivity_valid
+<end of output>
+Test time =   2.05 sec
+----------------------------------------------------------
+Test Passed.
+"run_critical_tests" end time: Dec 02 12:35 -03
+"run_critical_tests" time elapsed: 00:00:02
+----------------------------------------------------------
+
+9/11 Testing: run_performance_tests
+9/11 Test: run_performance_tests
+Command: "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12" "/workspace/scratch/7c68a4e769ba/work/ModernInputFix-0.6.0-dev-Release-x86/tools/run_performance_tests.py"
+Directory: /workspace/scratch/7c68a4e769ba/work/ModernInputFix-0.6.0-dev-Release-x86/build/host-060
+"run_performance_tests" start time: Dec 02 12:35 -03
+Output:
+----------------------------------------------------------
+PASS: aggregate saturation and 100000 physical-device reference-model operations
+PASS: cadence/count conservation, x86/WOW64 batches, right-button latch, wheel, diagnostics, malformed suffix
+<end of output>
+Test time =   2.74 sec
+----------------------------------------------------------
+Test Passed.
+"run_performance_tests" end time: Dec 02 12:35 -03
+"run_performance_tests" time elapsed: 00:00:02
+----------------------------------------------------------
+
+10/11 Testing: run_advanced_tests
+10/11 Test: run_advanced_tests
+Command: "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12" "/workspace/scratch/7c68a4e769ba/work/ModernInputFix-0.6.0-dev-Release-x86/tools/run_advanced_tests.py"
+Directory: /workspace/scratch/7c68a4e769ba/work/ModernInputFix-0.6.0-dev-Release-x86/build/host-060
+"run_advanced_tests" start time: Dec 02 12:35 -03
+Output:
+----------------------------------------------------------
+PASS: camera field reads, failure/switch/nonfinite rejection, bounded FIFO and overflow
+PASS: real clock conversion, unavailable clock, concurrent frequency publication/read
+read_fault PASS: advanced input acceptance
+histogram PASS: advanced input acceptance
+age PASS: advanced input acceptance
+sensitivity_refresh PASS: advanced input acceptance
+full_burst PASS: advanced input acceptance
+batch_then_error PASS: advanced input acceptance
+thread_control PASS: advanced input acceptance
+<end of output>
+Test time =   4.36 sec
+----------------------------------------------------------
+Test Passed.
+"run_advanced_tests" end time: Dec 02 12:35 -03
+"run_advanced_tests" time elapsed: 00:00:04
+----------------------------------------------------------
+
+11/11 Testing: verify_baseline
+11/11 Test: verify_baseline
+Command: "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12" "/workspace/scratch/7c68a4e769ba/work/ModernInputFix-0.6.0-dev-Release-x86/tools/verify_baseline.py"
+Directory: /workspace/scratch/7c68a4e769ba/work/ModernInputFix-0.6.0-dev-Release-x86/build/host-060
+"verify_baseline" start time: Dec 02 12:35 -03
+Output:
+----------------------------------------------------------
+PASS: 36 original ZIP members verified; vendor/license/solution unchanged
+P1 source changes are intentional; review their Git diff and tests separately
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Passed.
+"verify_baseline" end time: Dec 02 12:35 -03
+"verify_baseline" time elapsed: 00:00:00
+----------------------------------------------------------
+
+7/11 Testing: verify_continuation_regressions
+7/11 Test: verify_continuation_regressions
+Command: "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12" "/workspace/scratch/7c68a4e769ba/work/ModernInputFix-0.6.0-dev-Release-x86/tools/verify_continuation_regressions.py"
+Directory: /workspace/scratch/7c68a4e769ba/work/ModernInputFix-0.6.0-dev-Release-x86/build/host-060
+"verify_continuation_regressions" start time: Dec 02 12:35 -03
+Output:
+----------------------------------------------------------
+DETECTED: missed_focus_epoch FAIL: direct reacquire after focus excursion must establish a fresh epoch
+DETECTED: secondary_window_publication FAIL: native or unacquired consumer cannot steal the gameplay legacy target
+DETECTED: premature_cursor_cache FAIL: same stationary coordinate retries after a failed cursor post
+DETECTED: client_clamped_wheel FAIL: wheel screen coordinates must not use client-clamped coordinates
+DETECTED: native_cached_gate FAIL: native alias can unacquire without updating proxy cache; native format decides
+PASS: all five continuation regressions rejected; runtime files unchanged
+<end of output>
+Test time =  10.40 sec
+----------------------------------------------------------
+Test Passed.
+"verify_continuation_regressions" end time: Dec 02 12:35 -03
+"verify_continuation_regressions" time elapsed: 00:00:10
+----------------------------------------------------------
+
+End testing: Dec 02 12:35 -03

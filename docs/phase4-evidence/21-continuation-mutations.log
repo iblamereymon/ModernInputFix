@@ -1,0 +1,6 @@
+DETECTED: missed_focus_epoch FAIL: direct reacquire after focus excursion must establish a fresh epoch
+DETECTED: secondary_window_publication FAIL: native or unacquired consumer cannot steal the gameplay legacy target
+DETECTED: premature_cursor_cache FAIL: same stationary coordinate retries after a failed cursor post
+DETECTED: client_clamped_wheel FAIL: wheel screen coordinates must not use client-clamped coordinates
+DETECTED: native_cached_gate FAIL: native alias can unacquire without updating proxy cache; native format decides
+PASS: all five continuation regressions rejected; runtime files unchanged

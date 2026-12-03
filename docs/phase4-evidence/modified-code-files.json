@@ -1,0 +1,22 @@
+{
+  "base": "7ac5b17fe26f6c1aea7efc3a701fd46da2080a2d",
+  "runtime_commit": "0ff9472ff3e29ba2b8d121071897d5e8f9c7beb2",
+  "files": [
+    ".github/workflows/ci.yml",
+    "CMakeLists.txt",
+    "ModernInputFix.ini",
+    "src/legacy_messages.cpp",
+    "src/legacy_messages.h",
+    "src/logger.cpp",
+    "src/logger.h",
+    "src/mouse_device.cpp",
+    "src/mouse_device.h",
+    "src/version.h",
+    "tests/support/directinput_device_stub.h",
+    "tests/support/windows.h",
+    "tests/unit/continuation_tests.cpp",
+    "tests/unit/mouse_contract_tests.cpp",
+    "tools/run_feature_tests.py",
+    "tools/verify_continuation_regressions.py"
+  ]
+}

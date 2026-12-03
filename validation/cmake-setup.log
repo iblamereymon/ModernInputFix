@@ -1,0 +1,6 @@
+Collecting cmake
+  Downloading cmake-4.5.1-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (7.0 kB)
+Downloading cmake-4.5.1-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (31.2 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 31.2/31.2 MB 47.7 MB/s  0:00:00
+Installing collected packages: cmake
+Successfully installed cmake-4.5.1

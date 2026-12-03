@@ -1,0 +1,12 @@
+identity exit=1
+FAIL: IUnknown must be the original controlling identity
+unicode exit=1
+FAIL: Unicode must be original typed interface, never ANSI proxy pointer
+format exit=1
+FAIL: custom duplicate/reordered axis offsets require native passthrough
+buffered exit=1
+FAIL: buffer capacity must reach original device
+failed_property exit=1
+FAIL: failed property must not commit passthrough
+acquired_format exit=1
+FAIL: format change rejected while raw-acquired

@@ -1,0 +1,9 @@
+PASS: 2000000 diagonal reports, four concurrent consumers, controlled in-flight slot reuse
+{
+  "exit_code": 0,
+  "wall_seconds": 69.45346551700004,
+  "user_cpu_seconds": 91.126916,
+  "system_cpu_seconds": 130.714895,
+  "max_rss_kib": 8576,
+  "scope": "synthetic host source + Win32 doubles; 2,000,000 reports to four concurrent consumers, not hardware"
+}

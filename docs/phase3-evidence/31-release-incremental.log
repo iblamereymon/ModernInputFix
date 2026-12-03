@@ -1,0 +1,18 @@
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/scratch/dcd3add4b73f/ModernInputFix/build/phase3-win32
+[ 20%] Built target minhook
+[ 25%] Building CXX object CMakeFiles/ModernInputFix.dir/src/HighPollingRateFix.cpp.obj
+[ 29%] Building CXX object CMakeFiles/ModernInputFix.dir/src/hooks.cpp.obj
+[ 33%] Building CXX object CMakeFiles/ModernInputFix.dir/src/logger.cpp.obj
+[ 37%] Building CXX object CMakeFiles/ModernInputFix.dir/src/logger_windows.cpp.obj
+[ 41%] Building CXX object CMakeFiles/ModernInputFix.dir/src/raw_startup.cpp.obj
+[ 45%] Building CXX object CMakeFiles/ModernInputFix.dir/src/sensitivity_fix.cpp.obj
+[ 50%] Building CXX object CMakeFiles/ModernInputFix.dir/src/dpi_awareness.cpp.obj
+[ 54%] Building CXX object CMakeFiles/ModernInputFix.dir/src/cursor_fix.cpp.obj
+[ 58%] Building CXX object CMakeFiles/ModernInputFix.dir/src/mouse_device.cpp.obj
+[ 62%] Building CXX object CMakeFiles/ModernInputFix.dir/src/raw_input.cpp.obj
+[ 66%] Building CXX object CMakeFiles/ModernInputFix.dir/src/thread_freeze.cpp.obj
+[ 70%] Building RC object CMakeFiles/ModernInputFix.dir/src/HighPollingRateFix.rc.res
+[ 75%] Linking CXX shared library ModernInputFix.asi
+[100%] Built target ModernInputFix

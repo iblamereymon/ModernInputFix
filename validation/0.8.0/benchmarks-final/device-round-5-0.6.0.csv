@@ -1,0 +1,7 @@
+devices,pattern,reports,mean_ns_per_report,median_ns_per_report,p95_ns_per_report,p99_ns_per_report,integrity
+1,repeated,10100000,7.926,7.756,8.555,9.972,PASS
+1,round_robin,10100000,7.847,7.468,8.592,18.929,PASS
+8,repeated,10100000,9.901,9.734,10.782,11.503,PASS
+8,round_robin,10100000,8.779,8.561,9.463,11.137,PASS
+64,repeated,10100000,35.173,34.821,37.506,39.215,PASS
+64,round_robin,10100000,22.621,20.821,40.824,47.119,PASS

@@ -1,0 +1,26 @@
+[  4%] Building C object CMakeFiles/minhook.dir/vendor/minhook/src/buffer.c.obj
+[  8%] Building C object CMakeFiles/minhook.dir/vendor/minhook/src/hook.c.obj
+[ 12%] Building C object CMakeFiles/minhook.dir/vendor/minhook/src/hde/hde32.c.obj
+[ 16%] Building C object CMakeFiles/minhook.dir/vendor/minhook/src/trampoline.c.obj
+[ 20%] Linking C static library libminhook.a
+[ 20%] Built target minhook
+[ 25%] Building CXX object CMakeFiles/ModernInputFix.dir/src/HighPollingRateFix.cpp.obj
+[ 29%] Building CXX object CMakeFiles/ModernInputFix.dir/src/config.cpp.obj
+[ 37%] Building CXX object CMakeFiles/ModernInputFix.dir/src/hooks.cpp.obj
+[ 37%] Building CXX object CMakeFiles/ModernInputFix.dir/src/logger.cpp.obj
+[ 41%] Building CXX object CMakeFiles/ModernInputFix.dir/src/logger_windows.cpp.obj
+[ 45%] Building CXX object CMakeFiles/ModernInputFix.dir/src/raw_startup.cpp.obj
+[ 50%] Building CXX object CMakeFiles/ModernInputFix.dir/src/runtime.cpp.obj
+[ 54%] Building CXX object CMakeFiles/ModernInputFix.dir/src/clock.cpp.obj
+[ 58%] Building CXX object CMakeFiles/ModernInputFix.dir/src/sensitivity_fix.cpp.obj
+[ 62%] Building CXX object CMakeFiles/ModernInputFix.dir/src/dpi_awareness.cpp.obj
+[ 66%] Building CXX object CMakeFiles/ModernInputFix.dir/src/cursor_fix.cpp.obj
+[ 70%] Building CXX object CMakeFiles/ModernInputFix.dir/src/device_manager.cpp.obj
+[ 75%] Building CXX object CMakeFiles/ModernInputFix.dir/src/raw_buffer.cpp.obj
+[ 79%] Building CXX object CMakeFiles/ModernInputFix.dir/src/mouse_device.cpp.obj
+[ 83%] Building CXX object CMakeFiles/ModernInputFix.dir/src/legacy_messages.cpp.obj
+[ 87%] Building CXX object CMakeFiles/ModernInputFix.dir/src/raw_input.cpp.obj
+[ 91%] Building CXX object CMakeFiles/ModernInputFix.dir/src/thread_freeze.cpp.obj
+[ 95%] Building RC object CMakeFiles/ModernInputFix.dir/src/HighPollingRateFix.rc.res
+[100%] Linking CXX shared library ModernInputFix.asi
+[100%] Built target ModernInputFix

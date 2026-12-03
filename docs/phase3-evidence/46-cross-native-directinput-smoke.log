@@ -1,0 +1,8 @@
+tests/integration/windows_directinput_smoke.cpp: In function ‘int main()’:
+tests/integration/windows_directinput_smoke.cpp:23:2: error: this ‘if’ clause does not guard... [-Werror=misleading-indentation]
+   23 |  if(a)a->Release();if(b)b->Release();
+      |  ^~
+tests/integration/windows_directinput_smoke.cpp:23:20: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+   23 |  if(a)a->Release();if(b)b->Release();
+      |                    ^~
+cc1plus: all warnings being treated as errors

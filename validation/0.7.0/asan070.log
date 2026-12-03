@@ -1,0 +1,27 @@
+camera_engine None ==15==LeakSanitizer has encountered a fatal error.
+==15==HINT: For debugging, try setting environment variable LSAN_OPTIONS=verbosity=1:log_threads=1
+==15==HINT: LeakSanitizer does not work under ptrace (strace, gdb, etc)
+buffer_policy None ==22==LeakSanitizer has encountered a fatal error.
+==22==HINT: For debugging, try setting environment variable LSAN_OPTIONS=verbosity=1:log_threads=1
+==22==HINT: LeakSanitizer does not work under ptrace (strace, gdb, etc)
+camera_operands None ==31==LeakSanitizer has encountered a fatal error.
+==31==HINT: For debugging, try setting environment variable LSAN_OPTIONS=verbosity=1:log_threads=1
+==31==HINT: LeakSanitizer does not work under ptrace (strace, gdb, etc)
+queue_filter None ==38==LeakSanitizer has encountered a fatal error.
+==38==HINT: For debugging, try setting environment variable LSAN_OPTIONS=verbosity=1:log_threads=1
+==38==HINT: LeakSanitizer does not work under ptrace (strace, gdb, etc)
+integrated_camera None ==63==LeakSanitizer has encountered a fatal error.
+==63==HINT: For debugging, try setting environment variable LSAN_OPTIONS=verbosity=1:log_threads=1
+==63==HINT: LeakSanitizer does not work under ptrace (strace, gdb, etc)
+input070 growth ==86==LeakSanitizer has encountered a fatal error.
+==86==HINT: For debugging, try setting environment variable LSAN_OPTIONS=verbosity=1:log_threads=1
+==86==HINT: LeakSanitizer does not work under ptrace (strace, gdb, etc)
+input070 adaptive ==88==LeakSanitizer has encountered a fatal error.
+==88==HINT: For debugging, try setting environment variable LSAN_OPTIONS=verbosity=1:log_threads=1
+==88==HINT: LeakSanitizer does not work under ptrace (strace, gdb, etc)
+input070 notification_fast_path ==90==LeakSanitizer has encountered a fatal error.
+==90==HINT: For debugging, try setting environment variable LSAN_OPTIONS=verbosity=1:log_threads=1
+==90==HINT: LeakSanitizer does not work under ptrace (strace, gdb, etc)
+input070 device_cache ==92==LeakSanitizer has encountered a fatal error.
+==92==HINT: For debugging, try setting environment variable LSAN_OPTIONS=verbosity=1:log_threads=1
+==92==HINT: LeakSanitizer does not work under ptrace (strace, gdb, etc)

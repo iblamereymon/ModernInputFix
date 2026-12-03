@@ -1,0 +1,20 @@
+{
+  "scope": "Actual raw/proxy code with host threads and Windows boundary doubles; not Windows ABI validation.",
+  "results": [
+    {
+      "name": "raw_input_notification",
+      "exit_code": 0,
+      "output": "PASS: notification isolation, duplication failure, lifetime, unregister and reuse\n"
+    },
+    {
+      "name": "raw_input_concurrency",
+      "exit_code": 0,
+      "output": "PASS: 40000 diagonal reports, four concurrent consumers, controlled in-flight slot reuse\n"
+    },
+    {
+      "name": "mouse_notification",
+      "exit_code": 0,
+      "output": "PASS: actual proxy notification HRESULT, publication, acquired rejection, rollback and destruction\n"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+[development/0.4-critical-hotfix 92b6c14] Implement 0.4.0-dev critical Raw registration and input stability hotfix
+ 57 files changed, 7781 insertions(+), 246 deletions(-)
+ create mode 100644 FINAL_REVIEW_PT-BR.md
+ create mode 100644 ModernInputFix.testing.ini
+ create mode 100644 src/patch_transaction.h
+ create mode 100644 tests/unit/critical_hotfix_tests.cpp
+ create mode 100644 tests/unit/dpi_initialization_tests.cpp
+ create mode 100644 tests/unit/patch_transaction_tests.cpp
+ create mode 100644 tools/run_critical_tests.py
+ create mode 100644 validation/critical-final-results.json
+ create mode 100644 validation/critical-green.log
+ create mode 100644 validation/critical-red.log
+ create mode 100644 validation/critical-results.json
+ create mode 100644 validation/decoder-benchmark.log
+ create mode 100644 validation/decoder.csv
+ create mode 100644 validation/dpi-green.log
+ create mode 100644 validation/dpi-lifetime-green.log
+ create mode 100644 validation/dpi-lifetime-red.log
+ create mode 100644 validation/dpi-red.log
+ create mode 100644 validation/feature-results.json
+ create mode 100644 validation/final-regression.log
+ create mode 100644 validation/host-configure.log
+ create mode 100644 validation/integrity-results.json
+ create mode 100644 validation/overlay-green.log
+ create mode 100644 validation/p1-results.json
+ create mode 100644 validation/patch-tests.log
+ create mode 100644 validation/pe-checker-tests.log
+ create mode 100644 validation/pe-objdump.txt
+ create mode 100644 validation/pe32.json
+ create mode 100644 validation/raw-results.json
+ create mode 100644 validation/release-build-1.log
+ create mode 100644 validation/release-configure-1.log
+ create mode 100644 validation/sensitivity-green.log
+ create mode 100644 validation/sensitivity-red.log
+ create mode 100644 validation/summary.json
+ create mode 100644 validation/tool-setup.log

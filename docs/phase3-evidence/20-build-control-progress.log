@@ -1,0 +1,4 @@
+[ 20%] Built target minhook
+[ 25%] Building CXX object CMakeFiles/ModernInputFix.dir/src/raw_input.cpp.obj
+[ 29%] Linking CXX shared library ModernInputFix.asi
+[100%] Built target ModernInputFix

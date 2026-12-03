@@ -1,0 +1,15 @@
+{
+  "utc": "2026-12-02T19:48:08.165727+00:00",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "machine": "x86_64",
+  "cpu_model_reported": "AMD EPYC 9V74 80-Core Processor",
+  "logical_cpus_available": 3,
+  "host_compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+  "target_compiler": "i686-w64-mingw32-g++-posix (GCC) 14-posix",
+  "cmake": "4.5.1",
+  "generator": "Unix Makefiles",
+  "native_elf32": "Exec format error; emulation used for x87 test",
+  "windows_runtime": "NOT RUN",
+  "gta_samp_openmp": "NOT RUN",
+  "sanitizers": "ASan+UBSan and TSan passed exercised host paths; LSan unavailable under ptrace"
+}

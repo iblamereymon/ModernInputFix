@@ -1,0 +1,18 @@
+#pragma once
+#include <cstddef>
+#include <cstdint>
+namespace mif {
+struct BufferedMouse {
+    std::uintptr_t device = 0;
+    std::uint16_t flags = 0, buttons = 0;
+    std::int16_t wheel = 0;
+    std::int32_t x = 0, y = 0;
+};
+using BufferedSink = void (*)(const BufferedMouse &, void *);
+struct BatchResult {
+    std::size_t processed = 0, nonMouse = 0;
+    bool valid = true;
+};
+BatchResult DecodeRawBuffer(const void *data, std::size_t bytes, std::size_t count, bool wow64,
+                            BufferedSink sink, void *context) noexcept;
+} // namespace mif

@@ -1,0 +1,20 @@
+[
+  {
+    "mutation": "missing_freeze_gate",
+    "expected_exit": 1,
+    "actual_exit": 1,
+    "output": "FAIL: no hooks without mutex\n"
+  },
+  {
+    "mutation": "reclaim_failed_activation",
+    "expected_exit": 1,
+    "actual_exit": 1,
+    "output": "FAIL: failed activation retains possibly executing trampoline\n"
+  },
+  {
+    "mutation": "sticky_start_failure",
+    "expected_exit": 1,
+    "actual_exit": 1,
+    "output": "FAIL: A06: failed startup retries\n"
+  }
+]

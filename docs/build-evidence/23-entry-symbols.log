@@ -1,0 +1,14 @@
+00000000 A _InitializeCriticalSection@4
+6aec1200 t ___DllMainCRTStartup
+6aec13b0 T _DllMainCRTStartup@12
+6aec16d0 t __ZN12_GLOBAL__N_17PinSelfEv
+6aec1710 t __ZN12_GLOBAL__N_110InitializeEPv@4
+6aec1b20 T _DllMain@12
+6aec3aa0 T __ZN5clock10InitializeEv
+6aec51e0 T __ZN14RawMouseDevice10InitializeEP11HINSTANCE__mRK5_GUID@16
+6aec9430 T _MH_Initialize@0
+6aecb210 T _InitializeBuffer
+6aef4d18 t __ZN12_GLOBAL__N_110InitializeEPv@4.cold
+6af0044c r .rdata$IID_IInitializeSpy
+6af0044c R _IID_IInitializeSpy
+6af15360 I __imp__InitializeCriticalSection@4

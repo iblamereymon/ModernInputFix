@@ -1,0 +1,3 @@
+PASS: configuration validation (10 scenarios)
+PASS: hook ownership, retention, coordination and concurrent callers
+FAIL: exit after Ready requires coordinated device recovery

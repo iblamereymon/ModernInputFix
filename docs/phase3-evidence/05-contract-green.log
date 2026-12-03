@@ -1,0 +1,12 @@
+identity exit=0
+PASS: DirectInput contract identity
+unicode exit=0
+PASS: DirectInput contract unicode
+format exit=0
+PASS: DirectInput contract format
+buffered exit=0
+PASS: DirectInput contract buffered
+failed_property exit=0
+PASS: DirectInput contract failed_property
+acquired_format exit=0
+PASS: DirectInput contract acquired_format

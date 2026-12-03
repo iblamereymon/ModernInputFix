@@ -1,0 +1,13 @@
+{
+  "version": "0.5.0-dev",
+  "release_build_attempts": 1,
+  "full_regression_rounds": 1,
+  "ctest_groups_passed": 10,
+  "ctest_groups_failed": 0,
+  "pe_validator_tests_passed": 9,
+  "own_code_warnings": 0,
+  "native_runtime": "NOT RUN: Windows/GTA/SA-MP unavailable",
+  "benchmark_campaigns": 1,
+  "freeze_preserved": true,
+  "code_changes_after_regression": false
+}

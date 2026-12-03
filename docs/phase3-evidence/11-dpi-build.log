@@ -1,0 +1,18 @@
+src/dpi_awareness.cpp: In function ‘void mif::InitializeDpi(bool)’:
+src/dpi_awareness.cpp:31:32: error: expected type-specifier before ‘HRESULT’
+   31 |             using SetAwareness=HRESULT(WINAPI*)(int);const auto shcore=LoadLibraryW(L"shcore.dll");
+      |                                ^~~~~~~
+src/dpi_awareness.cpp:32:45: error: ‘SetAwareness’ was not declared in this scope; did you mean ‘setAwareness’?
+   32 |             const auto setAwareness=Resolve<SetAwareness>(shcore,"SetProcessDpiAwareness");
+      |                                             ^~~~~~~~~~~~
+      |                                             setAwareness
+src/dpi_awareness.cpp:32:58: error: no matching function for call to ‘Resolve<<expression error> >(void* const&, const char [23])’
+   32 |             const auto setAwareness=Resolve<SetAwareness>(shcore,"SetProcessDpiAwareness");
+      |                                     ~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/dpi_awareness.cpp:9:20: note: candidate: ‘template<class T> T mif::{anonymous}::Resolve(HMODULE, const char*)’
+    9 | template<class T>T Resolve(HMODULE module,const char* name){T result=nullptr;const FARPROC address=module?GetProcAddress(module,name):nullptr;static_assert(sizeof(result)==sizeof(address));std::memcpy(&result,&address,sizeof(result));return result;}
+      |                    ^~~~~~~
+src/dpi_awareness.cpp:9:20: note:   template argument deduction/substitution failed:
+src/dpi_awareness.cpp:32:58: error: template argument 1 is invalid
+   32 |             const auto setAwareness=Resolve<SetAwareness>(shcore,"SetProcessDpiAwareness");
+      |                                     ~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

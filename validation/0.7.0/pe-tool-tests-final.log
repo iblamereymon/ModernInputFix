@@ -1,0 +1,14 @@
+test_real_binary (__main__.PEValidation.test_real_binary) ... ok
+test_reject_disabled_aslr (__main__.PEValidation.test_reject_disabled_aslr) ... ok
+test_reject_disabled_nx (__main__.PEValidation.test_reject_disabled_nx) ... ok
+test_reject_exe (__main__.PEValidation.test_reject_exe) ... ok
+test_reject_invalid_import_rva (__main__.PEValidation.test_reject_invalid_import_rva) ... ok
+test_reject_non_pe (__main__.PEValidation.test_reject_non_pe) ... ok
+test_reject_pe32plus (__main__.PEValidation.test_reject_pe32plus) ... ok
+test_reject_truncated_sections (__main__.PEValidation.test_reject_truncated_sections) ... ok
+test_reject_x64 (__main__.PEValidation.test_reject_x64) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.005s
+
+OK

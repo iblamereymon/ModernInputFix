@@ -1,0 +1,5 @@
+PASS: critical hotfix sensitivity_null
+PASS: critical hotfix sensitivity_unacquired
+PASS: critical hotfix sensitivity_focus
+PASS: critical hotfix sensitivity_buffered
+PASS: critical hotfix sensitivity_valid

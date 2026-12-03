@@ -1,0 +1,2 @@
+build/windows-x86-release/windows_startup_smoke.exe: PE32 executable for MS Windows 4.00 (console), Intel i386, 16 sections
+cross-build exit_code=0; execution=NOT RUN (no Windows or Wine runtime)

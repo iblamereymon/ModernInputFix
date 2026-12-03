@@ -1,0 +1,48 @@
+{
+  "format": "PE32 DLL",
+  "machine": "i386",
+  "machine_hex": "0x014c",
+  "bits": 32,
+  "size_bytes": 1200181,
+  "sha256": "cca4b3c2878f87ec19d8d69ec5e0e34142b5941d46fcee73c50b3c745c9871a3",
+  "image_base": "0x6aec0000",
+  "entry_rva": "0x13b0",
+  "dll_characteristics": "0x140",
+  "aslr": true,
+  "nx_compatible": true,
+  "sections": [
+    ".text",
+    ".data",
+    ".rdata",
+    "/4",
+    ".bss",
+    ".idata",
+    ".tls",
+    ".rsrc",
+    ".reloc",
+    "/14",
+    "/29",
+    "/41",
+    "/55",
+    "/67",
+    "/78",
+    "/94",
+    "/110"
+  ],
+  "imports": [
+    "KERNEL32.dll",
+    "msvcrt.dll",
+    "USER32.dll"
+  ],
+  "relocations": true,
+  "resources": true,
+  "file_version": [
+    0,
+    6,
+    0,
+    0
+  ],
+  "exports": [],
+  "export_function_slots": 0,
+  "scope": "static container/import validation only; not Windows/game execution"
+}

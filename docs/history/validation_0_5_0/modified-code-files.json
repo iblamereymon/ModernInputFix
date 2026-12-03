@@ -1,0 +1,82 @@
+[
+  {
+    "path": ".github/workflows/ci.yml",
+    "change": "modified",
+    "sha256": "48bcb8e8910f3c7ec55076de460fd2c7229e2df378a31cc13d91c255ff835d1e"
+  },
+  {
+    "path": "CMakeLists.txt",
+    "change": "modified",
+    "sha256": "f740df5c6b93d36449c927a39a002ed212ed0a96e714faea3a1212e0ee9e6a31"
+  },
+  {
+    "path": "src/device_manager.cpp",
+    "change": "modified",
+    "sha256": "6443568c7b231df4b1cb4e3cd6a64d3c065feb9866cd10889b40e84035b3e729"
+  },
+  {
+    "path": "src/device_manager.h",
+    "change": "modified",
+    "sha256": "2727ac198189fd62d39d3cfb24de19bdb3c36f2e3bee1add6303978d3eabab9c"
+  },
+  {
+    "path": "src/logger.cpp",
+    "change": "modified",
+    "sha256": "b8a65922df08cff3f1e6c0dcc6e769a2462f5e868e89b4dc665eb8b38c4275a6"
+  },
+  {
+    "path": "src/logger.h",
+    "change": "modified",
+    "sha256": "a397fd9eb85893bfbc8e419f2088e53cf0e0da2ebde4197b5c4fd0536ec34fb1"
+  },
+  {
+    "path": "src/logger_windows.cpp",
+    "change": "modified",
+    "sha256": "17a5bc9c86149a299da55b80d3a0c64d76a5fd812a43bb8a3f8adc63c5ee9849"
+  },
+  {
+    "path": "src/raw_buffer.cpp",
+    "change": "modified",
+    "sha256": "6cc04a8a5dd7b60c5929348ee3946fe55b8f3ca5ad4da63675b0fd6c48d04802"
+  },
+  {
+    "path": "src/raw_buffer.h",
+    "change": "modified",
+    "sha256": "2c70783086979b60945677e1ec5208e12dbc1679658da4dc0fd15f896509aa04"
+  },
+  {
+    "path": "src/raw_input.cpp",
+    "change": "modified",
+    "sha256": "93ee2eab11efc49025c51c33eb30278cdf3c120958ae4f5ca90819d3557c2c0b"
+  },
+  {
+    "path": "src/version.h",
+    "change": "modified",
+    "sha256": "32b3b7d4aed9febb1141379c3ca77afe5b52aaf3ca116394f033aca302b8b381"
+  },
+  {
+    "path": "tests/benchmarks/core_benchmark.cpp",
+    "change": "added",
+    "sha256": "497371876617abfe6810b4ab1661bc4ef56b9e3bae65a613113b8922a3c0867f"
+  },
+  {
+    "path": "tests/unit/input_precision_tests.cpp",
+    "change": "added",
+    "sha256": "7d20be590cb867d1202fb9580ec99f82bef31815ab09bcbdd23955785883d664"
+  },
+  {
+    "path": "tests/unit/performance_tests.cpp",
+    "change": "added",
+    "sha256": "1048f503836e27b54eb885b42d5c0861e78dd859c497ae904581cd07497e2afc"
+  },
+  {
+    "path": "tools/run_comparative_benchmark.py",
+    "change": "added",
+    "sha256": "f3b25b6673d89c954c6cbd07cd65bc1d5035635057b748de5611d0f90f2db50d"
+  },
+  {
+    "path": "tools/run_performance_tests.py",
+    "change": "added",
+    "sha256": "63890d43b11d1568862f46c29cd6f48a672ecb0d3fb5857d64f5495077219810"
+  }
+]

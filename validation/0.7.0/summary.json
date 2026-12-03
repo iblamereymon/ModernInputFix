@@ -1,0 +1,33 @@
+{
+  "version": "0.7.0-dev",
+  "ctest_complete_suites": {
+    "passed": 12,
+    "failed": 0,
+    "log": "ctest-final.log"
+  },
+  "final_affected_suites": {
+    "passed": 2,
+    "failed": 0,
+    "log": "ctest-shared-final.log"
+  },
+  "primary_recorded_scenarios": 137,
+  "asan_ubsan": "9 new scenarios + P99.9 + 3 integrity programs passed; LSan unavailable under ptrace",
+  "tsan": "3 integrity programs passed",
+  "pe_adversarial_tests": 9,
+  "pe_release_version": [
+    0,
+    7,
+    0,
+    0
+  ],
+  "pe_debug_version": [
+    0,
+    7,
+    0,
+    0
+  ],
+  "profiles_parse": "normal/testing: no issues",
+  "native_windows_gta_hardware": "NOT EXECUTED",
+  "full_five_feature_acceptance": "INCOMPLETE; no new temporal/aspect patch; angular runtime coverage conditional and partial",
+  "review": "direct integrated source review; no independent subagent review"
+}

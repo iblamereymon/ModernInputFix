@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/dcd3add4b73f/ModernInputFix/tests/build/test_verify_pe.py", line 7, in <module>
+    from verify_pe import inspect
+ModuleNotFoundError: No module named 'verify_pe'

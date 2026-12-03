@@ -1,0 +1,12 @@
+{
+  "host": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "python": "3.12.14",
+  "gcc": "14.2.0",
+  "tools": {
+    "msbuild": null,
+    "cl": null,
+    "wine": null,
+    "i686-w64-mingw32-g++": null
+  },
+  "recovery": "Workspace reset; Phase 0 restored from verified persistent delivery; P1 reconstructed and tests rerun"
+}

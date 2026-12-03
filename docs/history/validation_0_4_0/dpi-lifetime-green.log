@@ -1,0 +1,1 @@
+PASS: target-window DPI scope restores caller context and honors disable

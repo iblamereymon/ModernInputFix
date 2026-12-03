@@ -1,0 +1,98 @@
+Internal ctest changing into directory: /workspace/scratch/1aac19767da0/work/ModernInputFix/build/host070
+Test project /workspace/scratch/1aac19767da0/work/ModernInputFix/build/host070
+      Start  1: run_p1_tests
+      Start  2: run_tests
+      Start  3: run_integrity_tests
+ 1/11 Test  #2: run_tests .........................***Failed    4.61 sec
+PASS: characterization
+PASS: characterization of movement, buttons, scroll and slots
+PASS: stress
+PASS: synthetic 125 Hz x 60 virtual seconds, 7500 reports, 8 consumers
+PASS: synthetic 250 Hz x 60 virtual seconds, 15000 reports, 8 consumers
+PASS: synthetic 500 Hz x 60 virtual seconds, 30000 reports, 8 consumers
+PASS: synthetic 1000 Hz x 60 virtual seconds, 60000 reports, 8 consumers
+PASS: synthetic 2000 Hz x 60 virtual seconds, 120000 reports, 8 consumers
+PASS: synthetic 4000 Hz x 60 virtual seconds, 240000 reports, 8 consumers
+PASS: synthetic 8000 Hz x 60 virtual seconds, 480000 reports, 8 consumers
+PASS: startup_retry
+PASS: acceptance
+PASS: class_failure
+PASS: acceptance
+PASS: window_failure
+PASS: acceptance
+PASS: registration_failure
+PASS: acceptance
+PASS: timer_failure
+PASS: acceptance
+PASS: timer_failure_new_owner
+PASS: acceptance
+PASS: cleanup_failure
+PASS: acceptance
+PASS: read_error_diagnostic
+PASS: acceptance
+PASS: axis_snapshot
+PASS: acceptance
+PASS: reset_buttons
+PASS: acceptance
+PASS: slot_generation
+PASS: acceptance
+PASS: overflow
+PASS: acceptance
+PASS: notification_isolation
+PASS: acceptance
+PASS: focus_release
+PASS: acceptance
+PASS: reset_latch
+PASS: acceptance
+PASS: overflow_conservation
+PASS: acceptance
+PASS: inactive_take
+PASS: acceptance
+PASS: wm_cleanup
+PASS: acceptance
+PASS: short_mouse
+PASS: acceptance
+PASS: bad_packet_size
+PASS: acceptance
+PASS: valid_mouse
+PASS: acceptance
+FAIL: bounded_burst
+FAIL: raw burst must yield and clean all handled messages before control processing
+PASS: qpc_focus_fallback
+PASS: acceptance
+PASS: background_flush
+PASS: acceptance
+PASS: absolute_focus_epoch
+PASS: acceptance
+PASS: finite_backlog_boundary
+PASS: acceptance
+PASS: wheel_backlog
+PASS: acceptance
+29 raw source cases; every acceptance regression is required to pass.
+
+      Start  4: run_feature_tests
+ 2/11 Test  #1: run_p1_tests ......................   Passed    8.91 sec
+      Start  5: verify_p1_regressions
+ 3/11 Test  #3: run_integrity_tests ...............   Passed    9.61 sec
+      Start  6: verify_integrity_mutations
+ 4/11 Test  #5: verify_p1_regressions .............   Passed    3.85 sec
+      Start  7: verify_continuation_regressions
+ 5/11 Test  #6: verify_integrity_mutations ........   Passed    4.52 sec
+      Start  8: run_critical_tests
+ 6/11 Test  #8: run_critical_tests ................   Passed    2.31 sec
+      Start  9: run_performance_tests
+ 7/11 Test  #4: run_feature_tests .................   Passed   12.79 sec
+      Start 10: run_advanced_tests
+ 8/11 Test  #9: run_performance_tests .............   Passed    3.07 sec
+      Start 11: verify_baseline
+ 9/11 Test #11: verify_baseline ...................   Passed    0.04 sec
+10/11 Test #10: run_advanced_tests ................   Passed    4.92 sec
+11/11 Test  #7: verify_continuation_regressions ...   Passed   11.76 sec
+
+91% tests passed, 1 tests failed out of 11
+
+Total Test time (real) =  24.52 sec
+
+The following tests FAILED:
+	  2 - run_tests (Failed)
+Errors while running CTest

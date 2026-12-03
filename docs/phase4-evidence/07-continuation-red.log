@@ -1,0 +1,29 @@
+wheel_screen exit 1 FAIL: wheel screen coordinates must not use client-clamped coordinates
+
+wheel_both exit 1 FAIL: each wheel flag must be posted exactly once, independently of client conversion
+
+wheel_client_independent exit 1 FAIL: each wheel flag must be posted exactly once, independently of client conversion
+
+cursor_retry exit 1 FAIL: same stationary coordinate retries after a failed cursor post
+
+post_diagnostic exit 1 FAIL: failed button posts are aggregated with original error code
+
+foreground_reacquire exit 1 FAIL: already-acquired cache cannot hide current foreground loss
+
+epoch_reacquire exit 1 FAIL: direct reacquire after focus excursion must establish a fresh epoch
+
+poll_focus exit 1 FAIL: Poll must report acquisition loss
+
+poll_capture exit 1 FAIL: Poll detects capture failure and delegates after one native acquisition
+
+fault_reacquire exit 1 FAIL: Acquire cannot hide capture failure or acquire native twice
+
+native_target exit 1 FAIL: native or unacquired consumer cannot steal the gameplay legacy target
+
+inactive_target exit 1 FAIL: native or unacquired consumer cannot steal the gameplay legacy target
+
+native_setters exit 1 FAIL: native alias can unacquire without updating proxy cache; native format decides
+
+lost_setter exit 1 FAIL: focus-lost raw acquisition cannot reject a valid format change as acquired
+
+CONFIRMED: all 14 proposed regression cases fail on actual 0.3.0 runtime source for expected assertions.
