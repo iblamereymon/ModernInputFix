@@ -5,6 +5,7 @@
 namespace mif {
 inline LONGLONG InputTimestamp() noexcept {
     LONGLONG now=0;
+    // Zero requests only the counter; the duration result is intentionally absent.
     if(ActiveSettings().logInputStatistics || ActiveSettings().logLatencyStatistics)inputclock::MicrosSince(0,&now);
     return now;
 }
