@@ -28,6 +28,7 @@ jobs:
           x87_status=0
           python3 tools/run_x87_tests.py || x87_status=$?
           if [ "$x87_status" -ne 0 ] && [ "$x87_status" -ne 77 ]; then exit "$x87_status"; fi
+          python3 -c 'import json; d=json.load(open("build/x87-execution/results.json")); print("::notice title=x87 execution::"+d["status"]+"; "+d["execution"]+"; cases="+str(d["cases"]))'
       - run: python3 tools/run_integrity_tests.py
       - run: python3 tools/verify_integrity_mutations.py
       - run: python3 tools/verify_p1_regressions.py
@@ -37,6 +38,8 @@ jobs:
         with:
           name: synthetic-results
           path: |
+            build/090/camera/results.json
+            build/streams090/results.json
             build/tests/results.json
             build/p1-tests/results.json
             build/feature-tests/results.json
@@ -102,6 +105,10 @@ jobs:
           if errorlevel 1 exit /b 1
           python tools\run_feature_tests.py --compiler cl > build\run_feature_tests-msvc.log 2>&1
           if errorlevel 1 exit /b 1
+          python tools\run_090_tests.py --compiler cl > build\run_090_tests-msvc.log 2>&1
+          if errorlevel 1 exit /b 1
+          python tools\run_090_stream_tests.py --compiler cl > build\run_090_stream_tests-msvc.log 2>&1
+          if errorlevel 1 exit /b 1
       - name: Publish harness failure diagnostics
         if: failure()
         shell: pwsh
@@ -129,10 +136,10 @@ jobs:
           python tools/verify_pe.py "$stage/ModernInputFix.asi" | Set-Content "$stage/PE_REPORT.json"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $pe = Get-Content "$stage/PE_REPORT.json" -Raw | ConvertFrom-Json
-          if (($pe.file_version -join '.') -ne '0.8.0.0') { throw 'Unexpected plugin version' }
-          Copy-Item README.md,NATIVE_VALIDATION.md,FINAL_REVIEW_PT-BR.md $stage
+          if (($pe.file_version -join '.') -ne '0.9.0.0') { throw 'Unexpected plugin version' }
+          Copy-Item README.md,CHANGELOG.md,NATIVE_VALIDATION.md,FINAL_REVIEW_PT-BR.md $stage
           $provenance = [ordered]@{
-            version = '0.8.0-dev'; configuration = $config; architecture = 'x86'
+            version = '0.9.0-dev'; configuration = $config; architecture = 'x86'
             compiler = 'MSVC'; commit = '${{ github.sha }}'; run = '${{ github.run_id }}'
             native_smokes = 'CTest passed'; game_validation = 'NOT RUN'
             asi_sha256 = $pe.sha256
@@ -144,7 +151,7 @@ jobs:
           }
           $checksums | Set-Content "$stage/SHA256SUMS"
           New-Item build/dist -ItemType Directory -Force | Out-Null
-          $archive = "build/dist/ModernInputFix-0.8.0-dev-$config-x86.zip"
+          $archive = "build/dist/ModernInputFix-0.9.0-dev-$config-x86.zip"
           Compress-Archive "$stage/*" $archive -Force
           $verify = "build/verify-$config"
           Expand-Archive $archive $verify -Force
@@ -155,7 +162,7 @@ jobs:
           }
           $hash = (Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  $([IO.Path]::GetFileName($archive))" | Set-Content "$archive.sha256"
-          Write-Output "::notice title=Verified native package::$config PE32 i386 version 0.8.0.0; ASI SHA256 $($pe.sha256); ZIP SHA256 $hash; all package member hashes matched"
+          Write-Output "::notice title=Verified native package::$config PE32 i386 version 0.9.0.0; ASI SHA256 $($pe.sha256); ZIP SHA256 $hash; all package member hashes matched"
           [xml]$nativeResults = Get-Content build/cmake/native-results.xml -Raw
           foreach ($case in $nativeResults.testsuite.testcase) {
             Write-Output "::notice title=Native CTest::$config $($case.name) $($case.status)"
@@ -178,6 +185,8 @@ jobs:
             build/cmake/${{ matrix.configuration }}/ModernInputFix.asi
             build/cmake/native-results.xml
             build/cmake/Testing/Temporary/LastTest.log
+            build/090/camera/results.json
+            build/streams090/results.json
             build/tests/results.json
             build/p1-tests/results.json
             build/feature-tests/results.json

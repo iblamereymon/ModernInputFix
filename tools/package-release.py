@@ -14,6 +14,8 @@ def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 provenance=json.loads((r/'BUILD_PROVENANCE.json').read_text())
 assert provenance['version']==version
 for field,p in [('release',r/'ModernInputFix.asi'),('debug',r/'debug/ModernInputFix.asi')]:
+ if not p.is_file() or not provenance.get(field,{}).get('sha256'):
+  raise SystemExit(f'{field}: prepare the new ASI and its measured BUILD_PROVENANCE.json hash first; CI packages use cmake --install')
  report=inspect(p.read_bytes())
  assert report['file_version']==release_version and report['sha256']==provenance[field]['sha256'],f'{field}: artifact/provenance mismatch'
  assert version.encode('utf-16le') in p.read_bytes(),f'{field}: version string resource mismatch'
@@ -22,7 +24,8 @@ for p in files():
  rel=p.relative_to(r)
  if rel.parts[0] in {'src','tests','tools','cmake','vendor','.github'} or str(rel) in {'CMakeLists.txt','ModernInputFix.ini','ModernInputFix.testing.ini','LICENSE'}:
   source.append({'path':rel.as_posix(),'sha256':sha(p),'bytes':p.stat().st_size})
-manifest=r/'validation/0.8.0/source-manifest.json'
+manifest=r/('validation/'+version.split('-')[0]+'/source-manifest.json')
+manifest.parent.mkdir(parents=True,exist_ok=True)
 manifest.write_text(json.dumps({'version':version,'scope':'Source/configuration/build/test/vendor files; complete package integrity is in SHA256SUMS','files':source},indent=2)+'\n')
 provenance['source_tree_manifest_sha256']=sha(manifest)
 (r/'BUILD_PROVENANCE.json').write_text(json.dumps(provenance,indent=2)+'\n')

@@ -2,7 +2,7 @@
 
 // ModernInputFix development build; upstream base is HighPollingRateFix 1.0.7.
 #define PLUGIN_VERSION_MAJOR 0
-#define PLUGIN_VERSION_MINOR 8
+#define PLUGIN_VERSION_MINOR 9
 #define PLUGIN_VERSION_PATCH 0
-#define PLUGIN_VERSION "0.8.0-dev"
+#define PLUGIN_VERSION "0.9.0-dev"
 #define PLUGIN_NAME "ModernInputFix"
