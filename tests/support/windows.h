@@ -104,6 +104,7 @@ inline const wchar_t* modulePath=L"C:\\GTA\\scripts\\ModernInputFix.asi";
 inline bool fileExists=false,fileAccessDenied=false,shortRead=false,closeFailure=false;
 inline const char* fileData="";inline LONGLONG fileLength=0;inline unsigned fileWrites=0;
 inline bool duplicateFailure=false;
+inline void(*beforeSrwLock)(SRWLOCK*)=nullptr;
 inline void(*afterSrwLock)(SRWLOCK*)=nullptr;
 inline bool pinFailure=false,loadFailure=false,exportFailure=false;inline unsigned loadCalls=0,freeCalls=0;
 inline FARPROC exportFunction=nullptr;inline bool ntdllAvailable=false;
