@@ -1,0 +1,27 @@
+COMMAND: g++ -DMIF_HOST_TESTING=1 -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror -pthread -I/workspace/ModernInputFix/src -I/workspace/ModernInputFix/tests/support /workspace/ModernInputFix/tests/unit/camera_090_tests.cpp /workspace/ModernInputFix/src/sensitivity_fix.cpp /workspace/ModernInputFix/src/logger.cpp -o /workspace/ModernInputFix/build/090/camera/camera_090
+COMMAND: /workspace/ModernInputFix/build/090/camera/camera_090 transaction
+FAIL: scalar overflow preserves both previous outputs
+FAIL: independent Y failure preserves X and Y
+FAIL: camera failure preserves previous outputs
+3 checks failed
+COMMAND: /workspace/ModernInputFix/build/090/camera/camera_090 final_range
+FAIL: range check follows reducing per-routine Y coefficient
+FAIL: normalized extremes retain expected independent targets
+FAIL: range check follows reducing per-routine Y coefficient
+FAIL: normalized extremes retain expected independent targets
+FAIL: external reference also checks final reduced target
+FAIL: external target is normalized once
+FAIL: first double beyond float range is rejected transactionally
+7 checks failed
+COMMAND: /workspace/ModernInputFix/build/090/camera/camera_090 tiny
+FAIL: positive scalar cannot silently narrow to zero
+FAIL: Y underflow after normalization is rejected transactionally
+FAIL: double multiplication underflow cannot hide a positive source
+3 checks failed
+COMMAND: /workspace/ModernInputFix/build/090/camera/camera_090 invalid
+PASS: production sensitivity calculations; direct mouse formula fixtures, not game execution
+COMMAND: /workspace/ModernInputFix/build/090/camera/camera_090 matrix
+matrix: 8640 signed motion/settings/path/FPS/aspect combinations
+PASS: production sensitivity calculations; direct mouse formula fixtures, not game execution
+COMMAND: /workspace/ModernInputFix/build/090/camera/camera_090 sequence
+PASS: production sensitivity calculations; direct mouse formula fixtures, not game execution

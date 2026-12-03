@@ -1,3 +1,7 @@
+## Build atual 0.9.0-dev
+
+Use os comandos atuais do AGENTS.md e o workflow .github/workflows/ci.yml para MSVC Win32 Debug/Release e MinGW. Os pacotes CI são instalados por CMake, recebem proveniência medida e têm todos os hashes reconferidos. O helper tools/package-release.py exige os ASIs novos na raiz/debug e seus hashes reais na proveniência atual; ele atualiza validation/0.9.0/source-manifest.json. Abaixo ficam instruções históricas com versões e evidências próprias.
+
 ## Build 0.8.0-dev
 
 Use CMake Windows x86, Release/Debug: `bash tools/build-mingw.sh Release` ou `powershell -File tools/build-release.ps1 -Configuration Release`. MinGW local: MINGW_ROOT é o prefixo que contém bin/. O teste x87 do host é opcional (Linux IA32 ou qemu-i386); ausência é SKIP, não validação nativa.

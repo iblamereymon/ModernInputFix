@@ -1,6 +1,6 @@
-# Validação nativa — ModernInputFix 0.8.0-dev
+# Validação nativa — ModernInputFix 0.9.0-dev
 
-**Estado desta entrega: não executada em Windows, GTA SA, SA-MP ou open.mp.** As compilações x86, os doubles, sanitizers e o QEMU não preenchem esses gates. Este procedimento permite registrar resultados reais sem confundir conservação de counts, ganho angular, projeção e latência.
+**Qualificação dentro de GTA SA, SA-MP e open.mp permanece pendente.** Os resultados dos builds e smokes Windows da versão atual estão em docs/REPORT_0_9_0.md. As compilações x86, os doubles, sanitizers e o QEMU não preenchem esses gates. Este procedimento permite registrar resultados reais sem confundir conservação de counts, ganho angular, projeção e latência.
 
 ## Preparação reproduzível
 

@@ -1,4 +1,4 @@
-# ModernInputFix 0.8.0-dev
+# ModernInputFix 0.9.0-dev
 
 Plugin ASI Windows x86 para GTA San Andreas 1.0 US, SA-MP e open.mp. Continuação dos fontes completos 0.7.0 fornecidos, sobre a base MIT HighPollingRateFix v1.0.7 de sonochiwa.
 
@@ -33,11 +33,10 @@ MinGW-w64: `bash tools/build-mingw.sh Release` (ou Debug). Opcionalmente, MINGW_
 ```
 cmake -S . -B build/host -DMIF_BUILD_ASI=OFF -DMIF_BUILD_HOST_TESTS=ON
 ctest --test-dir build/host --output-on-failure
-python3 tools/run_080_benchmarks.py --rounds 5
-python3 verify_package.py
+python3 tools/run_090_benchmarks.py --rounds 5
 ```
 
-Os testes host requerem Python 3, g++, GCC/binutils e usam doubles Win32/COM. O teste x87 tenta Linux IA32; sem suporte, usa qemu-i386 opcional (ou MIF_QEMU_I386). Se nenhum estiver disponível, CTest marca esse teste como SKIP, nunca PASS nativo. Na campanha entregue ele foi executado em QEMU e passou. Sanitizers e resultados detalhados estão em `validation/0.8.0/`.
+Os testes host requerem Python 3, g++, GCC/binutils e usam doubles Win32/COM. O teste x87 tenta Linux IA32; sem suporte, usa qemu-i386 opcional (ou MIF_QEMU_I386). Se nenhum estiver disponível, CTest marca esse teste como SKIP, nunca PASS nativo. A campanha histórica 0.8 executou fragmentos em QEMU. Na validação local 0.9, x87 ficou SKIP por indisponibilidade de execução ELF32/QEMU. Sanitizers e resultados atuais estão em `validation/0.9.0/`; resultados Windows do CI ficam no relatório da versão. O benchmark comparativo requer Python 3.12+ no host Linux.
 
 ## Documentação da entrega
 
@@ -46,6 +45,10 @@ Os testes host requerem Python 3, g++, GCC/binutils e usam doubles Win32/COM. O 
 - [Benchmarks](BENCHMARKS.md): versões, rodadas, percentis, dispersão e resultados desfavoráveis.
 - [Referências técnicas](TECHNICAL_REFERENCES.md): fontes reais, commits, licenças e descobertas.
 - [Validação nativa](NATIVE_VALIDATION.md): procedimento Windows/GTA/SA-MP/open.mp.
-- [Proveniência](BUILD_PROVENANCE.json) e SHA256SUMS: binários novos e integridade do pacote.
+- [Proveniência da fonte](BUILD_PROVENANCE.json). Cada pacote novo do CI contém BUILD_PROVENANCE.json e SHA256SUMS próprios, além do checksum externo do ZIP. O SHA256SUMS da raiz pertence ao arquivo histórico recebido.
 
-Relatórios/evidências anteriores foram preservados como histórico. São resultados das respectivas versões, não certificações da 0.8. O código original usa MIT; créditos e avisos de terceiros permanecem incluídos.
+Relatórios/evidências anteriores foram preservados como histórico. São resultados das respectivas versões, não certificações da 0.9. O código original usa MIT; créditos e avisos de terceiros permanecem incluídos.
+
+## Atualização 0.9.0-dev
+
+Isolamento de épocas dos consumidores e validação numérica da sensibilidade por rotina. Câmera e buffered permanecem sujeitos à qualificação dentro do jogo. Consulte docs/REPORT_0_9_0.md, docs/CAMERA_PATHS_0_9_0.md e docs/MANUAL_SAMP_0_9_0.md.

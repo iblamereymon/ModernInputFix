@@ -76,7 +76,7 @@ for path in ['capture_accumulate', 'queued_fake_win32']:
         summary.append(row)
 for name, data in [('all-results.csv', rows), ('comparison.csv', summary)]:
     with (out / name).open('w', newline='') as stream:
-        writer = csv.DictWriter(stream, fieldnames=list(data[0]))
+        writer = csv.DictWriter(stream, fieldnames=list(data[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(data)
 scope = {

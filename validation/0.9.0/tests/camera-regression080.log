@@ -1,0 +1,10 @@
+PASS: five production camera targets, axis settings/menu/external references, float cells and 1650 FOV/FPS/aspect combinations
+PASS: FirstPersonPed ordered flow, scalar ownership, coefficients, mutations
+PASS: FollowPedWithMouse ordered flow, scalar ownership, coefficients, mutations
+PASS: M16_1stPerson ordered flow, scalar ownership, coefficients, mutations
+PASS: Rocket ordered flow, scalar ownership, coefficients, mutations
+PASS: AimWeapon ordered flow, scalar ownership, coefficients, mutations
+PASS: 355 arithmetic/flow mutations rejected
+PASS: 245 production capture/consumer scenarios, five camera gains, seven report rates, variable frames, spikes, zoom/reference changes
+PASS: advanced input acceptance
+PASS: advanced input acceptance

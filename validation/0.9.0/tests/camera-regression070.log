@@ -1,0 +1,10 @@
+camera_engine None PASS: camera path normalization, independent axes, invalid references, cadence/projection combinations
+latency_tail None PASS: P99.9 histogram tail and invalid/empty percentiles
+buffer_policy None PASS: bounded geometric capacity, WOW64/overflow, adaptive batch/time budgets
+camera_operands None PASS: actual HDE32 local operand planning, coefficients, external scalar, foreign/mixed/ambiguous/truncated/misaligned rejection
+queue_filter None PASS: Win32 test queue honors message filter
+integrated_camera None PASS: 77 capture/consume/angular integrations, 7 polling rates, 11 frame cadences, independent consumers, no replay
+input070 growth PASS: advanced input acceptance
+input070 adaptive PASS: advanced input acceptance
+input070 notification_fast_path PASS: advanced input acceptance
+input070 device_cache PASS: advanced input acceptance

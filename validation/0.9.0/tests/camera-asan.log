@@ -1,0 +1,14 @@
+COMMAND: g++ -DMIF_HOST_TESTING=1 -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror -pthread -I/workspace/ModernInputFix/src -I/workspace/ModernInputFix/tests/support /workspace/ModernInputFix/tests/unit/camera_090_tests.cpp /workspace/ModernInputFix/src/sensitivity_fix.cpp /workspace/ModernInputFix/src/logger.cpp -o /workspace/ModernInputFix/build/090/camera-asan/camera_090 -fsanitize=address,undefined -fno-omit-frame-pointer -g
+COMMAND: /workspace/ModernInputFix/build/090/camera-asan/camera_090 transaction
+PASS: production sensitivity calculations; direct mouse formula fixtures, not game execution
+COMMAND: /workspace/ModernInputFix/build/090/camera-asan/camera_090 final_range
+PASS: production sensitivity calculations; direct mouse formula fixtures, not game execution
+COMMAND: /workspace/ModernInputFix/build/090/camera-asan/camera_090 tiny
+PASS: production sensitivity calculations; direct mouse formula fixtures, not game execution
+COMMAND: /workspace/ModernInputFix/build/090/camera-asan/camera_090 invalid
+PASS: production sensitivity calculations; direct mouse formula fixtures, not game execution
+COMMAND: /workspace/ModernInputFix/build/090/camera-asan/camera_090 matrix
+matrix: 8640 signed motion/settings/path/FPS/aspect combinations
+PASS: production sensitivity calculations; direct mouse formula fixtures, not game execution
+COMMAND: /workspace/ModernInputFix/build/090/camera-asan/camera_090 sequence
+PASS: production sensitivity calculations; direct mouse formula fixtures, not game execution

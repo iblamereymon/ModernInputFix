@@ -1,0 +1,3 @@
+DETECTED: missing_producer_guard FAIL: producer reached controlled lock boundary
+DETECTED: premature_event_publication FAIL: acquired change rejected without touching inner registration
+PASS: both input/notification mutations rejected; production files unchanged

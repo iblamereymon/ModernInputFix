@@ -1,0 +1,30 @@
+Current regression tests against original HEAD camera sources; expected RED.
+COMMAND: g++ -DMIF_HOST_TESTING=1 -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror -pthread -I/workspace/ModernInputFix/build/090/baseline-camera -Isrc -Itests/support tests/unit/camera_090_tests.cpp /workspace/ModernInputFix/build/090/baseline-camera/sensitivity_fix.cpp src/logger.cpp -o /workspace/ModernInputFix/build/090/baseline-camera/camera_090
+CASE: transaction EXIT: 1
+FAIL: scalar overflow preserves both previous outputs
+FAIL: independent Y failure preserves X and Y
+FAIL: camera failure preserves previous outputs
+3 checks failed
+CASE: final_range EXIT: 1
+FAIL: range check follows reducing per-routine Y coefficient
+FAIL: normalized extremes retain expected independent targets
+FAIL: range check follows reducing per-routine Y coefficient
+FAIL: normalized extremes retain expected independent targets
+FAIL: external reference also checks final reduced target
+FAIL: external target is normalized once
+FAIL: first double beyond float range is rejected transactionally
+7 checks failed
+CASE: tiny EXIT: 1
+FAIL: half of minimum subnormal rounds to zero and is rejected
+FAIL: positive scalar cannot silently narrow to zero
+FAIL: Y underflow after normalization is rejected transactionally
+FAIL: double multiplication underflow cannot hide a positive source
+4 checks failed
+CASE: invalid EXIT: 0
+PASS: production sensitivity calculations; direct mouse formula fixtures, not game execution
+CASE: matrix EXIT: 0
+matrix: 8640 signed motion/settings/path/FPS/aspect combinations
+PASS: production sensitivity calculations; direct mouse formula fixtures, not game execution
+CASE: sequence EXIT: 0
+PASS: production sensitivity calculations; direct mouse formula fixtures, not game execution
+Expected failing cases: ['transaction', 'final_range', 'tiny']
