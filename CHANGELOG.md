@@ -1,3 +1,12 @@
+# 0.9.0-dev — 2026-12-03
+
+- Corrige contaminação de slots por relatórios em voo após reutilização, reset, foco e reativação, com épocas de admissão e regressões determinísticas.
+- Valida o target float final por rotina, preserva saída em falhas e rejeita underflow positivo para zero.
+- Valida todos os targets ativos antes de atualizar células/cache de sensibilidade. Stores separados continuam sujeitos à qualificação da sincronização com a câmera real.
+- Amplia cobertura de extremos numéricos, transições suportadas, FPS/aspect e streams de até um milhão de relatórios com consumidores independentes.
+- Mantém patches de câmera restritos aos cinco pontos comprovados e defaults experimentais desligados no perfil normal.
+- Atualiza recursos PE para 0.9.0.0, CI e pacotes Debug/Release x86. Resultados efetivos em docs/REPORT_0_9_0.md.
+
 # 0.8.0-dev
 
 - Complete per-routine models for AimWeapon/legacy FollowPedWithMouse (2.5:4) and M16/sniper (3:3); keep first-person ped/rocket 3:4. Normalize Y by 0.625, 1 or 0.75 only after ordered local flow validation.

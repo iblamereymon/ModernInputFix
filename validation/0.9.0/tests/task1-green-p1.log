@@ -1,0 +1,39 @@
+config/None: exit 0
+PASS: configuration validation (10 scenarios)
+hooks/None: exit 0
+PASS: hook ownership, retention, coordination and concurrent callers
+startup/None: exit 0
+PASS: raw startup retry, timeout, concurrent callers and terminal fallback
+logger/None: exit 0
+PASS: concurrent diagnostic aggregation and drain
+logger_sink/disabled: exit 0
+PASS: diagnostics disabled
+logger_sink/unwritable: exit 0
+PASS: diagnostics unwritable
+logger_sink/thread_failure: exit 0
+PASS: diagnostics thread_failure
+logger_sink/version_export: exit 0
+PASS: diagnostics version_export
+logger_sink/missing_version_export: exit 0
+PASS: diagnostics missing_version_export
+runtime/None: exit 0
+PASS: configuration file/path boundaries
+bootstrap/pin_failure: exit 0
+PASS: bootstrap pin_failure
+bootstrap/bootstrap_thread_failure: exit 0
+PASS: bootstrap bootstrap_thread_failure
+bootstrap/disabled: exit 0
+PASS: bootstrap disabled
+bootstrap/load_failure: exit 0
+PASS: bootstrap load_failure
+bootstrap/export_failure: exit 0
+PASS: bootstrap export_failure
+bootstrap/enable_failure: exit 0
+PASS: bootstrap enable_failure
+bootstrap/freeze_timeout: exit 0
+PASS: bootstrap freeze_timeout
+bootstrap/late_creation_failure: exit 0
+PASS: bootstrap late_creation_failure
+bootstrap/raw_failure_preserves_real_device: exit 0
+PASS: bootstrap raw_failure_preserves_real_device
+PASS: 19 P1 scenario invocations; native Windows/ASI/game gates pending

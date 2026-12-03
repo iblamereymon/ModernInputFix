@@ -2,7 +2,7 @@
 
 ## Identidade e baseline
 
-ModernInputFix é um plugin ASI público, gratuito e open-source para a comunidade GTA San Andreas, SA-MP e open.mp. A baseline de desenvolvimento é 0.8.0-dev, integrada à main em b3eb185. O alvo é Windows Win32/x86, com C++17, MSVC prioritário e CMake 3.21+. Adote padrão superior somente com suporte comprovado da toolchain e dependências. A distribuição e a autoria seguem LICENSE, CREDITS.md e THIRD_PARTY_NOTICES.md.
+ModernInputFix é um plugin ASI público, gratuito e open-source para a comunidade GTA San Andreas, SA-MP e open.mp. A versão em desenvolvimento é 0.9.0-dev, derivada da baseline 0.8.0-dev integrada em b3eb185. O alvo é Windows Win32/x86, com C++17, MSVC prioritário e CMake 3.21+. Adote padrão superior somente com suporte comprovado da toolchain e dependências. A distribuição e a autoria seguem LICENSE, CREDITS.md e THIRD_PARTY_NOTICES.md.
 
 Comece pelo estado do Git e pelos arquivos efetivos. Preserve alterações do usuário. Use branches dedicadas, commits descritivos e Pull Requests para alterações relevantes, mantendo main como baseline estável de desenvolvimento. Merge e publicação de releases exigem autorização. O Cloud já fornece isolamento por tarefa. Use o checkout existente e crie worktrees somente quando solicitado no Cloud.
 
@@ -167,4 +167,4 @@ Distinga compilação cruzada MinGW, compilação nativa Windows/MSVC, testes un
 
 A execução main #35 aprovou os quatro jobs na baseline b3eb185. A integração tem evidências Windows/MSVC e smokes, mas a Camera Engine continua experimental e os testes reais nos três ambientes de jogo permanecem pendentes. Classifique estabilidade e compatibilidade somente conforme evidências suficientes. Registre falhas, skips, comandos não executados e limitações do ambiente.
 
-Para trabalho documental, valide caminhos, referências, diff e escopo, aproveitando testes prévios ainda válidos. Para alterações funcionais, selecione e execute os checks afetados. Preserve a versão 0.8.0-dev durante esta etapa. Os próximos gates estão em NATIVE_VALIDATION.md, CAMERA_ENGINE.md, BENCHMARKS.md, TECHNICAL_REFERENCES.md e docs/FEATURE_STATUS.md. A proveniência histórica fica em BUILD_PROVENANCE.json, validation/ e docs/history/. Consulte docs/INTEGRATION_0_8_0.md para os resultados posteriores à importação.
+Para trabalho documental, valide caminhos, referências, diff e escopo, aproveitando testes prévios ainda válidos. Para alterações funcionais, selecione e execute os checks afetados. Preserve a versão 0.9.0-dev durante esta etapa. Os próximos gates estão em NATIVE_VALIDATION.md, CAMERA_ENGINE.md, BENCHMARKS.md, TECHNICAL_REFERENCES.md e docs/FEATURE_STATUS.md. A proveniência histórica fica em BUILD_PROVENANCE.json, validation/ e docs/history/. Consulte docs/INTEGRATION_0_8_0.md para os resultados posteriores à importação.

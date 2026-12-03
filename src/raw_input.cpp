@@ -16,6 +16,7 @@
 #include <cstring>
 #include <limits>
 #include <cstddef>
+#include <cstdint>
 #include <algorithm>
 
 namespace rawmouse {
@@ -52,6 +53,7 @@ struct alignas(64) Accumulator {
     SRWLOCK lock = SRWLOCK_INIT;
     bool active = false;
     bool receiving = true;
+    std::uint64_t epoch = 0; // Guarded by lock; admission must precede this boundary.
     LONGLONG x = 0, y = 0, wheel = 0, horizontalWheel = 0;
     ULONG deviceLatched[mif::PhysicalDevices::capacity]{};
     ULONG buttonsDown = 0, buttonsLatched = 0;
@@ -76,7 +78,26 @@ public:
 private:
     SRWLOCK& lock_;
 };
+// A report takes one stamp before decoding or selecting consumers. Lifecycle
+// boundaries advance this clock while holding their slot lock. Comparing under
+// that same lock rejects an old report even if its mask bit survived slot reuse,
+// or if another consumer delayed it before it reached this slot. Unchanged
+// consumers still accept it. Only lifecycle operations write the global clock.
+std::atomic<std::uint64_t> g_consumerEpoch{0};
+static_assert(decltype(g_consumerEpoch)::is_always_lock_free,"Report admission requires lock-free 64-bit atomics");
+std::atomic<bool> g_captureFault{false};
+constexpr std::uint64_t kExhaustedEpoch = (std::numeric_limits<std::uint64_t>::max)();
+void AdvanceEpoch(Accumulator& slot) noexcept {
+    auto epoch = g_consumerEpoch.load(std::memory_order_relaxed);
+    while (epoch != kExhaustedEpoch && !g_consumerEpoch.compare_exchange_weak(
+        epoch, epoch + 1, std::memory_order_acq_rel, std::memory_order_relaxed)) {}
+    slot.epoch = epoch == kExhaustedEpoch ? epoch : epoch + 1;
+    // Never wrap into an old admission stamp. Exhaustion requests native
+    // fallback and permanently stops admissions, with no allocation or retry list.
+    if (slot.epoch == kExhaustedEpoch) g_captureFault.store(true,std::memory_order_release);
+}
 void ClearState(Accumulator& slot) noexcept {
+    AdvanceEpoch(slot);
     slot.x = slot.y = slot.wheel = slot.horizontalWheel = 0;
     for(auto& bits:slot.deviceLatched) bits=0;
     slot.buttonsDown = slot.buttonsLatched = 0;
@@ -109,7 +130,6 @@ LONG DrainCount(LONGLONG& total) noexcept {
 
 Accumulator g_accumulators[kMaxDevices];
 std::atomic<unsigned> g_receivingMask{0},g_focusEpoch{0},g_notificationMask{0};
-std::atomic<bool> g_captureFault{false};
 unsigned g_intervalReports=0;ULONGLONG g_rateStart=0;
 mif::PhysicalDevices g_devices;
 
@@ -220,6 +240,8 @@ void SignalNotification() {
 }
 
 void AccumulateMouse(const RAWMOUSE& mouse,HANDLE device=nullptr) {
+    const auto admissionEpoch = g_consumerEpoch.load(std::memory_order_acquire);
+    if (admissionEpoch == kExhaustedEpoch) return;
     mif::InputTimingScope processing(mif::LatencyMetric::CaptureProcessing);
     static bool firstReport=true; // Capture-thread-owned.
     if(firstReport){firstReport=false;mif::Record(mif::Event::RawReportFirst);}
@@ -236,6 +258,7 @@ void AccumulateMouse(const RAWMOUSE& mouse,HANDLE device=nullptr) {
         if(!(mask&(1u<<index)))continue;
         Accumulator& slot=g_accumulators[index];SlotLock lock(slot);
         if(!slot.active||!slot.receiving)continue;
+        if(slot.epoch>admissionEpoch)continue;
         AddCount(slot.x,report.x);AddCount(slot.y,report.y);AddCount(slot.wheel,report.wheel);AddCount(slot.horizontalWheel,report.horizontalWheel);
         slot.buttonsDown=report.held;
         if(report.pressed){slot.deviceLatched[report.device]|=report.pressed;slot.buttonsLatched|=report.pressed;}

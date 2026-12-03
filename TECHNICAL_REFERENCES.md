@@ -1,3 +1,9 @@
+# Referências técnicas — 0.9.0-dev
+
+A pesquisa atual, versões, licenças e arquivos efetivamente consultados estão em docs/REFERENCES_0_9_0.md. As decisões de cobertura estão em docs/CAMERA_PATHS_0_9_0.md. O upstream autorizado é sonochiwa/sa-high-polling-rate-fix. Nenhum código externo novo foi incorporado.
+
+## Registro histórico da 0.8.0-dev
+
 # Referências técnicas — ModernInputFix 0.8.0-dev
 
 A pesquisa reaproveita TECHNICAL_REFERENCES 0.7 preservado em `docs/history/release_0_7_0`, confirma os arquivos reais das referências solicitadas e acrescenta desassemblagem PC suficiente para os três pontos prioritários. Foram registrados 17 revisões/grupos de fonte, com SHA-256 por arquivo analisado, em `validation/0.8.0/references.json`. Hashes identificam referências/artifacts; não existe identificação de executável GTA por hash no plugin.

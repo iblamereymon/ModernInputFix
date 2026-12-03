@@ -5,6 +5,12 @@ namespace mif {
 // Fixed mouse branches; selection requires a matching local instruction contract.
 enum class CameraPath : unsigned { ScalarOnly, FirstPersonPed, Rocket, FollowPed, M16, AimWeapon };
 struct CameraGain { double x, y; };
+namespace detail {
+// Compute from immutable references and validate only the final cell targets.
+// verticalScale is the proven routine coefficient, not a user multiplier.
+bool CalculateSensitivityTargets(const Settings&, double, double, bool, double,
+                                 SensitivityTargets&) noexcept;
+}
 constexpr CameraGain CameraCoefficients(CameraPath path) noexcept {
     switch(path){
     case CameraPath::FirstPersonPed:case CameraPath::Rocket:return {3,4};
@@ -16,12 +22,8 @@ constexpr CameraGain CameraCoefficients(CameraPath path) noexcept {
 }
 inline bool CalculateCameraSensitivity(const Settings& s,double x,double y,bool scalarCorrected,
                                       CameraPath path,SensitivityTargets& targets) noexcept {
-    SensitivityTargets next;
-    if(!CalculateSensitivity(s,x,y,scalarCorrected,next))return false;
-    if(s.fixAxisImbalance && path!=CameraPath::ScalarOnly){
-        const auto gain=CameraCoefficients(path);
-        next.y *= gain.x/gain.y;
-    }
-    targets=next;return true;
+    const auto gain = CameraCoefficients(path);
+    const double verticalScale = s.fixAxisImbalance ? gain.x / gain.y : 1.0;
+    return detail::CalculateSensitivityTargets(s, x, y, scalarCorrected, verticalScale, targets);
 }
 } // namespace mif

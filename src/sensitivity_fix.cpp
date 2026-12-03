@@ -11,18 +11,33 @@ Settings options;
 std::atomic<SensitivityState> state{SensitivityState::Disabled};
 std::atomic<unsigned> coverage[5]{};
 } // namespace
-bool CalculateSensitivity(const Settings &s, double x, double y, bool already,
-                          SensitivityTargets &result) noexcept {
+namespace detail {
+bool CalculateSensitivityTargets(const Settings &s, double x, double y, bool already,
+                                 double verticalScale, SensitivityTargets &result) noexcept {
     if (!std::isfinite(x) || !std::isfinite(y) || x < 0 || y < 0 ||
         !std::isfinite(s.sensitivityX) || !std::isfinite(s.sensitivityY) || s.sensitivityX < 0.01 ||
         s.sensitivityX > 10 || s.sensitivityY < 0.01 || s.sensitivityY > 10)
         return false;
-    result.x = x * s.sensitivityX;
-    result.y =
-        (s.fixAxisImbalance || already ? x : y) * (s.linkAxes ? s.sensitivityX : s.sensitivityY);
-    return std::isfinite(result.x) && std::isfinite(result.y) &&
-           result.x <= (std::numeric_limits<float>::max)() &&
-           result.y <= (std::numeric_limits<float>::max)();
+    const double vertical = s.fixAxisImbalance || already ? x : y;
+    const SensitivityTargets next{
+        x * s.sensitivityX,
+        vertical * ((s.linkAxes ? s.sensitivityX : s.sensitivityY) * verticalScale)};
+    const auto fitsCell = [](double source, double target) noexcept {
+        if (!std::isfinite(target) || target > (std::numeric_limits<float>::max)())
+            return false;
+        // Explicit zero is valid; a positive source must survive publication.
+        // Float subnormals are accepted when conversion retains a nonzero value.
+        return source == 0 || static_cast<float>(target) > 0;
+    };
+    if (!fitsCell(x, next.x) || !fitsCell(vertical, next.y))
+        return false;
+    result = next;
+    return true;
+}
+} // namespace detail
+bool CalculateSensitivity(const Settings &s, double x, double y, bool already,
+                          SensitivityTargets &result) noexcept {
+    return detail::CalculateSensitivityTargets(s, x, y, already, 1.0, result);
 }
 SensitivityRefresh SensitivityTracker::Refresh(const Settings& s,double x,double y,bool already,SensitivityTargets& output) noexcept {
     if(valid_&&x==x_&&y==y_&&already==already_&&s.fixAxisImbalance==fix_&&s.linkAxes==linked_&&s.sensitivityX==multX_&&s.sensitivityY==multY_){output=targets_;return SensitivityRefresh::Unchanged;}
@@ -67,7 +82,8 @@ std::array<CameraSite,5> sites{};
 static_assert(sizeof(std::atomic<float>)==sizeof(float) && std::atomic<float>::is_always_lock_free,
               "x86 native float cells");
 bool dynamic=false;
-SensitivityTracker referenceTracker;
+float previousHorizontal = 0, previousVertical = 0;
+bool referenceValid = false;
 float originalHorizontal=0,originalVertical=0;
 SRWLOCK sensitivityLock = SRWLOCK_INIT;
 struct Lock {
@@ -223,10 +239,8 @@ bool ResolveSite(std::size_t index) {
     return true;
 }
 bool BuildPlan() {
-    referenceTracker=SensitivityTracker{};
+    referenceValid = false;
     if(!ReadReferences(originalHorizontal,originalVertical))return false;
-    SensitivityTargets targets;
-    if(!CalculateSensitivity(options,originalHorizontal,originalVertical,false,targets))return false;
     dynamic=options.sensitivityX!=1.0 || (options.linkAxes?options.sensitivityX:options.sensitivityY)!=1.0 || !options.preserveGameSensitivity;
     bool any=false,failed=false;
     for(std::size_t index=0;index<sites.size();++index){
@@ -278,20 +292,23 @@ void UpdateSensitivity() noexcept {
         state=RestoreSites()?SensitivityState::Unavailable:SensitivityState::Degraded;
         Record(Event::SensitivityFailure,ERROR_INVALID_DATA);return;
     }
-    SensitivityTargets base;
-    const auto refresh=referenceTracker.Refresh(options,x,y,false,base);
-    if(refresh==SensitivityRefresh::Unchanged)return;
-    if(refresh==SensitivityRefresh::Invalid){
-        state=RestoreSites()?SensitivityState::Unavailable:SensitivityState::Degraded;
-        Record(Event::SensitivityFailure,ERROR_INVALID_DATA);return;
+    if(referenceValid && x == previousHorizontal && y == previousVertical)return;
+    // Stage every active routine before publishing any cells. A scalar-only
+    // precheck would incorrectly reject Y values reduced into range by a routine.
+    std::array<SensitivityTargets, 5> targets{};
+    for(const auto& site:sites){
+        if(!site.active)continue;
+        if(!CalculateCameraSensitivity(options,x,y,site.externalScalar,site.path,targets[site.index])){
+            state=RestoreSites()?SensitivityState::Unavailable:SensitivityState::Degraded;
+            Record(Event::SensitivityFailure,ERROR_INVALID_DATA);return;
+        }
     }
     for(auto& site:sites){
         if(!site.active || !site.count)continue;
-        SensitivityTargets targets;
-        if(!CalculateCameraSensitivity(options,x,y,site.externalScalar,site.path,targets))continue;
-        site.horizontal.store(static_cast<float>(targets.x),std::memory_order_relaxed);
-        site.vertical.store(static_cast<float>(targets.y),std::memory_order_relaxed);
+        site.horizontal.store(static_cast<float>(targets[site.index].x),std::memory_order_relaxed);
+        site.vertical.store(static_cast<float>(targets[site.index].y),std::memory_order_relaxed);
     }
+    previousHorizontal=x;previousVertical=y;referenceValid=true;
 }
 void SuspendDynamicSensitivity() noexcept {
     if(state==SensitivityState::Disabled)return;

@@ -1,0 +1,2 @@
+PASS: notification isolation, duplication failure, lifetime, unregister and reuse
+FAIL: pre-lock report cannot contaminate replacement/reacquired/reset epoch

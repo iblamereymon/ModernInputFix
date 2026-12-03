@@ -1,3 +1,28 @@
+# Benchmarks — 0.9.0-dev contra 0.8.0-dev
+
+Cinco rodadas com ordem intercalada e compilador/fixture idênticos, sem pacing físico, em Cloud Linux compartilhado. A mediana entre rodadas descreve custo médio por relatório de cada burst. Percentis são de médias de bursts. Os valores adversos foram preservados. A proteção de época adiciona uma leitura atomic64 por relatório e uma comparação por slot; o custo Windows x86 precisa de medição própria.
+
+| Caminho | Relatórios/burst | 0.8 ns/relatório | 0.9 ns/relatório | Variação % |
+|---|---:|---:|---:|---:|
+| capture_accumulate | 125 | 39.447 | 44.928 | +13.89 |
+| capture_accumulate | 250 | 39.127 | 38.506 | -1.59 |
+| capture_accumulate | 500 | 38.648 | 40.645 | +5.17 |
+| capture_accumulate | 1000 | 38.878 | 40.341 | +3.76 |
+| capture_accumulate | 2000 | 38.530 | 39.149 | +1.61 |
+| capture_accumulate | 4000 | 37.555 | 38.685 | +3.01 |
+| capture_accumulate | 8000 | 37.530 | 38.810 | +3.41 |
+| queued_fake_win32 | 125 | 44.370 | 44.453 | +0.19 |
+| queued_fake_win32 | 250 | 43.718 | 44.003 | +0.65 |
+| queued_fake_win32 | 500 | 45.444 | 44.132 | -2.89 |
+| queued_fake_win32 | 1000 | 44.745 | 43.190 | -3.48 |
+| queued_fake_win32 | 2000 | 43.955 | 45.072 | +2.54 |
+| queued_fake_win32 | 4000 | 43.182 | 46.799 | +8.38 |
+| queued_fake_win32 | 8000 | 43.184 | 44.834 | +3.82 |
+
+CSV completo com P50/P95/P99, CPU, throughput, integridade e ambiente em validation/0.9.0/benchmarks/. Reprodução por python3 tools/run_090_benchmarks.py --rounds 5. Contenção nativa, alocações, polling físico e mouse-to-photon não avaliados. Relatório em docs/REPORT_0_9_0.md.
+
+## Campanha histórica 0.8.0-dev
+
 # Benchmarks — ModernInputFix 0.8.0-dev
 
 ## Método e reprodução

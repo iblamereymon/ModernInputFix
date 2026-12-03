@@ -1,0 +1,15 @@
+PASS: notification isolation, duplication failure, lifetime, unregister and reuse
+PASS: report admission precedes foreground check, decoding and mask
+PASS: pre-lock reuse (target slot) isolates report data and notification
+PASS: pre-lock reuse (earlier slot) isolates report data and notification
+PASS: pre-lock reenable (target slot) isolates report data and notification
+PASS: pre-lock reenable (earlier slot) isolates report data and notification
+PASS: pre-lock reset (target slot) isolates report data and notification
+PASS: pre-lock reset (earlier slot) isolates report data and notification
+PASS: pre-lock same-state (target slot) isolates report data and notification
+PASS: pre-lock same-state (earlier slot) isolates report data and notification
+PASS: pre-lock focus (target slot) isolates report data and notification
+PASS: pre-lock focus (earlier slot) isolates report data and notification
+PASS: exhausted admission clock remains saturated and requests fallback
+PASS: 40000 diagonal reports, four concurrent consumers, controlled in-flight slot reuse
+PASS: actual proxy notification HRESULT, publication, acquired rejection, rollback and destruction

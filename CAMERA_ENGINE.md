@@ -1,3 +1,11 @@
+# Camera Engine — 0.9.0-dev
+
+Targets são validados após o ganho por rotina e a conversão float. Saídas são preservadas em falhas, subnormais representáveis são aceitos e underflow positivo para zero é rejeitado. Refresh valida todos os pontos ativos antes de publicar células e atualizar referências. Stores H/V separados continuam exigindo qualificação da sincronização com leitores reais do jogo.
+
+Os cinco pontos, coeficientes e contratos locais descritos abaixo foram preservados. A câmera continua experimental. O mapa atualizado está em docs/CAMERA_PATHS_0_9_0.md e as evidências em docs/REPORT_0_9_0.md.
+
+## Contratos herdados da 0.8.0-dev
+
 # Camera Engine — ModernInputFix 0.8.0-dev
 
 ## Escopo e evidência
