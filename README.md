@@ -28,7 +28,7 @@ ctest --test-dir build/host --output-on-failure
 python3 tools/run_010_benchmarks.py --compiler g++ --rounds 5
 ```
 
-Os testes host requerem Python 3, g++, GCC/binutils e usam doubles Win32/COM. O teste x87 tenta Linux IA32; sem suporte, usa qemu-i386 opcional (ou MIF_QEMU_I386). Se nenhum estiver disponível, CTest marca esse teste como SKIP, nunca PASS nativo. A campanha histórica 0.8 executou fragmentos em QEMU. Na validação local 0.9, x87 ficou SKIP por indisponibilidade de execução ELF32/QEMU. Sanitizers e resultados atuais estão em `validation/0.9.0/`; resultados Windows do CI ficam no relatório da versão. O benchmark comparativo requer Python 3.12+ no host Linux.
+Os testes host requerem Python 3, g++, GCC/binutils e usam doubles Win32/COM. O teste x87 tenta Linux IA32; sem suporte, usa qemu-i386 opcional (ou MIF_QEMU_I386). Se nenhum estiver disponível, CTest marca esse teste como SKIP, nunca PASS nativo. A campanha histórica 0.8 executou fragmentos em QEMU. Na validação local 0.9, x87 ficou SKIP por indisponibilidade de execução ELF32/QEMU. Sanitizers e resultados atuais estão em `validation/0.9.0/`; resultados Windows do CI ficam no relatório da versão. O runner atual suporta g++ no host e cl no Windows; versões/flags efetivamente usadas ficam no scope.json da campanha.
 
 ## Documentação da entrega
 

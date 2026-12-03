@@ -2,6 +2,7 @@
 
 - Revalida ownership, opcode, fluxo e coeficientes dos cinco pontos de câmera antes do cache; retira somente o ponto incompatível ou numericamente inválido.
 - Restaura seletivamente operandos comprovados, preservando alterações de terceiros e células residuais sob CameraDegraded. Não acrescenta hooks/endereço de câmera.
+- Reutiliza certificados exatos de código/coeficientes para evitar decoder redundante, mantendo revalidação fresca em cada update após profiling nativo identificar overhead.
 - Remove conversão descartada de uptime, reduz divisões em intervalos normais e trata extremos temporais sem overflow.
 - Publica histograma de espera após liberar o SRW; reutiliza a observação foreground do relatório e corrige renegociação repetida com FixCursorPosition=0.
 - Preserva épocas de admissão 0.9, defaults/INI schema2, ABI x86, dependências e Superpowers.
