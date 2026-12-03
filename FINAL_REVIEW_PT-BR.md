@@ -1,6 +1,6 @@
 # Revisão 0.10.0-dev
 
-Relatório corrente: docs/REPORT_0_10_0.md. Implementação de lifecycle de câmera/retirada seletiva e otimizações reais de timing/telemetria/foreground, com testes RED→GREEN e revisão independente. AGENTS.md e15 skills preservados. Resultados Windows, comparação MSVC e artefatos devem ser consultados no relatório e na execução CI citada; não são inferidos das seções históricas abaixo. GTA/SA-MP/open.mp continuam pendentes.
+Relatório corrente: docs/REPORT_0_10_0.md. Implementação de lifecycle de câmera/retirada seletiva e otimizações reais de timing/telemetria/foreground, com testes RED→GREEN e revisão independente. AGENTS.md e 15 skills preservados. Resultados Windows, comparação MSVC e artefatos devem ser consultados no relatório e na execução CI citada; não são inferidos das seções históricas abaixo. GTA/SA-MP/open.mp continuam pendentes.
 
 # Revisão técnica — ModernInputFix 0.9.0-dev
 

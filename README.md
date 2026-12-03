@@ -10,7 +10,7 @@ Os cinco pontos continuam AimWeapon, FollowPedWithMouse legado, M16/sniper, Ped 
 
 1. Use um ASI Loader x86 e coloque `ModernInputFix.asi` e `ModernInputFix.ini` na pasta do jogo ou pasta de plugins suportada pelo loader.
 2. Retire o HighPollingRateFix original da mesma sessão. Os dois substituem a mesma infraestrutura.
-3. O perfil normal ativa Raw Input, mas deixa BufferedInput=0 e Sensitivity.Enabled=0 até qualificação nativa.
+3. O perfil normal ativa Raw Input, mas deixa BufferedInput=0 e Sensitivity.Enabled=0 até qualificação dentro do jogo e com hardware.
 4. Para testar os recursos experimentais, faça backup e copie `ModernInputFix.testing.ini` sobre `ModernInputFix.ini`; reinicie o jogo. O arquivo testing não é carregado automaticamente.
 5. Os pacotes Debug e Release são alternativas. Extraia e instale somente um ModernInputFix.asi.
 

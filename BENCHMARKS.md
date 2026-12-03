@@ -1,6 +1,9 @@
 # Campanha 0.10.0-dev
 
-O runner tools/run_010_benchmarks.py compara commits fixos0.8/0.9 e bytes congelados0.10, com cinco rodadas e101 amostras por workload. No MSVC usa /O2 /MT x86, QPC e SRW/CV reais; demais fronteiras são doubles explícitos. CPU é GetProcessTimes, não std::clock MSVC. Há seis perfis, sete tamanhos de burst, CSVs brutos validados e microbenchmark separado de clock. Percentis representam médias de bursts, não latência física. Todos os resultados adversos são preservados. Resultados atuais e qualificação estão em docs/REPORT_0_10_0.md; resultados de campanhas anteriores abaixo pertencem às respectivas toolchains/ambientes e não são comparação direta com MSVC.
+Resultado final: CI 47150273528, MSVC 19.44.35230 x86 /O2 /MT. Cinco rodadas com 42 workloads por versão. Resumos/520 comparações e hashes em validation/0.10.0/native-msvc/. Há 25 métricas adversas preservadas; CPU curta abaixo da resolução é inconclusiva. Timestamp real: 56,135/55,963/35,744 ns nas versões 0.8/0.9/0.10. Camera update: 1,1/1,1/27,4 µs — custo de segurança explícito, não aceleração frente à 0.9. Tabelas completas/limites em docs/REPORT_0_10_0.md.
+
+
+O runner tools/run_010_benchmarks.py compara commits fixos 0.8/0.9 e bytes congelados 0.10, com cinco rodadas e 101 amostras por workload. No MSVC usa /O2 /MT x86, QPC e SRW/CV reais; demais fronteiras são doubles explícitos. CPU é GetProcessTimes, não std::clock MSVC. Há seis perfis, sete tamanhos de burst, CSVs brutos validados e microbenchmark separado de clock. Percentis representam médias de bursts, não latência física. Todos os resultados adversos são preservados. Resultados atuais e qualificação estão em docs/REPORT_0_10_0.md; resultados de campanhas anteriores abaixo pertencem às respectivas toolchains/ambientes e não são comparação direta com MSVC.
 
 # Benchmarks — 0.9.0-dev contra 0.8.0-dev
 

@@ -1,0 +1,18 @@
+{
+  "source_commit": "2a30eb1c04b88e1cd74f1e6161e386d4d997318a",
+  "ci_run": "https://github.com/iblamereymon/ModernInputFix/actions/runs/47150273528",
+  "all_four_jobs": "success",
+  "native_cases_per_configuration": 7,
+  "native_ctests_per_configuration": 4,
+  "skills": 15,
+  "permanent_config_vendor_licenses": "byte-preserved vs 822db4219dfc39c76b745c80c234d8d22ef21e5d",
+  "INI_effective_settings": "unchanged",
+  "document_links": "all checked links resolve",
+  "post_CI_tracked_diff": "documentation/evidence only",
+  "artifact_download": "Forbidden in Cloud; actual package verified on Windows runner",
+  "reconstructed_original_CSV_sha256": {
+    "summary.csv": "c4d4dd43b05ca4632b68fb530f08f5807636cef08a7985486b5b0fc154723751",
+    "clock-summary.csv": "83bf56bada284a5da5562a6ed53e4015cc0d2f275f64f07da51a5a3ea00b77c3",
+    "comparison.csv": "8901c5b214228f06145a3fbb60f9691151f6581abfee713e7d6d50842007e0fd"
+  }
+}

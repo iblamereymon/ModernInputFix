@@ -1,0 +1,7 @@
+version,path,rounds,mean_ns_per_operation,p50_ns_per_operation,p95_ns_per_operation,p99_ns_per_operation
+0.8.0-dev,timestamp_only,5,56.135,55.92,59.32,61.86
+0.9.0-dev,timestamp_only,5,55.963,55.57,58.55,61.66
+0.10.0-dev,timestamp_only,5,35.744,35.24,37.52,40.26
+0.8.0-dev,nonzero_duration,5,56.22,55.05,58.38,60.39
+0.9.0-dev,nonzero_duration,5,56.3,56.29,59.11,59.87
+0.10.0-dev,nonzero_duration,5,43.938,43.76,46.49,49.9
