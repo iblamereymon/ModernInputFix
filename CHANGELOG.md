@@ -1,3 +1,13 @@
+# 0.10.0-dev — 2026-12-03
+
+- Revalida ownership, opcode, fluxo e coeficientes dos cinco pontos de câmera antes do cache; retira somente o ponto incompatível ou numericamente inválido.
+- Restaura seletivamente operandos comprovados, preservando alterações de terceiros e células residuais sob CameraDegraded. Não acrescenta hooks/endereço de câmera.
+- Reutiliza certificados exatos de código/coeficientes para evitar decoder redundante, mantendo revalidação fresca em cada update após profiling nativo identificar overhead.
+- Remove conversão descartada de uptime, reduz divisões em intervalos normais e trata extremos temporais sem overflow.
+- Publica histograma de espera após liberar o SRW; reutiliza a observação foreground do relatório e corrige renegociação repetida com FixCursorPosition=0.
+- Preserva épocas de admissão 0.9, defaults/INI schema2, ABI x86, dependências e Superpowers.
+- Acrescenta laboratório Windows do ciclo da câmera e comparação reproduzível 0.8/0.9/0.10 MSVC Release x86. Limites/resultados reais em docs/REPORT_0_10_0.md.
+
 # 0.9.0-dev — 2026-12-03
 
 - Corrige contaminação de slots por relatórios em voo após reutilização, reset, foco e reativação, com épocas de admissão e regressões determinísticas.

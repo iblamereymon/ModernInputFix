@@ -1,0 +1,22 @@
+{
+  "compared_to": "822db4219dfc39c76b745c80c234d8d22ef21e5d",
+  "AGENTS_and_agents_git_diff": "empty",
+  "skills": [
+    "brainstorming",
+    "diagnosing-superpowers",
+    "dispatching-parallel-agents",
+    "executing-plans",
+    "finishing-a-development-branch",
+    "receiving-code-review",
+    "requesting-code-review",
+    "subagent-driven-development",
+    "systematic-debugging",
+    "test-driven-development",
+    "using-git-worktrees",
+    "using-superpowers",
+    "verification-before-completion",
+    "writing-plans",
+    "writing-skills"
+  ],
+  "count": 15
+}

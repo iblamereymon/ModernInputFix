@@ -70,13 +70,23 @@ class SlotLock {
 public:
     explicit SlotLock(Accumulator& slot) noexcept : lock_(slot.lock) {
         const auto start=mif::InputTimestamp();AcquireSRWLockExclusive(&lock_);
-        mif::RecordInputDuration(mif::LatencyMetric::AccumulatorLockWait,start);
+        if(start){
+            LONGLONG now=0;
+            waitedMicros_=inputclock::MicrosSince(start,&now);
+        }
     }
-    ~SlotLock() { ReleaseSRWLockExclusive(&lock_); }
+    ~SlotLock() {
+        ReleaseSRWLockExclusive(&lock_);
+        // The wait ended immediately after acquisition; histogram CAS work
+        // belongs outside the protected input transaction.
+        if(waitedMicros_>=0)mif::InputLatency(mif::LatencyMetric::AccumulatorLockWait).Record(
+            waitedMicros_>UINT_MAX?UINT_MAX:static_cast<unsigned>(waitedMicros_));
+    }
     SlotLock(const SlotLock&) = delete;
     SlotLock& operator=(const SlotLock&) = delete;
 private:
     SRWLOCK& lock_;
+    LONGLONG waitedMicros_=-1;
 };
 // A report takes one stamp before decoding or selecting consumers. Lifecycle
 // boundaries advance this clock while holding their slot lock. Comparing under
@@ -190,9 +200,17 @@ bool GameIsForeground() {
     const HWND foreground=GetForegroundWindow();
     const HWND target=legacy::TargetWindow();
     DWORD processId=0;
-    if(target&&IsWindow(target)){const HWND root=GetAncestor(target,GA_ROOT);g_foreground=foreground==(root?root:target);}
-    else g_foreground=foreground&&GetWindowThreadProcessId(foreground,&processId)&&processId==GetCurrentProcessId();
-    if(g_window&&ShouldSuppressLegacy(foreground)!=g_legacySuppressed)EnsureRegistration(g_window);
+    bool targetForeground=false;
+    if(target&&IsWindow(target)){
+        const HWND root=GetAncestor(target,GA_ROOT);
+        targetForeground=foreground==(root?root:target);
+        g_foreground=targetForeground;
+    }else g_foreground=foreground&&GetWindowThreadProcessId(foreground,&processId)&&processId==GetCurrentProcessId();
+    // Reuse this report's window observation, without caching across reports.
+    // Match the registration policy even when cursor correction is disabled.
+    const bool suppress=targetForeground&&g_receivingMask.load(std::memory_order_acquire)&&
+                        mif::ActiveSettings().fixCursorPosition;
+    if(g_window&&suppress!=g_legacySuppressed)EnsureRegistration(g_window);
     return g_foreground;
 }
 void FlushFocusEpoch(bool force=false){

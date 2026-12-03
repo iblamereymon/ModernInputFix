@@ -1,4 +1,4 @@
-# Configuration — 0.8.0-dev
+# Configuration — 0.10.0-dev
 
 The loaded filename is ModernInputFix.ini next to the plugin. Restart after editing.
 ModernInputFix.testing.ini is an opt-in template; rename/copy it to the loaded filename.
@@ -34,6 +34,8 @@ No FrameIndependentSensitivity or AspectRatioFix setting is provided: no corresp
 | Debug.LogInputStatistics | 0 | 1 | Counts/rate/API/batch statistics and legacy timing instrumentation |
 | Debug.LogCameraSamples | 0 | 1 | Bounded observational camera/count traces, requires Debug.Enabled |
 | Debug.LogLatencyStatistics | 0 | 1 | Independent software capture/consume histograms, requires detailed logging to write |
+
+Camera lifecycle in 0.10 actively revalidates installed operands/math before its reference cache. Foreign or invalid sites retire selectively; unknown opcodes or unreadable residual references remain degraded with stable cells alive. No new setting is required. See REPORT_0_10_0.md.
 
 LowLatencyMode only changes the buffered drain budget, not thread priority, affinity, timer resolution, prediction or smoothing.
 The batch-count ceiling starts at 4, rises to 8/16 after sustained full batches, and resets after a partial/empty result.

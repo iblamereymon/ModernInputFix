@@ -58,3 +58,11 @@ Native Windows runners (startup and input) exclude tests/support. The input smok
 Windows SRW/events and source, but deliberately isolates timing/foreground/legacy posting and
 never starts GTA or installs hooks. It was cross-compiled, not executed here. Actual MSVC/kernel,
 COM, loader, overlays, DPI/UI, focus and physical-device compatibility remain open gates.
+
+## 0.10 lifecycle and performance checks
+
+Portable regressions: `python3 tools/run_010_camera_tests.py` and `python3 tools/run_010_input_tests.py`; both accept `--compiler cl` in the x86 Developer Prompt, and `--sanitize` with g++. The existing advanced runner covers production clock conversion.
+
+Native Windows/MSVC x86: `python tools/run_native_camera_smoke.py --configuration Release` (or Debug). Seven cases execute the production memory/transaction API using independently assembled private fixtures. A suspended child reserves the documented coordinates before CRT startup, with PID/nonce-verified adoption and bounded cleanup. This does not execute GTA camera functions. `--case unchanged` selects the bounded QPC cost measurement; `--source-root` selects a fixed historical source tree.
+
+Comparisons: `python tools/run_010_benchmarks.py --compiler cl --platform native-clock-locks` runs the five-round input/clock campaign; `python tools/run_010_camera_comparison.py` runs a separate descriptive camera update-cost comparison against fixed 0.8/0.9 and current sources. Both require full Git history. Results and scope JSON explicitly distinguish native APIs, test doubles, burst-average percentiles and unmeasured physical latency.

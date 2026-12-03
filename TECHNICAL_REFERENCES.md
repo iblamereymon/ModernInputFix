@@ -1,3 +1,7 @@
+# Referências da 0.10.0-dev
+
+A implementação desta etapa foi derivada do código/testes locais e dos contratos já fixados, sem copiar código externo nem adicionar dependências. A pesquisa upstream herdada (15 repositórios/61 arquivos, versões e licenças conferidas na 0.9) permanece em docs/REFERENCES_0_9_0.md; decisões de cobertura em docs/CAMERA_PATHS_0_9_0.md. Não se declara nova auditoria de upstream ou revalidação dos HEADs nesta etapa. Os pins 0.8/0.9 usados nos benchmarks são commits do ModernInputFix, não atualizações de dependências. WidescreenFix/PC matching GPL e gta-reversed sem licença explícita permanecem somente referências de interoperabilidade. O upstream correto é sonochiwa/sa-high-polling-rate-fix; MicrosoftDocs/win32 e sdk-api são espelhos oficiais registrados. Licenças/créditos originais e vendor permanecem inalterados. Detalhes da implementação independente e limites em docs/REPORT_0_10_0.md.
+
 # Referências técnicas — 0.9.0-dev
 
 A pesquisa atual, versões, licenças e arquivos efetivamente consultados estão em docs/REFERENCES_0_9_0.md. As decisões de cobertura estão em docs/CAMERA_PATHS_0_9_0.md. O upstream autorizado é sonochiwa/sa-high-polling-rate-fix. Nenhum código externo novo foi incorporado.

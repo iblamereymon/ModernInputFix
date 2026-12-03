@@ -1,3 +1,7 @@
+# Lifecycle 0.10.0-dev
+
+Um certificado exato de bytes/dependências evita HDE repetido, mantendo leitura nova do código e de cada coeficiente por atualização. Alterações/falhas invalidam a reutilização; fallback escalar ou observação incompleta não é certificado. A revalidação dos cinco sites ocorre antes do cache de referências: ownership/opcode e fluxo/coeficientes devem continuar válidos. Falha local retira somente o site afetado. Restauração escreve apenas operandos com opcode e valor instalado próprios; instrução estrangeira desconhecida fica intacta, com células residuais vivas/CameraDegraded. CameraConflict significa retirada limpa sob conflito; não é cobertura ativa. Não há reativação automática. Falha de proteção permanece conservadoramente degradada. O laboratório Windows testa APIs de produção e fixtures independentes, não dispatch da câmera no GTA. Consulte docs/REPORT_0_10_0.md e docs/MANUAL_SAMP_0_10_0.md. As seções abaixo registram os modelos e histórico, não aprovação dentro do jogo.
+
 # Camera Engine — 0.9.0-dev
 
 Targets são validados após o ganho por rotina e a conversão float. Saídas são preservadas em falhas, subnormais representáveis são aceitos e underflow positivo para zero é rejeitado. Refresh valida todos os pontos ativos antes de publicar células e atualizar referências. Stores H/V separados continuam exigindo qualificação da sincronização com leitores reais do jogo.

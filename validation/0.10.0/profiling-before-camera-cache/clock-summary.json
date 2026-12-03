@@ -1,0 +1,56 @@
+[
+  {
+    "version": "0.8.0-dev",
+    "path": "timestamp_only",
+    "rounds": "5",
+    "mean_ns_per_operation": "56.916",
+    "p50_ns_per_operation": "56.47",
+    "p95_ns_per_operation": "57.3",
+    "p99_ns_per_operation": "62.7"
+  },
+  {
+    "version": "0.9.0-dev",
+    "path": "timestamp_only",
+    "rounds": "5",
+    "mean_ns_per_operation": "57.167",
+    "p50_ns_per_operation": "57.09",
+    "p95_ns_per_operation": "57.55",
+    "p99_ns_per_operation": "62.8"
+  },
+  {
+    "version": "0.10.0-dev",
+    "path": "timestamp_only",
+    "rounds": "5",
+    "mean_ns_per_operation": "39.024",
+    "p50_ns_per_operation": "38.88",
+    "p95_ns_per_operation": "39.1",
+    "p99_ns_per_operation": "42.63"
+  },
+  {
+    "version": "0.8.0-dev",
+    "path": "nonzero_duration",
+    "rounds": "5",
+    "mean_ns_per_operation": "56.368",
+    "p50_ns_per_operation": "56.16",
+    "p95_ns_per_operation": "56.4",
+    "p99_ns_per_operation": "60.71"
+  },
+  {
+    "version": "0.9.0-dev",
+    "path": "nonzero_duration",
+    "rounds": "5",
+    "mean_ns_per_operation": "56.505",
+    "p50_ns_per_operation": "56.16",
+    "p95_ns_per_operation": "56.78",
+    "p99_ns_per_operation": "63.35"
+  },
+  {
+    "version": "0.10.0-dev",
+    "path": "nonzero_duration",
+    "rounds": "5",
+    "mean_ns_per_operation": "46.789",
+    "p50_ns_per_operation": "46.57",
+    "p95_ns_per_operation": "46.99",
+    "p99_ns_per_operation": "52.71"
+  }
+]

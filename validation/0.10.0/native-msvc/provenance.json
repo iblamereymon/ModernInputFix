@@ -1,0 +1,32 @@
+{
+  "compiler_identity": "usage: cl [ option... ] filename... [ /link linkoption... ]\nMicrosoft (R) C/C++ Optimizing Compiler Version 19.44.35230 for x86\nCopyright (C) Microsoft Corporation.  All rights reserved.",
+  "environment": "Windows-2022Server-10.0.20348-SP0",
+  "processor": "Intel64 Family 6 Model 207 Stepping 2, GenuineIntel",
+  "platform_mode": "native-clock-locks",
+  "optimization_flags": [
+    "/nologo",
+    "/std:c++17",
+    "/EHsc",
+    "/O2",
+    "/MT",
+    "/W4",
+    "/WX"
+  ],
+  "rounds": 5,
+  "samples_per_workload": 101,
+  "adverse_metric_comparisons": 25,
+  "source_fingerprints": {
+    "0.8.0-dev": {
+      "commit": "5dd35a3faa0512925393dd3cfaec9e317e02b187",
+      "tree_fingerprint_sha256": "4a70520c3674c13d78fa8c165f5c9a7bfdb6d24b83d7de583b35d4ae2fca6966"
+    },
+    "0.9.0-dev": {
+      "commit": "822db4219dfc39c76b745c80c234d8d22ef21e5d",
+      "tree_fingerprint_sha256": "ebb14a7043017db4beb65025783435e56cdd9410aa74c88446c1ce24c09e986e"
+    },
+    "0.10.0-dev": {
+      "commit": null,
+      "tree_fingerprint_sha256": "86a1cd407086f30681277da6061579c9cf8da068b88dcdea778d22665740ccb2"
+    }
+  }
+}

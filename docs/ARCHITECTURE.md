@@ -1,3 +1,7 @@
+# Delta arquitetural 0.10.0-dev
+
+camera_site_lifecycle.h extrai o núcleo de produção de revalidação/retirada por site, mantendo células estáticas e adaptadores reais em sensitivity_fix.cpp. PatchResult distingue conflito estrangeiro limpo de referência própria residual/falha de proteção. UpdateSensitivity revalida antes do cache e publica cobertura individual. Certificado de bytes/dependências exatas elimina HDE redundante, mas todas as leituras e ownership continuam ativos; observações incompletas não são reutilizadas. raw_input preserva épocas 0.9 e observa foreground uma vez por relatório; histogramas de espera ficam fora do lock sem mudar o instante da observação. clock separa aquisição timestamp-only da conversão de intervalo. Interfaces públicas, DirectInput e os cinco pontos permanecem. Ver REPORT_0_10_0.md; arquitetura/histórico abaixo.
+
 > Arquitetura de câmera 0.8.0-dev e limites atuais: [CAMERA_ENGINE](../CAMERA_ENGINE.md).
 
 # Architecture — 0.3.1-dev

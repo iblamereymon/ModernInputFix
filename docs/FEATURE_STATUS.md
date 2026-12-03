@@ -1,3 +1,7 @@
+# Estado corrente 0.10.0-dev
+
+Camera Engine/SensFix continuam experimentais nos cinco pontos existentes. A 0.10 implementa ownership ativo, isolamento e retirada seletiva, timestamp-only e otimizações de lock/foreground. Preserva a semântica direta sem duplicar tempo/aspect. Consulte REPORT_0_10_0.md para classificação por evidência e MANUAL_SAMP_0_10_0.md para gates no jogo. As tabelas históricas abaixo não certificam a versão corrente.
+
 # Feature status — 0.9.0-dev
 
 | Funcionalidade | Estado e cobertura |

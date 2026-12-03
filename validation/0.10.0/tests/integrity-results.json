@@ -1,0 +1,20 @@
+{
+  "scope": "Actual raw/proxy code with host threads and Windows boundary doubles; not Windows ABI validation.",
+  "results": [
+    {
+      "name": "raw_input_notification",
+      "exit_code": 0,
+      "output": "PASS: notification isolation, duplication failure, lifetime, unregister and reuse\n"
+    },
+    {
+      "name": "raw_input_concurrency",
+      "exit_code": 0,
+      "output": "PASS: report admission precedes foreground check, decoding and mask\nPASS: pre-lock reuse (target slot) isolates report data and notification\nPASS: pre-lock reuse (earlier slot) isolates report data and notification\nPASS: pre-lock reenable (target slot) isolates report data and notification\nPASS: pre-lock reenable (earlier slot) isolates report data and notification\nPASS: pre-lock reset (target slot) isolates report data and notification\nPASS: pre-lock reset (earlier slot) isolates report data and notification\nPASS: pre-lock same-state (target slot) isolates report data and notification\nPASS: pre-lock same-state (earlier slot) isolates report data and notification\nPASS: pre-lock focus (target slot) isolates report data and notification\nPASS: pre-lock focus (earlier slot) isolates report data and notification\nPASS: exhausted admission clock remains saturated and requests fallback\nPASS: 40000 diagonal reports, four concurrent consumers, controlled in-flight slot reuse\n"
+    },
+    {
+      "name": "mouse_notification",
+      "exit_code": 0,
+      "output": "PASS: actual proxy notification HRESULT, publication, acquired rejection, rollback and destruction\n"
+    }
+  ]
+}

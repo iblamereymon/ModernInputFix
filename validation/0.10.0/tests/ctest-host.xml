@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="(empty)"
+	tests="18"
+	failures="0"
+	disabled="0"
+	skipped="1"
+	hostname=""
+	time="93"
+	timestamp="2026-12-03T15:53:16"
+	>
+	<testcase name="run_p1_tests" classname="run_p1_tests" time="9.42032" status="run">
+		<properties/>
+		<system-out>config/None: exit 0
+PASS: configuration validation (10 scenarios)
+hooks/None: exit 0
+PASS: hook ownership, retention, coordination and concurrent callers
+startup/None: exit 0
+PASS: raw startup retry, timeout, concurrent callers and terminal fallback
+logger/None: exit 0
+PASS: concurrent diagnostic aggregation and drain
+logger_sink/disabled: exit 0
+PASS: diagnostics disabled
+logger_sink/unwritable: exit 0
+PASS: diagnostics unwritable
+logger_sink/thread_failure: exit 0
+PASS: diagnostics thread_failure
+logger_sink/version_export: exit 0
+PASS: diagnostics version_export
+logger_sink/missing_version_export: exit 0
+PASS: diagnostics missing_version_export
+runtime/None: exit 0
+PASS: configuration file/path boundaries
+bootstrap/pin_failure: exit 0
+PASS: bootstrap pin_failure
+bootstrap/bootstrap_thread_failure: exit 0
+PASS: bootstrap bootstrap_thread_failure
+bootstrap/disabled: exit 0
+PASS: bootstrap disabled
+bootstrap/load_failure: exit 0
+PASS: bootstrap load_failure
+bootstrap/export_failure: exit 0
+PASS: bootstrap exp...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="run_tests" classname="run_tests" time="4.20446" status="run">
+		<properties/>
+		<system-out>PASS: characterization
+PASS: characterization of movement, buttons, scroll and slots
+PASS: stress
+PASS: synthetic 125 Hz x 60 virtual seconds, 7500 reports, 8 consumers
+PASS: synthetic 250 Hz x 60 virtual seconds, 15000 reports, 8 consumers
+PASS: synthetic 500 Hz x 60 virtual seconds, 30000 reports, 8 consumers
+PASS: synthetic 1000 Hz x 60 virtual seconds, 60000 reports, 8 consumers
+PASS: synthetic 2000 Hz x 60 virtual seconds, 120000 reports, 8 consumers
+PASS: synthetic 4000 Hz x 60 virtual seconds, 240000 reports, 8 consumers
+PASS: synthetic 8000 Hz x 60 virtual seconds, 480000 reports, 8 consumers
+PASS: startup_retry
+PASS: acceptance
+PASS: class_failure
+PASS: acceptance
+PASS: window_failure
+PASS: acceptance
+PASS: registration_failure
+PASS: acceptance
+PASS: timer_failure
+PASS: acceptance
+PASS: timer_failure_new_owner
+PASS: acceptance
+PASS: cleanup_failure
+PASS: acceptance
+PASS: read_error_diagnostic
+PASS: acceptance
+PASS: axis_snapshot
+PASS: acceptance
+PASS: reset_buttons
+PASS: acceptance
+PASS: slot_generat...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="run_integrity_tests" classname="run_integrity_tests" time="9.22411" status="run">
+		<properties/>
+		<system-out>PASS: notification isolation, duplication failure, lifetime, unregister and reuse
+PASS: report admission precedes foreground check, decoding and mask
+PASS: pre-lock reuse (target slot) isolates report data and notification
+PASS: pre-lock reuse (earlier slot) isolates report data and notification
+PASS: pre-lock reenable (target slot) isolates report data and notification
+PASS: pre-lock reenable (earlier slot) isolates report data and notification
+PASS: pre-lock reset (target slot) isolates report data and notification
+PASS: pre-lock reset (earlier slot) isolates report data and notification
+PASS: pre-lock same-state (target slot) isolates report data and notification
+PASS: pre-lock same-state (earlier slot) isolates report data and notification
+PASS: pre-lock focus (target slot) isolates report data and notification
+PASS: pre-lock focus (earlier slot) isolates report data and notification
+PASS: exhausted admission clock remains saturated and requests fallback
+PASS: 40000 diagonal reports, four concurrent consu...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="run_feature_tests" classname="run_feature_tests" time="13.5002" status="run">
+		<properties/>
+		<system-out>PASS: seven patch transaction fault/ownership/rollback cases (memory boundary, not GTA)
+PASS: DPI async
+PASS: DPI unsupported
+PASS: DPI shcore
+PASS: DPI denied
+PASS: DPI unknown
+PASS: DPI window
+PASS: DPI aware
+PASS: physical-device ownership, absolute epochs and native/WOW64 bounded batch decoding
+PASS: schema 1/2 compatibility, finite multiplier bounds and effective module settings
+PASS: target-window DPI scope restores caller context and honors disable
+PASS: cursor ownership, negative origin, no redundant clip and preservation of foreign confinement
+PASS: concurrent target publication, capture-owned cursor metrics and negative screen origin
+PASS: neutral native scalar, independent/linked multipliers, existing correction and nonfinite rejection
+PASS: DirectInput contract identity
+PASS: DirectInput contract unicode
+PASS: DirectInput contract format
+PASS: DirectInput contract buffered
+PASS: DirectInput contract failed_property
+PASS: DirectInput contract acquired_format
+PASS: DirectInput contract failed_format...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="verify_p1_regressions" classname="verify_p1_regressions" time="4.09536" status="run">
+		<properties/>
+		<system-out>DETECTED: missing_freeze_gate FAIL: no hooks without mutex
+DETECTED: reclaim_failed_activation FAIL: failed activation retains possibly executing trampoline
+DETECTED: sticky_start_failure FAIL: A06: failed startup retries
+PASS: all three regressions rejected; actual production source was not modified
+</system-out>
+	</testcase>
+	<testcase name="verify_integrity_mutations" classname="verify_integrity_mutations" time="7.9314" status="run">
+		<properties/>
+		<system-out>DETECTED: missing_producer_guard PASS: report admission precedes foreground check, decoding and mask
+FAIL: producer reached controlled lock boundary
+DETECTED: premature_event_publication FAIL: acquired change rejected without touching inner registration
+PASS: both input/notification mutations rejected; production files unchanged
+</system-out>
+	</testcase>
+	<testcase name="verify_continuation_regressions" classname="verify_continuation_regressions" time="11.0178" status="run">
+		<properties/>
+		<system-out>DETECTED: missed_focus_epoch FAIL: direct reacquire after focus excursion must establish a fresh epoch
+DETECTED: secondary_window_publication FAIL: native or unacquired consumer cannot steal the gameplay legacy target
+DETECTED: premature_cursor_cache FAIL: same stationary coordinate retries after a failed cursor post
+DETECTED: client_clamped_wheel FAIL: wheel screen coordinates must not use client-clamped coordinates
+DETECTED: native_cached_gate FAIL: native alias can unacquire without updating proxy cache; native format decides
+PASS: all five continuation regressions rejected; runtime files unchanged
+</system-out>
+	</testcase>
+	<testcase name="run_critical_tests" classname="run_critical_tests" time="2.1494" status="run">
+		<properties/>
+		<system-out>PASS: critical hotfix duplicate_arrival
+PASS: critical hotfix absolute_arrival
+PASS: critical hotfix registration_idempotent
+PASS: critical hotfix foreign_owner
+PASS: critical hotfix native_yield
+PASS: critical hotfix native_failure
+PASS: critical hotfix secondary_yield
+PASS: critical hotfix overlay_once
+PASS: critical hotfix nvidia_owner
+PASS: critical hotfix sensitivity_null
+PASS: critical hotfix sensitivity_unacquired
+PASS: critical hotfix sensitivity_focus
+PASS: critical hotfix sensitivity_buffered
+PASS: critical hotfix sensitivity_valid
+</system-out>
+	</testcase>
+	<testcase name="run_performance_tests" classname="run_performance_tests" time="2.92957" status="run">
+		<properties/>
+		<system-out>PASS: aggregate saturation and 100000 physical-device reference-model operations
+PASS: cadence/count conservation, x86/WOW64 batches, right-button latch, wheel, diagnostics, malformed suffix
+</system-out>
+	</testcase>
+	<testcase name="run_advanced_tests" classname="run_advanced_tests" time="4.57592" status="run">
+		<properties/>
+		<system-out>PASS: camera field reads, failure/switch/nonfinite rejection, bounded FIFO and overflow
+PASS: clock timestamp
+PASS: clock conversion
+PASS: clock saturation
+PASS: clock unavailable
+PASS: clock concurrent
+read_fault PASS: advanced input acceptance
+histogram PASS: advanced input acceptance
+age PASS: advanced input acceptance
+sensitivity_refresh PASS: advanced input acceptance
+full_burst PASS: advanced input acceptance
+batch_then_error PASS: advanced input acceptance
+thread_control PASS: advanced input acceptance
+</system-out>
+	</testcase>
+	<testcase name="run_070_tests" classname="run_070_tests" time="7.31725" status="run">
+		<properties/>
+		<system-out>camera_engine None PASS: camera path normalization, independent axes, invalid references, cadence/projection combinations
+latency_tail None PASS: P99.9 histogram tail and invalid/empty percentiles
+buffer_policy None PASS: bounded geometric capacity, WOW64/overflow, adaptive batch/time budgets
+camera_operands None PASS: actual HDE32 local operand planning, coefficients, external scalar, foreign/mixed/ambiguous/truncated/misaligned rejection
+queue_filter None PASS: Win32 test queue honors message filter
+integrated_camera None PASS: 77 capture/consume/angular integrations, 7 polling rates, 11 frame cadences, independent consumers, no replay
+input070 growth PASS: advanced input acceptance
+input070 adaptive PASS: advanced input acceptance
+input070 notification_fast_path PASS: advanced input acceptance
+input070 device_cache PASS: advanced input acceptance
+</system-out>
+	</testcase>
+	<testcase name="run_080_tests" classname="run_080_tests" time="6.93671" status="run">
+		<properties/>
+		<system-out>PASS: five production camera targets, axis settings/menu/external references, float cells and 1650 FOV/FPS/aspect combinations
+PASS: FirstPersonPed ordered flow, scalar ownership, coefficients, mutations
+PASS: FollowPedWithMouse ordered flow, scalar ownership, coefficients, mutations
+PASS: M16_1stPerson ordered flow, scalar ownership, coefficients, mutations
+PASS: Rocket ordered flow, scalar ownership, coefficients, mutations
+PASS: AimWeapon ordered flow, scalar ownership, coefficients, mutations
+PASS: 355 arithmetic/flow mutations rejected
+PASS: 245 production capture/consumer scenarios, five camera gains, seven report rates, variable frames, spikes, zoom/reference changes
+PASS: advanced input acceptance
+PASS: advanced input acceptance
+</system-out>
+	</testcase>
+	<testcase name="run_090_tests" classname="run_090_tests" time="0.637873" status="run">
+		<properties/>
+		<system-out>COMMAND: g++ -DMIF_HOST_TESTING=1 -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror -pthread -I/workspace/ModernInputFix/src -I/workspace/ModernInputFix/tests/support /workspace/ModernInputFix/tests/unit/camera_090_tests.cpp /workspace/ModernInputFix/src/sensitivity_fix.cpp /workspace/ModernInputFix/src/logger.cpp -o /workspace/ModernInputFix/build/090/camera/camera_090
+COMMAND: /workspace/ModernInputFix/build/090/camera/camera_090 transaction
+PASS: production sensitivity calculations; direct mouse formula fixtures, not game execution
+COMMAND: /workspace/ModernInputFix/build/090/camera/camera_090 final_range
+PASS: production sensitivity calculations; direct mouse formula fixtures, not game execution
+COMMAND: /workspace/ModernInputFix/build/090/camera/camera_090 tiny
+PASS: production sensitivity calculations; direct mouse formula fixtures, not game execution
+COMMAND: /workspace/ModernInputFix/build/090/camera/camera_090 invalid
+PASS: production sensitivity calculations; direct mouse formula fixtures, not game ex...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="run_090_stream_tests" classname="run_090_stream_tests" time="3.17451" status="run">
+		<properties/>
+		<system-out>PASS: 1000 reports path=accumulate layout=x86; three consumption cadences, focus and removal, exact XY/wheels
+PASS: 1000 reports path=buffered layout=x86; three consumption cadences, focus and removal, exact XY/wheels
+PASS: 1000 reports path=buffered layout=WOW64; three consumption cadences, focus and removal, exact XY/wheels
+PASS: 10000 reports path=accumulate layout=x86; three consumption cadences, focus and removal, exact XY/wheels
+PASS: 10000 reports path=buffered layout=x86; three consumption cadences, focus and removal, exact XY/wheels
+PASS: 10000 reports path=buffered layout=WOW64; three consumption cadences, focus and removal, exact XY/wheels
+PASS: 100000 reports path=accumulate layout=x86; three consumption cadences, focus and removal, exact XY/wheels
+PASS: 100000 reports path=buffered layout=x86; three consumption cadences, focus and removal, exact XY/wheels
+PASS: 100000 reports path=buffered layout=WOW64; three consumption cadences, focus and removal, exact XY/wheels
+PASS: 1000000 reports path=accu...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="run_010_camera_tests" classname="run_010_camera_tests" time="2.1893" status="run">
+		<properties/>
+		<system-out>COMMAND: g++ -DMIF_HOST_TESTING=1 -D_M_IX86=1 -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror -pthread -I/workspace/ModernInputFix/src -I/workspace/ModernInputFix/tests/support /workspace/ModernInputFix/tests/unit/camera_010_lifecycle_tests.cpp /workspace/ModernInputFix/src/sensitivity_fix.cpp /workspace/ModernInputFix/src/logger.cpp /workspace/ModernInputFix/vendor/minhook/src/hde/hde32.c -o /workspace/ModernInputFix/build/010/camera/camera_010_lifecycle
+COMMAND: /workspace/ModernInputFix/build/010/camera/camera_010_lifecycle
+PASS: production camera lifecycle core, synthetic memory; no Windows/GTA execution
+COMMAND: g++ -DMIF_HOST_TESTING=1 -D_M_IX86=1 -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror -pthread -I/workspace/ModernInputFix/src -I/workspace/ModernInputFix/tests/support /workspace/ModernInputFix/tests/unit/camera_010_transaction_tests.cpp -o /workspace/ModernInputFix/build/010/camera/camera_010_transaction
+COMMAND: /workspace/ModernInputFix/build/010/camera/camera_010_transaction
+PASS: foreign cod...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="run_010_input_tests" classname="run_010_input_tests" time="2.83407" status="run">
+		<properties/>
+		<system-out>PASS: cursor_disabled
+PASS: window_queries
+PASS: telemetry_release
+</system-out>
+	</testcase>
+	<testcase name="verify_baseline" classname="verify_baseline" time="0.0320213" status="run">
+		<properties/>
+		<system-out>PASS: 36 original ZIP members verified; vendor/license/solution unchanged
+P1 source changes are intentional; review their Git diff and tests separately
+</system-out>
+	</testcase>
+	<testcase name="x87_execution" classname="x87_execution" time="1.25051" status="notrun">
+		<skipped message="SKIP_RETURN_CODE=77"/>
+		<properties/>
+		<system-out>PASS: 1000 x87 fixture cases generated through production planner, cell targets, transactional apply/restore
+SKIP: ELF32 unavailable; install optional qemu-user or set MIF_QEMU_I386
+</system-out>
+	</testcase>
+</testsuite>

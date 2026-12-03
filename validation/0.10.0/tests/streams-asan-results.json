@@ -1,0 +1,43 @@
+{
+  "scope": "Stress actual accumulation/buffered capture with doubles; no physical polling qualification.",
+  "results": [
+    {
+      "command": [
+        "g++",
+        "-std=c++17",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Werror",
+        "-DMIF_HOST_TESTING=1",
+        "-pthread",
+        "-Isrc",
+        "-Itests/support",
+        "tests/unit/streams_090_tests.cpp",
+        "src/raw_startup.cpp",
+        "src/logger.cpp",
+        "src/device_manager.cpp",
+        "src/raw_buffer.cpp",
+        "src/cursor_fix.cpp",
+        "src/dpi_awareness.cpp",
+        "src/sensitivity_fix.cpp",
+        "tests/support/windows_sync.cpp",
+        "-o",
+        "/workspace/ModernInputFix/build/streams090-asan/streams",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer",
+        "-g"
+      ],
+      "exit_code": 0,
+      "output": ""
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/streams090-asan/streams"
+      ],
+      "exit_code": 0,
+      "output": "PASS: 1000 reports path=accumulate layout=x86; three consumption cadences, focus and removal, exact XY/wheels\nPASS: 1000 reports path=buffered layout=x86; three consumption cadences, focus and removal, exact XY/wheels\nPASS: 1000 reports path=buffered layout=WOW64; three consumption cadences, focus and removal, exact XY/wheels\nPASS: 10000 reports path=accumulate layout=x86; three consumption cadences, focus and removal, exact XY/wheels\nPASS: 10000 reports path=buffered layout=x86; three consumption cadences, focus and removal, exact XY/wheels\nPASS: 10000 reports path=buffered layout=WOW64; three consumption cadences, focus and removal, exact XY/wheels\nPASS: 100000 reports path=accumulate layout=x86; three consumption cadences, focus and removal, exact XY/wheels\nPASS: 100000 reports path=buffered layout=x86; three consumption cadences, focus and removal, exact XY/wheels\nPASS: 100000 reports path=buffered layout=WOW64; three consumption cadences, focus and removal, exact XY/wheels\nPASS: 1000000 reports path=accumulate layout=x86; three consumption cadences, focus and removal, exact XY/wheels\nPASS: 1000000 reports path=buffered layout=x86; three consumption cadences, focus and removal, exact XY/wheels\nPASS: 1000000 reports path=buffered layout=WOW64; three consumption cadences, focus and removal, exact XY/wheels\n"
+    }
+  ]
+}

@@ -1,0 +1,1009 @@
+{
+  "started_utc": "2026-12-03T15:52:19.607211+00:00",
+  "scope": "Same-fixture/toolchain 0.8/0.9/0.10 unpaced source benchmarks; not hardware or game latency.",
+  "status": "complete",
+  "compiler_family": "g++",
+  "platform_mode": "source-doubles",
+  "environment": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "host_machine": "x86_64",
+  "processor": "not reported",
+  "rounds": 5,
+  "samples_per_workload": 101,
+  "warmup": "three full bursts per workload before timed samples, plus one discarded executable run per version",
+  "seed": 1000,
+  "orders": [
+    [
+      "0.10.0-dev",
+      "0.8.0-dev",
+      "0.9.0-dev"
+    ],
+    [
+      "0.8.0-dev",
+      "0.10.0-dev",
+      "0.9.0-dev"
+    ],
+    [
+      "0.10.0-dev",
+      "0.9.0-dev",
+      "0.8.0-dev"
+    ],
+    [
+      "0.10.0-dev",
+      "0.9.0-dev",
+      "0.8.0-dev"
+    ],
+    [
+      "0.9.0-dev",
+      "0.10.0-dev",
+      "0.8.0-dev"
+    ]
+  ],
+  "commands": {
+    "0.8.0-dev": [
+      "g++",
+      "-std=c++17",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Wpedantic",
+      "-Werror",
+      "-pthread",
+      "-DMIF_HOST_TESTING=1",
+      "-DMIF_BENCH_010=1",
+      "-DMIF_RAW_SOURCE_PATH=\"/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.8.0-dev/src/raw_input.cpp\"",
+      "-I/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.8.0-dev/src",
+      "-I/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/fixture/support",
+      "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/fixture/pipeline_benchmark.cpp",
+      "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/fixture/support/windows_sync.cpp",
+      "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.8.0-dev/src/raw_startup.cpp",
+      "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.8.0-dev/src/logger.cpp",
+      "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.8.0-dev/src/device_manager.cpp",
+      "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.8.0-dev/src/raw_buffer.cpp",
+      "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.8.0-dev/src/cursor_fix.cpp",
+      "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.8.0-dev/src/dpi_awareness.cpp",
+      "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.8.0-dev/src/sensitivity_fix.cpp",
+      "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.8.0-dev/src/clock.cpp",
+      "-o",
+      "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.8.0-dev/pipeline"
+    ],
+    "0.8.0-dev-clock": [
+      "g++",
+      "-std=c++17",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Wpedantic",
+      "-Werror",
+      "-pthread",
+      "-DMIF_HOST_TESTING=1",
+      "-I/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.8.0-dev/src",
+      "-I/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/fixture/support",
+      "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/fixture/clock_benchmark.cpp",
+      "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.8.0-dev/src/clock.cpp",
+      "-o",
+      "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.8.0-dev/clock"
+    ],
+    "0.9.0-dev": [
+      "g++",
+      "-std=c++17",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Wpedantic",
+      "-Werror",
+      "-pthread",
+      "-DMIF_HOST_TESTING=1",
+      "-DMIF_BENCH_010=1",
+      "-DMIF_RAW_SOURCE_PATH=\"/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.9.0-dev/src/raw_input.cpp\"",
+      "-I/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.9.0-dev/src",
+      "-I/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/fixture/support",
+      "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/fixture/pipeline_benchmark.cpp",
+      "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/fixture/support/windows_sync.cpp",
+      "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.9.0-dev/src/raw_startup.cpp",
+      "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.9.0-dev/src/logger.cpp",
+      "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.9.0-dev/src/device_manager.cpp",
+      "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.9.0-dev/src/raw_buffer.cpp",
+      "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.9.0-dev/src/cursor_fix.cpp",
+      "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.9.0-dev/src/dpi_awareness.cpp",
+      "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.9.0-dev/src/sensitivity_fix.cpp",
+      "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.9.0-dev/src/clock.cpp",
+      "-o",
+      "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.9.0-dev/pipeline"
+    ],
+    "0.9.0-dev-clock": [
+      "g++",
+      "-std=c++17",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Wpedantic",
+      "-Werror",
+      "-pthread",
+      "-DMIF_HOST_TESTING=1",
+      "-I/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.9.0-dev/src",
+      "-I/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/fixture/support",
+      "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/fixture/clock_benchmark.cpp",
+      "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.9.0-dev/src/clock.cpp",
+      "-o",
+      "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.9.0-dev/clock"
+    ],
+    "0.10.0-dev": [
+      "g++",
+      "-std=c++17",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Wpedantic",
+      "-Werror",
+      "-pthread",
+      "-DMIF_HOST_TESTING=1",
+      "-DMIF_BENCH_010=1",
+      "-DMIF_RAW_SOURCE_PATH=\"/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.10.0-dev/src/raw_input.cpp\"",
+      "-I/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.10.0-dev/src",
+      "-I/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/fixture/support",
+      "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/fixture/pipeline_benchmark.cpp",
+      "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/fixture/support/windows_sync.cpp",
+      "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.10.0-dev/src/raw_startup.cpp",
+      "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.10.0-dev/src/logger.cpp",
+      "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.10.0-dev/src/device_manager.cpp",
+      "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.10.0-dev/src/raw_buffer.cpp",
+      "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.10.0-dev/src/cursor_fix.cpp",
+      "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.10.0-dev/src/dpi_awareness.cpp",
+      "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.10.0-dev/src/sensitivity_fix.cpp",
+      "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.10.0-dev/src/clock.cpp",
+      "-o",
+      "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.10.0-dev/pipeline"
+    ],
+    "0.10.0-dev-clock": [
+      "g++",
+      "-std=c++17",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Wpedantic",
+      "-Werror",
+      "-pthread",
+      "-DMIF_HOST_TESTING=1",
+      "-I/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.10.0-dev/src",
+      "-I/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/fixture/support",
+      "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/fixture/clock_benchmark.cpp",
+      "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.10.0-dev/src/clock.cpp",
+      "-o",
+      "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.10.0-dev/clock"
+    ]
+  },
+  "processes": [
+    {
+      "command": [
+        "g++",
+        "--version"
+      ],
+      "cwd": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles",
+      "stdout": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/compiler.stdout.log",
+      "stderr": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/compiler.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "cwd": "/workspace/ModernInputFix",
+      "stdout": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/checkout-head.stdout.log",
+      "stderr": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/checkout-head.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "git",
+        "status",
+        "--porcelain"
+      ],
+      "cwd": "/workspace/ModernInputFix",
+      "stdout": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/checkout-status.stdout.log",
+      "stderr": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/checkout-status.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "g++",
+        "-std=c++17",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Werror",
+        "-pthread",
+        "-DMIF_HOST_TESTING=1",
+        "-DMIF_BENCH_010=1",
+        "-DMIF_RAW_SOURCE_PATH=\"/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.8.0-dev/src/raw_input.cpp\"",
+        "-I/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.8.0-dev/src",
+        "-I/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/fixture/support",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/fixture/pipeline_benchmark.cpp",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/fixture/support/windows_sync.cpp",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.8.0-dev/src/raw_startup.cpp",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.8.0-dev/src/logger.cpp",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.8.0-dev/src/device_manager.cpp",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.8.0-dev/src/raw_buffer.cpp",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.8.0-dev/src/cursor_fix.cpp",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.8.0-dev/src/dpi_awareness.cpp",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.8.0-dev/src/sensitivity_fix.cpp",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.8.0-dev/src/clock.cpp",
+        "-o",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.8.0-dev/pipeline"
+      ],
+      "cwd": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.8.0-dev",
+      "stdout": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/0.8.0-dev-build.stdout.log",
+      "stderr": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/0.8.0-dev-build.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "g++",
+        "-std=c++17",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Werror",
+        "-pthread",
+        "-DMIF_HOST_TESTING=1",
+        "-I/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.8.0-dev/src",
+        "-I/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/fixture/support",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/fixture/clock_benchmark.cpp",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.8.0-dev/src/clock.cpp",
+        "-o",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.8.0-dev/clock"
+      ],
+      "cwd": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.8.0-dev",
+      "stdout": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/0.8.0-dev-clock-build.stdout.log",
+      "stderr": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/0.8.0-dev-clock-build.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "g++",
+        "-std=c++17",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Werror",
+        "-pthread",
+        "-DMIF_HOST_TESTING=1",
+        "-DMIF_BENCH_010=1",
+        "-DMIF_RAW_SOURCE_PATH=\"/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.9.0-dev/src/raw_input.cpp\"",
+        "-I/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.9.0-dev/src",
+        "-I/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/fixture/support",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/fixture/pipeline_benchmark.cpp",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/fixture/support/windows_sync.cpp",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.9.0-dev/src/raw_startup.cpp",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.9.0-dev/src/logger.cpp",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.9.0-dev/src/device_manager.cpp",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.9.0-dev/src/raw_buffer.cpp",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.9.0-dev/src/cursor_fix.cpp",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.9.0-dev/src/dpi_awareness.cpp",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.9.0-dev/src/sensitivity_fix.cpp",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.9.0-dev/src/clock.cpp",
+        "-o",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.9.0-dev/pipeline"
+      ],
+      "cwd": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.9.0-dev",
+      "stdout": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/0.9.0-dev-build.stdout.log",
+      "stderr": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/0.9.0-dev-build.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "g++",
+        "-std=c++17",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Werror",
+        "-pthread",
+        "-DMIF_HOST_TESTING=1",
+        "-I/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.9.0-dev/src",
+        "-I/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/fixture/support",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/fixture/clock_benchmark.cpp",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.9.0-dev/src/clock.cpp",
+        "-o",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.9.0-dev/clock"
+      ],
+      "cwd": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.9.0-dev",
+      "stdout": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/0.9.0-dev-clock-build.stdout.log",
+      "stderr": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/0.9.0-dev-clock-build.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "g++",
+        "-std=c++17",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Werror",
+        "-pthread",
+        "-DMIF_HOST_TESTING=1",
+        "-DMIF_BENCH_010=1",
+        "-DMIF_RAW_SOURCE_PATH=\"/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.10.0-dev/src/raw_input.cpp\"",
+        "-I/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.10.0-dev/src",
+        "-I/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/fixture/support",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/fixture/pipeline_benchmark.cpp",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/fixture/support/windows_sync.cpp",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.10.0-dev/src/raw_startup.cpp",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.10.0-dev/src/logger.cpp",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.10.0-dev/src/device_manager.cpp",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.10.0-dev/src/raw_buffer.cpp",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.10.0-dev/src/cursor_fix.cpp",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.10.0-dev/src/dpi_awareness.cpp",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.10.0-dev/src/sensitivity_fix.cpp",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.10.0-dev/src/clock.cpp",
+        "-o",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.10.0-dev/pipeline"
+      ],
+      "cwd": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.10.0-dev",
+      "stdout": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/0.10.0-dev-build.stdout.log",
+      "stderr": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/0.10.0-dev-build.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "g++",
+        "-std=c++17",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Werror",
+        "-pthread",
+        "-DMIF_HOST_TESTING=1",
+        "-I/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.10.0-dev/src",
+        "-I/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/fixture/support",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/fixture/clock_benchmark.cpp",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/snapshots/0.10.0-dev/src/clock.cpp",
+        "-o",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.10.0-dev/clock"
+      ],
+      "cwd": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.10.0-dev",
+      "stdout": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/0.10.0-dev-clock-build.stdout.log",
+      "stderr": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/0.10.0-dev-clock-build.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.8.0-dev/pipeline",
+        "101"
+      ],
+      "cwd": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles",
+      "stdout": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/warmup-0.8.0-dev.stdout.log",
+      "stderr": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/warmup-0.8.0-dev.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.8.0-dev/clock",
+        "--samples",
+        "101"
+      ],
+      "cwd": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles",
+      "stdout": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/warmup-clock-0.8.0-dev.stdout.log",
+      "stderr": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/warmup-clock-0.8.0-dev.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.9.0-dev/pipeline",
+        "101"
+      ],
+      "cwd": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles",
+      "stdout": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/warmup-0.9.0-dev.stdout.log",
+      "stderr": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/warmup-0.9.0-dev.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.9.0-dev/clock",
+        "--samples",
+        "101"
+      ],
+      "cwd": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles",
+      "stdout": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/warmup-clock-0.9.0-dev.stdout.log",
+      "stderr": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/warmup-clock-0.9.0-dev.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.10.0-dev/pipeline",
+        "101"
+      ],
+      "cwd": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles",
+      "stdout": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/warmup-0.10.0-dev.stdout.log",
+      "stderr": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/warmup-0.10.0-dev.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.10.0-dev/clock",
+        "--samples",
+        "101"
+      ],
+      "cwd": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles",
+      "stdout": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/warmup-clock-0.10.0-dev.stdout.log",
+      "stderr": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/warmup-clock-0.10.0-dev.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.10.0-dev/pipeline",
+        "101",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-1-0.10.0-dev-samples.csv"
+      ],
+      "cwd": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles",
+      "stdout": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-1-0.10.0-dev.stdout.log",
+      "stderr": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-1-0.10.0-dev.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.10.0-dev/clock",
+        "--samples",
+        "101",
+        "--raw-csv",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-1-0.10.0-dev-clock-samples.csv"
+      ],
+      "cwd": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles",
+      "stdout": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-1-0.10.0-dev-clock.stdout.log",
+      "stderr": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-1-0.10.0-dev-clock.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.8.0-dev/pipeline",
+        "101",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-1-0.8.0-dev-samples.csv"
+      ],
+      "cwd": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles",
+      "stdout": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-1-0.8.0-dev.stdout.log",
+      "stderr": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-1-0.8.0-dev.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.8.0-dev/clock",
+        "--samples",
+        "101",
+        "--raw-csv",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-1-0.8.0-dev-clock-samples.csv"
+      ],
+      "cwd": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles",
+      "stdout": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-1-0.8.0-dev-clock.stdout.log",
+      "stderr": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-1-0.8.0-dev-clock.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.9.0-dev/pipeline",
+        "101",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-1-0.9.0-dev-samples.csv"
+      ],
+      "cwd": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles",
+      "stdout": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-1-0.9.0-dev.stdout.log",
+      "stderr": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-1-0.9.0-dev.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.9.0-dev/clock",
+        "--samples",
+        "101",
+        "--raw-csv",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-1-0.9.0-dev-clock-samples.csv"
+      ],
+      "cwd": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles",
+      "stdout": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-1-0.9.0-dev-clock.stdout.log",
+      "stderr": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-1-0.9.0-dev-clock.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.8.0-dev/pipeline",
+        "101",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-2-0.8.0-dev-samples.csv"
+      ],
+      "cwd": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles",
+      "stdout": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-2-0.8.0-dev.stdout.log",
+      "stderr": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-2-0.8.0-dev.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.8.0-dev/clock",
+        "--samples",
+        "101",
+        "--raw-csv",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-2-0.8.0-dev-clock-samples.csv"
+      ],
+      "cwd": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles",
+      "stdout": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-2-0.8.0-dev-clock.stdout.log",
+      "stderr": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-2-0.8.0-dev-clock.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.10.0-dev/pipeline",
+        "101",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-2-0.10.0-dev-samples.csv"
+      ],
+      "cwd": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles",
+      "stdout": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-2-0.10.0-dev.stdout.log",
+      "stderr": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-2-0.10.0-dev.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.10.0-dev/clock",
+        "--samples",
+        "101",
+        "--raw-csv",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-2-0.10.0-dev-clock-samples.csv"
+      ],
+      "cwd": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles",
+      "stdout": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-2-0.10.0-dev-clock.stdout.log",
+      "stderr": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-2-0.10.0-dev-clock.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.9.0-dev/pipeline",
+        "101",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-2-0.9.0-dev-samples.csv"
+      ],
+      "cwd": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles",
+      "stdout": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-2-0.9.0-dev.stdout.log",
+      "stderr": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-2-0.9.0-dev.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.9.0-dev/clock",
+        "--samples",
+        "101",
+        "--raw-csv",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-2-0.9.0-dev-clock-samples.csv"
+      ],
+      "cwd": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles",
+      "stdout": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-2-0.9.0-dev-clock.stdout.log",
+      "stderr": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-2-0.9.0-dev-clock.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.10.0-dev/pipeline",
+        "101",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-3-0.10.0-dev-samples.csv"
+      ],
+      "cwd": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles",
+      "stdout": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-3-0.10.0-dev.stdout.log",
+      "stderr": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-3-0.10.0-dev.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.10.0-dev/clock",
+        "--samples",
+        "101",
+        "--raw-csv",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-3-0.10.0-dev-clock-samples.csv"
+      ],
+      "cwd": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles",
+      "stdout": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-3-0.10.0-dev-clock.stdout.log",
+      "stderr": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-3-0.10.0-dev-clock.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.9.0-dev/pipeline",
+        "101",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-3-0.9.0-dev-samples.csv"
+      ],
+      "cwd": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles",
+      "stdout": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-3-0.9.0-dev.stdout.log",
+      "stderr": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-3-0.9.0-dev.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.9.0-dev/clock",
+        "--samples",
+        "101",
+        "--raw-csv",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-3-0.9.0-dev-clock-samples.csv"
+      ],
+      "cwd": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles",
+      "stdout": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-3-0.9.0-dev-clock.stdout.log",
+      "stderr": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-3-0.9.0-dev-clock.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.8.0-dev/pipeline",
+        "101",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-3-0.8.0-dev-samples.csv"
+      ],
+      "cwd": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles",
+      "stdout": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-3-0.8.0-dev.stdout.log",
+      "stderr": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-3-0.8.0-dev.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.8.0-dev/clock",
+        "--samples",
+        "101",
+        "--raw-csv",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-3-0.8.0-dev-clock-samples.csv"
+      ],
+      "cwd": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles",
+      "stdout": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-3-0.8.0-dev-clock.stdout.log",
+      "stderr": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-3-0.8.0-dev-clock.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.10.0-dev/pipeline",
+        "101",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-4-0.10.0-dev-samples.csv"
+      ],
+      "cwd": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles",
+      "stdout": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-4-0.10.0-dev.stdout.log",
+      "stderr": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-4-0.10.0-dev.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.10.0-dev/clock",
+        "--samples",
+        "101",
+        "--raw-csv",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-4-0.10.0-dev-clock-samples.csv"
+      ],
+      "cwd": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles",
+      "stdout": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-4-0.10.0-dev-clock.stdout.log",
+      "stderr": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-4-0.10.0-dev-clock.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.9.0-dev/pipeline",
+        "101",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-4-0.9.0-dev-samples.csv"
+      ],
+      "cwd": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles",
+      "stdout": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-4-0.9.0-dev.stdout.log",
+      "stderr": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-4-0.9.0-dev.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.9.0-dev/clock",
+        "--samples",
+        "101",
+        "--raw-csv",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-4-0.9.0-dev-clock-samples.csv"
+      ],
+      "cwd": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles",
+      "stdout": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-4-0.9.0-dev-clock.stdout.log",
+      "stderr": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-4-0.9.0-dev-clock.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.8.0-dev/pipeline",
+        "101",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-4-0.8.0-dev-samples.csv"
+      ],
+      "cwd": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles",
+      "stdout": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-4-0.8.0-dev.stdout.log",
+      "stderr": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-4-0.8.0-dev.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.8.0-dev/clock",
+        "--samples",
+        "101",
+        "--raw-csv",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-4-0.8.0-dev-clock-samples.csv"
+      ],
+      "cwd": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles",
+      "stdout": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-4-0.8.0-dev-clock.stdout.log",
+      "stderr": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-4-0.8.0-dev-clock.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.9.0-dev/pipeline",
+        "101",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-5-0.9.0-dev-samples.csv"
+      ],
+      "cwd": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles",
+      "stdout": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-5-0.9.0-dev.stdout.log",
+      "stderr": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-5-0.9.0-dev.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.9.0-dev/clock",
+        "--samples",
+        "101",
+        "--raw-csv",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-5-0.9.0-dev-clock-samples.csv"
+      ],
+      "cwd": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles",
+      "stdout": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-5-0.9.0-dev-clock.stdout.log",
+      "stderr": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-5-0.9.0-dev-clock.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.10.0-dev/pipeline",
+        "101",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-5-0.10.0-dev-samples.csv"
+      ],
+      "cwd": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles",
+      "stdout": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-5-0.10.0-dev.stdout.log",
+      "stderr": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-5-0.10.0-dev.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.10.0-dev/clock",
+        "--samples",
+        "101",
+        "--raw-csv",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-5-0.10.0-dev-clock-samples.csv"
+      ],
+      "cwd": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles",
+      "stdout": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-5-0.10.0-dev-clock.stdout.log",
+      "stderr": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-5-0.10.0-dev-clock.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.8.0-dev/pipeline",
+        "101",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-5-0.8.0-dev-samples.csv"
+      ],
+      "cwd": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles",
+      "stdout": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-5-0.8.0-dev.stdout.log",
+      "stderr": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-5-0.8.0-dev.stderr.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/build-0.8.0-dev/clock",
+        "--samples",
+        "101",
+        "--raw-csv",
+        "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-5-0.8.0-dev-clock-samples.csv"
+      ],
+      "cwd": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles",
+      "stdout": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-5-0.8.0-dev-clock.stdout.log",
+      "stderr": "/workspace/ModernInputFix/build/benchmark010/gpp-source-doubles/round-5-0.8.0-dev-clock.stderr.log",
+      "exit_code": 0
+    }
+  ],
+  "versions": {
+    "0.8.0-dev": {
+      "commit": "5dd35a3faa0512925393dd3cfaec9e317e02b187",
+      "source_sha256": {
+        "HighPollingRateFix.cpp": "5e840d7b8dd9bacf4fb5a9724a105aa9e008a863298ec3b2f11113007a2a32bc",
+        "HighPollingRateFix.rc": "9d46f96166bfb00a4878c32d2f35028578c9cd301bd50e04f0b9316c2327c6c2",
+        "HighPollingRateFix.vcxproj": "2d2ab21e559ab0bdeef5f57e324d5c2fdbbeccd5d2c3618fac55a4831b0a0706",
+        "HighPollingRateFix.vcxproj.filters": "15eeb2c9c529e8a8dddc7777311544e21b6415ff0bd921951e5198231221276d",
+        "buffer_policy.h": "85d33eb17710ca4f344fc10eb52743936d19590dad1cc2523ada1a5c160a4a0d",
+        "camera_flow_contract.h": "949fa16123ad6c69182cea233a61ce4a7e93278490180b6aa97f092c9f129a7d",
+        "camera_operand_plan.h": "07fe10f607c7fcf76e15e4681e546ffbda1fb974163216e9ee33c86f0f081bd7",
+        "camera_probe.h": "098564b60d15a9abc83e0f7ffc01d374ff6e253c204156e21465fe6f65a24251",
+        "camera_sensitivity.h": "0081621d2811fb05cd88f7b639fae7390155feaa8a9562f25866b5b7438e3d93",
+        "clock.cpp": "b382a4b91ec0715030cd288f61e6d8b0629161fee3710b9a8a86587eb339bf52",
+        "clock.h": "40263b6fd5b22d9645111f66922403ac1084691aa932687dcd28e9ea1b86f6c2",
+        "config.cpp": "bbbd3c76cfe4980f4ad764ada76f81d790a5cfcdfc6667e7fadd9b330ee0e981",
+        "config.h": "d87d85982747ebe8bc0a62d834cca8e16023bd4e3dc75f7c0c7c2718f27dc564",
+        "cursor_fix.cpp": "512a9988561df40ae8796926a481ab64c5e0a2a335cf564ce8460377e0a826cb",
+        "cursor_fix.h": "f6c3dbb6fdd3f24b87945cfbe8fd4ecbe71be20ab65e07d08fbe29b2af17cec5",
+        "device_manager.cpp": "6b6c4ec34ec6b7f615e5f2fb58e7caea424da48a0d82ee539fe3c6c7da68ba25",
+        "device_manager.h": "cb58d4cbf890e604e555545e2b115de6523c69cd77a68a128fad8eae2a833aa7",
+        "dpi_awareness.cpp": "8a9b5bce7e0ef509a48d5fac45fac6ba675d717c7d7c93bde2e686e3b9477c89",
+        "dpi_awareness.h": "d1983e72c9b9cebfa03808465f04d326d5ab1e57c6bff2b0b738b0eecf2ee57e",
+        "hooks.cpp": "3a3159e6b302b9dabcc108f095887b8178d1c3c331ae7e9e5248c0ac6b3b701c",
+        "hooks.h": "ada95f00f7f8a7fb1c2a6b51cbbde6dbb8306a0f19c072108a17cfad5282bd62",
+        "input_timing.h": "613a0a751e5e667e221751aa4952cd6428eef7d0f4c6034ea46d948451600525",
+        "latency_metrics.h": "63b9a2879b13164ebcc2fbe42bf9b3b57df544cbbcf87f6df65fbc485b06662c",
+        "legacy_messages.cpp": "292c30ebc7313b979435cc3e7b97ac4d93e17bc133e05d97cf62a71843686c98",
+        "legacy_messages.h": "2c846d85bb0314a7120cb1ededdaca1ba6564d11c3deeb6f5a9aed860e67a7e2",
+        "logger.cpp": "c100f0665cf36e753fd2bc02f4629966ee785eb562021306a4aca5a9e537e69b",
+        "logger.h": "d063924e0c10e29d0a7ba5bec5ab416a2dcd72fbb32f375d1ade923b4bee504f",
+        "logger_windows.cpp": "a3125c31c99cbdd09372657cdc5d5edca8358a12deafdcdbd777e3ae73e02991",
+        "mouse_device.cpp": "b5c99815958399607f8a52191011b175aa6c39a4bf411c413e53fbaa7b3dbbfe",
+        "mouse_device.h": "95532f990d59edf5c17b2bafe9a3492e5a358cfcf0bbc83d90f48a03db2a13a6",
+        "patch_transaction.h": "988905942cc68f67639d425b9f6867f3b824e240524c8f9d0db626384bb314ac",
+        "raw_buffer.cpp": "6cc04a8a5dd7b60c5929348ee3946fe55b8f3ca5ad4da63675b0fd6c48d04802",
+        "raw_buffer.h": "2c70783086979b60945677e1ec5208e12dbc1679658da4dc0fd15f896509aa04",
+        "raw_input.cpp": "217d68efcc6eb179b9ca0626d0fb07e784da9f3e86b62a1fd822867deefe55f4",
+        "raw_input.h": "efc3a1f3d0673915e0056e22e8e4c9ad0130b6322e9736470aecdc6f38d2f2b6",
+        "raw_startup.cpp": "fba553640050fdaee5518d4b2f2f260bcbab540e52868dd1a205c2309a1be47c",
+        "raw_startup.h": "aba38c31ef1d3786cceb5d1cadfae3f8985ead051e2db5c0f4ba13a43d900055",
+        "resource.h": "b3adf106d95b8934f690943f2921308b90be5b766c4c8ba250c792de56400201",
+        "runtime.cpp": "e3dc785507b0179977cbe581118d83c31da2d9904f1cbfc5c12498a2d44d7647",
+        "runtime.h": "b790a006ab5d4f1b18ccb27f69eb39a7728c4bf1d525db56830caf5335ea960c",
+        "sensitivity_fix.cpp": "b551bb1f01c7c7bbd6e117c80b17be5cac0b87b7d0dd55008abb4157d60a8303",
+        "sensitivity_fix.h": "ac0050eaf87c1b4a54a021dee8ca772b58e40ce54bd4e8ab671e2c6ee8ef565e",
+        "thread_freeze.cpp": "bcf72fdf88e0144a3fa48fab44834b6e63e5cc577e8a06a446ba51fb657346fb",
+        "thread_freeze.h": "f1a6ce914e2f7b4a888b9406a2c5eda6272b6012cfd5bb233dcf3fd88c47df45",
+        "version.h": "a866454cb58a0a6092181badf1f82b8e755398f46fe1bc0e471b4494ea997cb4"
+      },
+      "tree_fingerprint_sha256": "4a70520c3674c13d78fa8c165f5c9a7bfdb6d24b83d7de583b35d4ae2fca6966"
+    },
+    "0.9.0-dev": {
+      "commit": "822db4219dfc39c76b745c80c234d8d22ef21e5d",
+      "source_sha256": {
+        "HighPollingRateFix.cpp": "5e840d7b8dd9bacf4fb5a9724a105aa9e008a863298ec3b2f11113007a2a32bc",
+        "HighPollingRateFix.rc": "9d46f96166bfb00a4878c32d2f35028578c9cd301bd50e04f0b9316c2327c6c2",
+        "HighPollingRateFix.vcxproj": "2d2ab21e559ab0bdeef5f57e324d5c2fdbbeccd5d2c3618fac55a4831b0a0706",
+        "HighPollingRateFix.vcxproj.filters": "15eeb2c9c529e8a8dddc7777311544e21b6415ff0bd921951e5198231221276d",
+        "buffer_policy.h": "85d33eb17710ca4f344fc10eb52743936d19590dad1cc2523ada1a5c160a4a0d",
+        "camera_flow_contract.h": "949fa16123ad6c69182cea233a61ce4a7e93278490180b6aa97f092c9f129a7d",
+        "camera_operand_plan.h": "07fe10f607c7fcf76e15e4681e546ffbda1fb974163216e9ee33c86f0f081bd7",
+        "camera_probe.h": "098564b60d15a9abc83e0f7ffc01d374ff6e253c204156e21465fe6f65a24251",
+        "camera_sensitivity.h": "fe313d1b262dea65cadbc5854bef395cd094e37d2949c4515ba59e5965ee77ad",
+        "clock.cpp": "b382a4b91ec0715030cd288f61e6d8b0629161fee3710b9a8a86587eb339bf52",
+        "clock.h": "40263b6fd5b22d9645111f66922403ac1084691aa932687dcd28e9ea1b86f6c2",
+        "config.cpp": "bbbd3c76cfe4980f4ad764ada76f81d790a5cfcdfc6667e7fadd9b330ee0e981",
+        "config.h": "d87d85982747ebe8bc0a62d834cca8e16023bd4e3dc75f7c0c7c2718f27dc564",
+        "cursor_fix.cpp": "512a9988561df40ae8796926a481ab64c5e0a2a335cf564ce8460377e0a826cb",
+        "cursor_fix.h": "f6c3dbb6fdd3f24b87945cfbe8fd4ecbe71be20ab65e07d08fbe29b2af17cec5",
+        "device_manager.cpp": "6b6c4ec34ec6b7f615e5f2fb58e7caea424da48a0d82ee539fe3c6c7da68ba25",
+        "device_manager.h": "cb58d4cbf890e604e555545e2b115de6523c69cd77a68a128fad8eae2a833aa7",
+        "dpi_awareness.cpp": "8a9b5bce7e0ef509a48d5fac45fac6ba675d717c7d7c93bde2e686e3b9477c89",
+        "dpi_awareness.h": "d1983e72c9b9cebfa03808465f04d326d5ab1e57c6bff2b0b738b0eecf2ee57e",
+        "hooks.cpp": "3a3159e6b302b9dabcc108f095887b8178d1c3c331ae7e9e5248c0ac6b3b701c",
+        "hooks.h": "ada95f00f7f8a7fb1c2a6b51cbbde6dbb8306a0f19c072108a17cfad5282bd62",
+        "input_timing.h": "613a0a751e5e667e221751aa4952cd6428eef7d0f4c6034ea46d948451600525",
+        "latency_metrics.h": "63b9a2879b13164ebcc2fbe42bf9b3b57df544cbbcf87f6df65fbc485b06662c",
+        "legacy_messages.cpp": "292c30ebc7313b979435cc3e7b97ac4d93e17bc133e05d97cf62a71843686c98",
+        "legacy_messages.h": "2c846d85bb0314a7120cb1ededdaca1ba6564d11c3deeb6f5a9aed860e67a7e2",
+        "logger.cpp": "c100f0665cf36e753fd2bc02f4629966ee785eb562021306a4aca5a9e537e69b",
+        "logger.h": "d063924e0c10e29d0a7ba5bec5ab416a2dcd72fbb32f375d1ade923b4bee504f",
+        "logger_windows.cpp": "a3125c31c99cbdd09372657cdc5d5edca8358a12deafdcdbd777e3ae73e02991",
+        "mouse_device.cpp": "b5c99815958399607f8a52191011b175aa6c39a4bf411c413e53fbaa7b3dbbfe",
+        "mouse_device.h": "95532f990d59edf5c17b2bafe9a3492e5a358cfcf0bbc83d90f48a03db2a13a6",
+        "patch_transaction.h": "988905942cc68f67639d425b9f6867f3b824e240524c8f9d0db626384bb314ac",
+        "raw_buffer.cpp": "6cc04a8a5dd7b60c5929348ee3946fe55b8f3ca5ad4da63675b0fd6c48d04802",
+        "raw_buffer.h": "2c70783086979b60945677e1ec5208e12dbc1679658da4dc0fd15f896509aa04",
+        "raw_input.cpp": "9b94417f066afe01514ec5bc0af17bb8d4ed0961ff2add43cc03b73025ec0c28",
+        "raw_input.h": "efc3a1f3d0673915e0056e22e8e4c9ad0130b6322e9736470aecdc6f38d2f2b6",
+        "raw_startup.cpp": "fba553640050fdaee5518d4b2f2f260bcbab540e52868dd1a205c2309a1be47c",
+        "raw_startup.h": "aba38c31ef1d3786cceb5d1cadfae3f8985ead051e2db5c0f4ba13a43d900055",
+        "resource.h": "b3adf106d95b8934f690943f2921308b90be5b766c4c8ba250c792de56400201",
+        "runtime.cpp": "e3dc785507b0179977cbe581118d83c31da2d9904f1cbfc5c12498a2d44d7647",
+        "runtime.h": "b790a006ab5d4f1b18ccb27f69eb39a7728c4bf1d525db56830caf5335ea960c",
+        "sensitivity_fix.cpp": "9d61f791420124ff1efc2d7eba2952a6aaddb1bce0d1aa7e8b57ea7b57d0abc5",
+        "sensitivity_fix.h": "ac0050eaf87c1b4a54a021dee8ca772b58e40ce54bd4e8ab671e2c6ee8ef565e",
+        "thread_freeze.cpp": "bcf72fdf88e0144a3fa48fab44834b6e63e5cc577e8a06a446ba51fb657346fb",
+        "thread_freeze.h": "f1a6ce914e2f7b4a888b9406a2c5eda6272b6012cfd5bb233dcf3fd88c47df45",
+        "version.h": "6abc96f25d3219e2ad9d203352df9f8ff7b85de073affb0ce14c9e7709df2d9d"
+      },
+      "tree_fingerprint_sha256": "ebb14a7043017db4beb65025783435e56cdd9410aa74c88446c1ce24c09e986e"
+    },
+    "0.10.0-dev": {
+      "commit": null,
+      "source_sha256": {
+        "HighPollingRateFix.cpp": "5e840d7b8dd9bacf4fb5a9724a105aa9e008a863298ec3b2f11113007a2a32bc",
+        "HighPollingRateFix.rc": "9d46f96166bfb00a4878c32d2f35028578c9cd301bd50e04f0b9316c2327c6c2",
+        "HighPollingRateFix.vcxproj": "2d2ab21e559ab0bdeef5f57e324d5c2fdbbeccd5d2c3618fac55a4831b0a0706",
+        "HighPollingRateFix.vcxproj.filters": "15eeb2c9c529e8a8dddc7777311544e21b6415ff0bd921951e5198231221276d",
+        "buffer_policy.h": "85d33eb17710ca4f344fc10eb52743936d19590dad1cc2523ada1a5c160a4a0d",
+        "camera_flow_contract.h": "949fa16123ad6c69182cea233a61ce4a7e93278490180b6aa97f092c9f129a7d",
+        "camera_operand_plan.h": "07fe10f607c7fcf76e15e4681e546ffbda1fb974163216e9ee33c86f0f081bd7",
+        "camera_probe.h": "098564b60d15a9abc83e0f7ffc01d374ff6e253c204156e21465fe6f65a24251",
+        "camera_sensitivity.h": "fe313d1b262dea65cadbc5854bef395cd094e37d2949c4515ba59e5965ee77ad",
+        "camera_site_lifecycle.h": "d4e60d3e679468e312fd216dc81383f838c67157c812f1b05d51ce9d52223f4c",
+        "clock.cpp": "b4bed841673f67805c9677a6ae890ad8e114cbd840a25d15bdd5c5183d8ec07c",
+        "clock.h": "4844b604347ed20233b136886b79ad7e03db7790286a87e7e9ff187ce70cc315",
+        "config.cpp": "bbbd3c76cfe4980f4ad764ada76f81d790a5cfcdfc6667e7fadd9b330ee0e981",
+        "config.h": "d87d85982747ebe8bc0a62d834cca8e16023bd4e3dc75f7c0c7c2718f27dc564",
+        "cursor_fix.cpp": "512a9988561df40ae8796926a481ab64c5e0a2a335cf564ce8460377e0a826cb",
+        "cursor_fix.h": "f6c3dbb6fdd3f24b87945cfbe8fd4ecbe71be20ab65e07d08fbe29b2af17cec5",
+        "device_manager.cpp": "6b6c4ec34ec6b7f615e5f2fb58e7caea424da48a0d82ee539fe3c6c7da68ba25",
+        "device_manager.h": "cb58d4cbf890e604e555545e2b115de6523c69cd77a68a128fad8eae2a833aa7",
+        "dpi_awareness.cpp": "8a9b5bce7e0ef509a48d5fac45fac6ba675d717c7d7c93bde2e686e3b9477c89",
+        "dpi_awareness.h": "d1983e72c9b9cebfa03808465f04d326d5ab1e57c6bff2b0b738b0eecf2ee57e",
+        "hooks.cpp": "3a3159e6b302b9dabcc108f095887b8178d1c3c331ae7e9e5248c0ac6b3b701c",
+        "hooks.h": "ada95f00f7f8a7fb1c2a6b51cbbde6dbb8306a0f19c072108a17cfad5282bd62",
+        "input_timing.h": "ca5dbd6d19fc40b6b24673278a9d276d0f576454fe9f2ed8c4b9f18f8a2dc900",
+        "latency_metrics.h": "63b9a2879b13164ebcc2fbe42bf9b3b57df544cbbcf87f6df65fbc485b06662c",
+        "legacy_messages.cpp": "292c30ebc7313b979435cc3e7b97ac4d93e17bc133e05d97cf62a71843686c98",
+        "legacy_messages.h": "2c846d85bb0314a7120cb1ededdaca1ba6564d11c3deeb6f5a9aed860e67a7e2",
+        "logger.cpp": "c100f0665cf36e753fd2bc02f4629966ee785eb562021306a4aca5a9e537e69b",
+        "logger.h": "d063924e0c10e29d0a7ba5bec5ab416a2dcd72fbb32f375d1ade923b4bee504f",
+        "logger_windows.cpp": "a3125c31c99cbdd09372657cdc5d5edca8358a12deafdcdbd777e3ae73e02991",
+        "mouse_device.cpp": "b5c99815958399607f8a52191011b175aa6c39a4bf411c413e53fbaa7b3dbbfe",
+        "mouse_device.h": "95532f990d59edf5c17b2bafe9a3492e5a358cfcf0bbc83d90f48a03db2a13a6",
+        "patch_transaction.h": "3abcdf009e4c8447c187ead34b35988f0664ab2af59700465f2c4e7b6718f06c",
+        "raw_buffer.cpp": "6cc04a8a5dd7b60c5929348ee3946fe55b8f3ca5ad4da63675b0fd6c48d04802",
+        "raw_buffer.h": "2c70783086979b60945677e1ec5208e12dbc1679658da4dc0fd15f896509aa04",
+        "raw_input.cpp": "bf1c67227aa5df9f8e11ef0d435f38bb299e62167467aef18beb0bec8b2305de",
+        "raw_input.h": "efc3a1f3d0673915e0056e22e8e4c9ad0130b6322e9736470aecdc6f38d2f2b6",
+        "raw_startup.cpp": "fba553640050fdaee5518d4b2f2f260bcbab540e52868dd1a205c2309a1be47c",
+        "raw_startup.h": "aba38c31ef1d3786cceb5d1cadfae3f8985ead051e2db5c0f4ba13a43d900055",
+        "resource.h": "b3adf106d95b8934f690943f2921308b90be5b766c4c8ba250c792de56400201",
+        "runtime.cpp": "e3dc785507b0179977cbe581118d83c31da2d9904f1cbfc5c12498a2d44d7647",
+        "runtime.h": "b790a006ab5d4f1b18ccb27f69eb39a7728c4bf1d525db56830caf5335ea960c",
+        "sensitivity_fix.cpp": "e76c1d2224f20bbce63ffcd4d028e12f6fd8bf83cae68df29e67c8fcd62b2b45",
+        "sensitivity_fix.h": "ac0050eaf87c1b4a54a021dee8ca772b58e40ce54bd4e8ab671e2c6ee8ef565e",
+        "thread_freeze.cpp": "bcf72fdf88e0144a3fa48fab44834b6e63e5cc577e8a06a446ba51fb657346fb",
+        "thread_freeze.h": "f1a6ce914e2f7b4a888b9406a2c5eda6272b6012cfd5bb233dcf3fd88c47df45",
+        "version.h": "6abc96f25d3219e2ad9d203352df9f8ff7b85de073affb0ce14c9e7709df2d9d"
+      },
+      "tree_fingerprint_sha256": "82a8773b2198845e2d13a0a9782e2b61cb9102dc85bf375a509118ce085eb7c9"
+    }
+  },
+  "fixture_sha256": {
+    "clock_benchmark.cpp": "993225138097c460eb437fd04ed1de48642737c8e7c6809037d943ca7b071041",
+    "pipeline_benchmark.cpp": "0048ddeee659e0954a98b86b566b967995b5999327032863b937b43180aec439",
+    "support/dinput.h": "46b156891f82fc2e03ed03b5821e785ea4f4dbbdacb520d585136bd360a00be2",
+    "support/directinput_device_stub.h": "6cf6794b332db0a30192895259d2176e23813faf7b606b2a3c7a95c56c453e5a",
+    "support/mouse_format_fixture.h": "8867b1d3e99674eb1f4e5f8eec76d10590027690bdcd0e8c1bfd5632264408b5",
+    "support/thread_crt_stub.h": "2f012fc0683c8af80d0d872bc32216559ed785fab5996f7ccceac4175058814c",
+    "support/windows.h": "b2fefffdb0b62de3c00d9dd87512431ee7866630f3ee0dfc7bc0b6334c92ac2a",
+    "support/windows_sync.cpp": "94baa832d5a956c4890479bbb35162f5e4a6270d421f657a1fca4c6a7383878e"
+  },
+  "support_sha256": {
+    "dinput.h": "46b156891f82fc2e03ed03b5821e785ea4f4dbbdacb520d585136bd360a00be2",
+    "directinput_device_stub.h": "6cf6794b332db0a30192895259d2176e23813faf7b606b2a3c7a95c56c453e5a",
+    "mouse_format_fixture.h": "8867b1d3e99674eb1f4e5f8eec76d10590027690bdcd0e8c1bfd5632264408b5",
+    "thread_crt_stub.h": "2f012fc0683c8af80d0d872bc32216559ed785fab5996f7ccceac4175058814c",
+    "windows.h": "b2fefffdb0b62de3c00d9dd87512431ee7866630f3ee0dfc7bc0b6334c92ac2a",
+    "windows_sync.cpp": "94baa832d5a956c4890479bbb35162f5e4a6270d421f657a1fca4c6a7383878e"
+  },
+  "cpu_clock": "std::clock process CPU (CLOCKS_PER_SEC units)",
+  "cpu_scope": "whole repeated workload including resets, synthetic queue preparation and conservation checks; excludes warmup and CSV writes",
+  "wall_scope": "capture plus all consumer Take calls and conservation checks; excludes queue preparation and reset",
+  "clock_boundary": "steady_clock QPC boundary double",
+  "synchronization": "std::mutex/condition_variable SRW/CV doubles",
+  "remaining_boundaries": "window/message queue/raw input/device/focus/event notifications are test doubles, including native-clock-locks mode",
+  "pacing": "unpaced bursts; rate is reports per burst, not measured hardware Hz",
+  "raw_sample_indices": "pipeline1..N; clock0..N-1",
+  "percentiles": "nearest-rank P50/P95/P99 of burst-average ns/report; summary medians across rounds; never event latency",
+  "comparison": "same executable fixture/support, compiler and flags for each immutable source snapshot; never mix toolchains or modes",
+  "not_measured": [
+    "hardware polling",
+    "physical input latency",
+    "native OS queue residence",
+    "native notification cost",
+    "native contended capture/consumer scheduling",
+    "idle wakeups/context switches",
+    "allocations",
+    "mouse-to-photon",
+    "FPS",
+    "game camera response"
+  ],
+  "compiler_identity": "g++ (Debian 14.2.0-19) 14.2.0\nCopyright (C) 2024 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+  "current_checkout_head": "d234f9acd57aa665d07e4d3cd91e81c112d5cfc4",
+  "current_checkout_status": " M src/clock.cpp\n M src/clock.h\n M src/input_timing.h\n M src/patch_transaction.h\n M src/raw_input.cpp\n M src/sensitivity_fix.cpp\n M tests/benchmarks/pipeline_benchmark.cpp\n M tests/support/windows.h\n M tests/support/windows_sync.cpp\n M tests/unit/clock_timing_tests.cpp\n?? src/camera_site_lifecycle.h\n?? tests/benchmarks/clock_benchmark.cpp\n?? tests/integration/windows_camera_lifecycle_smoke.cpp\n?? tests/unit/camera_010_fixtures.h\n?? tests/unit/camera_010_lifecycle_tests.cpp\n?? tests/unit/camera_010_transaction_tests.cpp\n?? tests/unit/input_010_tests.cpp\n?? tools/run_010_benchmarks.py\n?? tools/run_010_camera_tests.py\n?? tools/run_010_input_tests.py\n?? tools/run_native_camera_smoke.py\n",
+  "optimization_flags": [
+    "-std=c++17",
+    "-O2",
+    "-Wall",
+    "-Wextra",
+    "-Wpedantic",
+    "-Werror",
+    "-pthread"
+  ],
+  "adverse_metric_comparisons": 144
+}

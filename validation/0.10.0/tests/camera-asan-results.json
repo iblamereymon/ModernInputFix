@@ -1,0 +1,140 @@
+{
+  "scope": "Portable production camera lifecycle core + numerical/transaction regressions; synthetic memory, not Windows/GTA.",
+  "compiler": "g++",
+  "sanitize": true,
+  "results": [
+    {
+      "command": [
+        "g++",
+        "-DMIF_HOST_TESTING=1",
+        "-D_M_IX86=1",
+        "-std=c++17",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Werror",
+        "-pthread",
+        "-I/workspace/ModernInputFix/src",
+        "-I/workspace/ModernInputFix/tests/support",
+        "/workspace/ModernInputFix/tests/unit/camera_010_lifecycle_tests.cpp",
+        "/workspace/ModernInputFix/src/sensitivity_fix.cpp",
+        "/workspace/ModernInputFix/src/logger.cpp",
+        "/workspace/ModernInputFix/vendor/minhook/src/hde/hde32.c",
+        "-o",
+        "/workspace/ModernInputFix/build/010/camera-asan/camera_010_lifecycle",
+        "-fsanitize=address,undefined",
+        "-fno-sanitize=alignment",
+        "-fno-omit-frame-pointer",
+        "-g"
+      ],
+      "exit_code": 0,
+      "output": ""
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/010/camera-asan/camera_010_lifecycle"
+      ],
+      "exit_code": 0,
+      "output": "PASS: production camera lifecycle core, synthetic memory; no Windows/GTA execution\n"
+    },
+    {
+      "command": [
+        "g++",
+        "-DMIF_HOST_TESTING=1",
+        "-D_M_IX86=1",
+        "-std=c++17",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Werror",
+        "-pthread",
+        "-I/workspace/ModernInputFix/src",
+        "-I/workspace/ModernInputFix/tests/support",
+        "/workspace/ModernInputFix/tests/unit/camera_010_transaction_tests.cpp",
+        "-o",
+        "/workspace/ModernInputFix/build/010/camera-asan/camera_010_transaction",
+        "-fsanitize=address,undefined",
+        "-fno-sanitize=alignment",
+        "-fno-omit-frame-pointer",
+        "-g"
+      ],
+      "exit_code": 0,
+      "output": ""
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/010/camera-asan/camera_010_transaction"
+      ],
+      "exit_code": 0,
+      "output": "PASS: foreign code preservation, residual ownership and clean conflict classification\n"
+    },
+    {
+      "command": [
+        "g++",
+        "-DMIF_HOST_TESTING=1",
+        "-D_M_IX86=1",
+        "-std=c++17",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Werror",
+        "-pthread",
+        "-I/workspace/ModernInputFix/src",
+        "-I/workspace/ModernInputFix/tests/support",
+        "/workspace/ModernInputFix/tests/unit/patch_transaction_tests.cpp",
+        "-o",
+        "/workspace/ModernInputFix/build/010/camera-asan/patch_regression",
+        "-fsanitize=address,undefined",
+        "-fno-sanitize=alignment",
+        "-fno-omit-frame-pointer",
+        "-g"
+      ],
+      "exit_code": 0,
+      "output": ""
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/010/camera-asan/patch_regression"
+      ],
+      "exit_code": 0,
+      "output": "PASS: seven patch transaction fault/ownership/rollback cases (memory boundary, not GTA)\n"
+    },
+    {
+      "command": [
+        "g++",
+        "-DMIF_HOST_TESTING=1",
+        "-D_M_IX86=1",
+        "-std=c++17",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Werror",
+        "-pthread",
+        "-I/workspace/ModernInputFix/src",
+        "-I/workspace/ModernInputFix/tests/support",
+        "/workspace/ModernInputFix/tests/unit/camera_090_tests.cpp",
+        "/workspace/ModernInputFix/src/sensitivity_fix.cpp",
+        "/workspace/ModernInputFix/src/logger.cpp",
+        "-o",
+        "/workspace/ModernInputFix/build/010/camera-asan/camera_090_regression",
+        "-fsanitize=address,undefined",
+        "-fno-sanitize=alignment",
+        "-fno-omit-frame-pointer",
+        "-g"
+      ],
+      "exit_code": 0,
+      "output": ""
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/010/camera-asan/camera_090_regression"
+      ],
+      "exit_code": 0,
+      "output": "matrix: 8640 signed motion/settings/path/FPS/aspect combinations\nPASS: production sensitivity calculations; direct mouse formula fixtures, not game execution\n"
+    }
+  ]
+}

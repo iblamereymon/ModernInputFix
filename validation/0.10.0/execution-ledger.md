@@ -1,0 +1,20 @@
+# SDD ledger — plan: docs/superpowers/plans/2026-12-03-010-plan.md
+Pre-flight: camera Task1 feeds native runner/CMake Task4; timing Task2 feeds input Task3 and benchmark Task4. Explicit ownership of disjoint files assigned. All preserve existing interfaces.
+Task 1: implementation/review in progress; conservative opcode restoration ruling recorded below.
+Task 2: clock RED→GREEN, UBSan and full advanced tests passed by timing010_impl. Native benchmark pending CI.
+Task 3: three regression cases failed before raw changes (build/010/input-red.log), passed after; ASan/UBSan passed. streams090 and integrity runners exit0 after changes, up to 1m events and admission epochs.
+Ruling: unknown opcode plus our address is residual ownership, never a proven writable operand — preserve all foreign bytes, revoke coverage, retain cells — potential feature disable is preferable to overwriting unknown instruction geometry.
+Ruling: no additional camera hook or global time/aspect formula — existing five direct contracts are invariant and default/vehicle hybrid paths need game qualification — broader custom sensitivity stays unsupported.
+Task 4: integrating unchanged four-job infrastructure and real Windows camera lab. Benchmark MSVC only on Release, pinned historical commits and full history.
+Task 1: complete implementation 4d6ad3f, portable normal+ASan/UBSan and prior080/090 regressions passed. Native lab awaits CI, source finalized.
+Task 2: complete 41ae735, task tests green; histogram integration in610afdb.
+Task 3: complete610afdb, full CTest17PASS/1x87skip, streams1m and integrity green; no parser weakening.
+Task 4: host benchmark complete five rounds/630rows, frozen measured fingerprint recorded; current-tree native benchmark pending. No host rerun for camera/version-only drift outside host hot path.
+Final review: integration_review independent fresh review found no outstanding Important/Critical after opcode policy and clock CSV indexing fixes. Declined runtime benchmarks/MSVC/game. These are runtime gates, not assumed passes.
+Task4: first native CI RED observed (fixture VirtualAlloc unavailable); MSVC/PE and previous smokes passed, source/MinGW green. Native-only bootstrap changed to reserve fixed fixture regions in suspended child preCRT with nonce/PID ownership validation, no production relocation. Diagnostics identify mapping but do not infer owner. Revalidation required.
+Ruling: augment comparative benchmark with descriptive native unchanged-camera cost across all three source versions — make cost of active security validation visible, not falsely describe input speed improvements as covering camera overhead.
+Task4: 4f4d4b7 native CI all4PASS,7camera cases eachconfig, packages verified. Parent ordinarycode allocation conflict observed487/MEM_RESERVEprivate; owner not identified. Nativecamera fullHDE287.6us vs~1us baseline, so performance optimization required by measured evidence.
+Ruling: exact canonical bytes plus fresh bounded coefficient dependency reads can reuse a validated arithmetic certificate — no probabilistic hashes or cached reads, incomplete observations non-cacheable — incorrect dependency capture could miss a foreign edit, addressed by full16dependency mutation coverage and review.
+Task1 refinement: HDE count RED→GREEN;64updates per5sites noadditionalHDE,320freshcodereads+allcoeffdependencies; normal+ASanUBSan green. Native improvement remains unmeasured until nextCI.
+Task4: complete nativeCI47150273528 all4success at2a30eb1; four nativeCTests, seven camera cases eachconfig, PE0.10.0.0, Debug/Release packages hashesverified. Exactcache actual27.4us median vs1.1us historical; safetyoverheadexplicit. Mainbench5rounds/126summaryrows/520comparisons25adverse retained. Reconstructed3CSV files hashesmatch originals; sourcefingerprintmatchcheckout.
+Task5: independentreviews noImportant/Critical; PR5open/main/mergeable/noautoMerge. Skills15/AGENTS/vendor/licenses and INI effective settings preserved. Artifact downloadForbidden; runnerchecksverified, no localZIPclaim. Finaldocscommit willskipCI because sourcebytesunchanged.

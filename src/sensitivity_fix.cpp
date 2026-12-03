@@ -62,7 +62,7 @@ unsigned CurrentCameraCoverage(unsigned routine) noexcept {
 #include <windows.h>
 #include <tlhelp32.h>
 #include "thread_freeze.h"
-#include "camera_flow_contract.h"
+#include "camera_site_lifecycle.h"
 #include <array>
 #include <cstdint>
 #include <cstring>
@@ -70,14 +70,7 @@ namespace mif {
 namespace {
 constexpr std::uintptr_t horizontalAddress = 0xB6EC1C, verticalAddress = 0xB6EC18;
 // Fixed 1.0 US camera read operands, documented by the ThirteenAG/SilentPatch fix.
-struct CameraSite {
-    std::array<PatchWord,2> words{};
-    std::size_t count=0;
-    alignas(4) std::atomic<float> horizontal{0},vertical{0};
-    CameraPath path=CameraPath::ScalarOnly;
-    std::size_t index=0;
-    bool externalScalar=false,active=false,degraded=false;
-};
+using CameraSite=CameraSiteLifecycle;
 std::array<CameraSite,5> sites{};
 static_assert(sizeof(std::atomic<float>)==sizeof(float) && std::atomic<float>::is_always_lock_free,
               "x86 native float cells");
@@ -161,31 +154,24 @@ class ThreadPause {
                 Record(Event::CleanupFailed, GetLastError());
     }
 };
-bool AnalyzeSite(std::size_t index,CameraOperandPlan& plan,CameraPath& path) {
-    const auto& routine=cameraRoutines[index];
-    const auto target=routine.verticalOperand-2;
-    std::array<unsigned char,4096> context{};
-    // M16's output join is after the input gate; include it in the contract.
-    const auto bytes=target-routine.entry+512;
-    if(target<routine.entry || bytes>context.size()-16 || !Read(routine.entry,context.data(),bytes,true))return false;
-    const auto read=[](std::uintptr_t address,float& value,void*)noexcept{return Read(address,&value,4);};
-    if(!AnalyzeCameraOperands(context.data(),bytes,routine.entry,target,horizontalAddress,verticalAddress,read,nullptr,plan))return false;
-    path=ValidateCameraFlow(context.data(),bytes,routine,read,nullptr,plan)?routine.path:CameraPath::ScalarOnly;
-    return true;
+bool ReadCameraMemory(void*,std::uintptr_t address,void* output,std::size_t bytes,bool executable) {
+    return Read(address,output,bytes,executable);
 }
-bool Commit(CameraSite& site,bool restore) {
+bool AnalyzeSite(std::size_t index,CameraOperandPlan& plan,CameraPath& path) {
+    return AnalyzeCameraSite(index,nullptr,ReadCameraMemory,nullptr,plan,path);
+}
+PatchResult Commit(void*,CameraSite& site,bool restore) {
     ThreadPause pause;
-    if (!pause.Valid()) return false;
-    // Recheck the ordered arithmetic and coefficients with other game threads
-    // paused, closing the planning-to-write window. Restoration needs ownership
-    // of our operands only; foreign math must never prevent removing our cells.
+    if (!pause.Valid()) return {};
+    // Installation requires a current contract under the existing thread pause.
+    // Retirement requires the known opcode and owned operand, even after foreign flow edits.
     if(!restore){
         CameraOperandPlan current;CameraPath path=CameraPath::ScalarOnly;
         if(!AnalyzeSite(site.index,current,path) || path!=site.path ||
-           current.externalScalar!=site.externalScalar)return false;
+           current.externalScalar!=site.externalScalar)return {};
         const auto expectedFirst=(dynamic || site.path!=CameraPath::ScalarOnly)?
             current.horizontal:cameraRoutines[site.index].verticalOperand;
-        if(site.words[0].address!=expectedFirst)return false;
+        if(site.words[0].address!=expectedFirst)return {};
     }
     const PatchMemory memory{nullptr,
         [](void*, const PatchWord& w, std::uint32_t& value, std::uint16_t& opcode){
@@ -205,11 +191,7 @@ bool Commit(CameraSite& site,bool restore) {
             return ok;
         },
         [](void*){const bool ok=FlushInstructionCache(GetCurrentProcess(),nullptr,0)!=FALSE;if(!ok)Record(Event::SensitivityFailure,GetLastError());return ok;}};
-    const auto result=CommitPatchWords(site.words.data(),site.count,restore,memory);
-    if(!result.rollbackComplete||!result.protectionRestored||(restore&&result.conflict)){
-        site.degraded=true;Record(Event::SensitivityState,static_cast<unsigned>(SensitivityState::Degraded));
-    }
-    return result.Complete();
+    return CommitPatchWords(site.words.data(),site.count,restore,memory);
 }
 bool ReadReferences(float& x,float& y) {
     // The adjacent game cells are sampled with one API call. They remain untouched.
@@ -219,6 +201,7 @@ bool ReadReferences(float& x,float& y) {
 }
 bool ResolveSite(std::size_t index) {
     auto& site=sites[index];
+    site.validation.valid=false;
     site.index=index;
     const auto address=cameraRoutines[index].verticalOperand;
     CameraOperandPlan plan;
@@ -249,9 +232,17 @@ bool BuildPlan() {
             coverage[index].store(CameraConflict,std::memory_order_release);
             failed=true;Record(Event::CameraPathRejected,static_cast<unsigned>(index));continue;
         }
-        if(site.count && !Commit(site,false)){
-            coverage[index].store(site.degraded?CameraDegraded:CameraConflict,std::memory_order_release);
-            failed=true;Record(Event::CameraPathRejected,static_cast<unsigned>(index));continue;
+        if(site.count){
+            const auto result=Commit(nullptr,site,false);
+            if(!result.Complete()){
+                site.protectionFailed=!result.protectionRestored;
+                site.degraded=result.residualOwned||site.protectionFailed;
+                // A partial install may still reference the cells. Retire it now;
+                // failed cleanup remains degraded and will be retried on handover.
+                if(site.degraded)RetireCameraSite(site,Commit,nullptr);
+                coverage[index].store(site.degraded?CameraDegraded:CameraConflict,std::memory_order_release);
+                failed=true;Record(Event::CameraPathRejected,static_cast<unsigned>(index));continue;
+            }
         }
         site.active=true;any=true;
         const unsigned flags=(site.path==CameraPath::ScalarOnly?CameraScalarOnly:
@@ -270,11 +261,21 @@ bool RestoreSites(){
     bool complete=true;
     for(auto& site:sites){
         if(!(site.active||site.degraded))continue;
-        if(site.count && !Commit(site,true)){coverage[site.index].store(CameraDegraded,std::memory_order_release);complete=false;continue;}
-        site.active=false;site.degraded=false;
-        coverage[site.index].store(CameraSuspended,std::memory_order_release);
+        const bool clean=RetireCameraSite(site,Commit,nullptr);
+        coverage[site.index].store(clean?CameraSuspended:CameraDegraded,std::memory_order_release);
+        complete=complete&&clean;
     }
     return complete;
+}
+void PublishRuntimeState(SensitivityState emptyState) {
+    bool any=false,rejected=false,residual=false;
+    for(const auto& site:sites){
+        any=any||site.active;residual=residual||site.degraded;
+        rejected=rejected||coverage[site.index].load(std::memory_order_relaxed)==CameraConflict;
+    }
+    state=residual?SensitivityState::Degraded:
+        any?(rejected?SensitivityState::Degraded:SensitivityState::Active):
+        rejected?SensitivityState::Conflict:emptyState;
 }
 } // namespace
 void UpdateSensitivity() noexcept {
@@ -292,22 +293,28 @@ void UpdateSensitivity() noexcept {
         state=RestoreSites()?SensitivityState::Unavailable:SensitivityState::Degraded;
         Record(Event::SensitivityFailure,ERROR_INVALID_DATA);return;
     }
-    if(referenceValid && x == previousHorizontal && y == previousVertical)return;
-    // Stage every active routine before publishing any cells. A scalar-only
-    // precheck would incorrectly reject Y values reduced into range by a routine.
-    std::array<SensitivityTargets, 5> targets{};
-    for(const auto& site:sites){
+    // Ownership, opcode, ordered flow and referenced coefficients are checked
+    // on every update, including unchanged source references. Canonicalization
+    // happens only in the private observation; foreign code is never rewritten.
+    for(auto& site:sites){
         if(!site.active)continue;
-        if(!CalculateCameraSensitivity(options,x,y,site.externalScalar,site.path,targets[site.index])){
-            state=RestoreSites()?SensitivityState::Unavailable:SensitivityState::Degraded;
-            Record(Event::SensitivityFailure,ERROR_INVALID_DATA);return;
+        if(!RevalidateCameraSite(site,ReadCameraMemory,nullptr,Commit,nullptr)){
+            coverage[site.index].store(site.degraded?CameraDegraded:CameraConflict,std::memory_order_release);
+            Record(Event::CameraPathRejected,static_cast<unsigned>(site.index));
         }
     }
+    PublishRuntimeState(SensitivityState::Unavailable);
+    if(referenceValid && x == previousHorizontal && y == previousVertical)return;
+    // Invalid final targets retire only the affected routine. Other sites keep
+    // their independently validated targets and process-lifetime cells.
     for(auto& site:sites){
-        if(!site.active || !site.count)continue;
-        site.horizontal.store(static_cast<float>(targets[site.index].x),std::memory_order_relaxed);
-        site.vertical.store(static_cast<float>(targets[site.index].y),std::memory_order_relaxed);
+        if(!site.active)continue;
+        if(!RefreshCameraSite(site,options,x,y,Commit,nullptr)){
+            coverage[site.index].store(site.degraded?CameraDegraded:CameraConflict,std::memory_order_release);
+            Record(Event::SensitivityFailure,ERROR_INVALID_DATA);
+        }
     }
+    PublishRuntimeState(SensitivityState::Unavailable);
     previousHorizontal=x;previousVertical=y;referenceValid=true;
 }
 void SuspendDynamicSensitivity() noexcept {
