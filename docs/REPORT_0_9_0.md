@@ -54,8 +54,15 @@ Revisão independente confirmou o isolamento de épocas, a validação final e o
 
 Versão do projeto/INI/strings 0.9.0-dev, recursos PE 0.9.0.0. O workflow existente mantém source-tests, mingw-release e a matriz Windows Debug/Release. As duas novas suítes participam de CTest host e dos harnesses MSVC. O pacote inclui ASI, INIs, README, CHANGELOG, licenças, PE_REPORT.json, BUILD_PROVENANCE.json e SHA256SUMS, com checksum externo do ZIP. O runner extrai o ZIP e reconfere seus membros antes do upload.
 
-Estado inicial de entrega: compilação MSVC, smokes, PE e pacotes 0.9 aguardam a execução CI da branch. Nenhum resultado Windows da 0.8 é atribuído à 0.9. Os pacotes esperados são ModernInputFix-0.9.0-dev-Release-x86.zip e ModernInputFix-0.9.0-dev-Debug-x86.zip. Artefatos são disponibilizados no GitHub Actions, sem publicação de release pública. Os commits coerentes de plano, lifecycle, câmera e integração ficam na aba Commits do PR.
+Na execução PR 47094192634, MSBuild/análise, CMake, verificação PE/adversarial e os três smokes nativos passaram em Debug e Release. O job MinGW Release passou. Os harnesses MSVC adicionais e source-tests ainda estavam em andamento na consulta; os pacotes aguardavam essas etapas. Nenhum resultado Windows da 0.8 é atribuído à 0.9. Os pacotes esperados são ModernInputFix-0.9.0-dev-Release-x86.zip e ModernInputFix-0.9.0-dev-Debug-x86.zip. Artefatos são disponibilizados no GitHub Actions, sem publicação de release pública. Os commits coerentes de plano, lifecycle, câmera e integração ficam na aba Commits do PR.
 
 ## Gates manuais e riscos conhecidos
 
 MANUAL_SAMP_0_9_0.md prepara a validação do responsável. GTA SA, SA-MP 0.3.7/0.3.DL, open.mp, Windows 10/11, WidescreenFix, SilentPatch, ASI Loader, HighFpsFix, GInput, ReShade, overlays e Mod Loader permanecem sem qualificação real desta versão. Preserve os defaults experimentais desligados no perfil normal. Hot unload continua incompatível com o lifetime fixado do plugin. O objetivo desta entrega é correção demonstrada e preparação verificável para testes reais, com limites explícitos.
+
+
+## Publicação e acompanhamento
+
+PR https://github.com/iblamereymon/ModernInputFix/pull/4. O código integrado foi publicado em 4719da4. As execuções iniciadas são https://github.com/iblamereymon/ModernInputFix/actions/runs/47094192634 (PR) e https://github.com/iblamereymon/ModernInputFix/actions/runs/47094177950 (push). A conclusão dos quatro jobs e a existência dos pacotes devem ser verificadas nessas execuções. Os resultados parciais acima comprovam build/PE/smokes. A conclusão dos harnesses, dos quatro jobs e a publicação/checksums dos pacotes permanecem pendentes. O commit documental posterior preserva a árvore de código medida e validada nessas execuções, usando [skip ci] para evitar repetição.
+
+As épocas protegem relatórios admitidos antes de uma transição do consumidor. Registros já enfileirados no Windows continuam classificados pelo foco observado no processamento; o RAWINPUT buffered não fornece um histórico de época de foco por registro ao plugin. Os testes de host não qualificam essa agenda física de mensagens.
