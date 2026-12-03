@@ -7,16 +7,20 @@ import pathlib
 import subprocess
 import sys
 
+CASES = ('unchanged', 'operand', 'opcode', 'flow', 'coefficient', 'target_range', 'read_failure')
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--configuration', choices=('Debug', 'Release'), default='Release')
     parser.add_argument('--build-dir', type=pathlib.Path)
+    parser.add_argument('--case', choices=CASES, help='Run one case (default: all seven)')
     parser.add_argument('--source-root', type=pathlib.Path,
                         help='Optional fixed source tree for a lifecycle regression RED run')
     args = parser.parse_args()
     root = pathlib.Path(__file__).resolve().parents[1]
     source = (args.source_root or root).resolve()
+    cases = [args.case] if args.case else list(CASES)
     out = (args.build_dir or root / 'build/010' / ('native-camera-' + args.configuration)).resolve()
     out.mkdir(parents=True, exist_ok=True)
     results = []
@@ -24,7 +28,8 @@ def main():
         message = 'NOT RUN: native Windows/MSVC x86 required; this runner never uses API doubles'
         print(message)
         (out / 'results.json').write_text(json.dumps({'scope': __doc__, 'status': 'NOT RUN',
-            'reason': message}, indent=2) + '\n', encoding='utf-8')
+            'reason': message, 'configuration': args.configuration, 'source_root': str(source),
+            'selected_cases': cases}, indent=2) + '\n', encoding='utf-8')
         return 2
 
     def run(command):
@@ -46,7 +51,9 @@ def main():
                    '/Od' if args.configuration == 'Debug' else '/O2',
                    str(source / 'vendor/minhook/src/hde/hde32.c'), '/Fo:' + str(hde)]
     # Deliberately no MIF_HOST_TESTING or tests/support include path. A high fixed
-    # executable base leaves documented fixture addresses free in this private lab.
+    # executable base avoids the image occupying documented fixture addresses.
+    # The lab reserves exact fixture mappings in its suspended child before CRT
+    # startup; ordinary heap placement remains explicitly diagnosed in the parent.
     command = ['cl', '/nologo', '/std:c++17', '/EHsc', '/W4', '/WX', runtime,
                '/Od' if args.configuration == 'Debug' else '/O2', '/D_WIN32_WINNT=0x0601',
                '/I' + str(source / 'src'),
@@ -55,13 +62,15 @@ def main():
                str(source / 'src/logger.cpp'), str(hde),
                '/Fe:' + str(executable), '/link', '/MACHINE:X86', '/BASE:0x10000000', '/DYNAMICBASE:NO']
     if run(hde_command) == 0 and run(command) == 0:
-        for case in ('unchanged', 'operand', 'opcode', 'flow', 'coefficient', 'target_range', 'read_failure'):
-            # Fresh process per case: production cells/activation have process lifetime.
-            run([executable, case])
+        for case in cases:
+            # Each parent bootstraps a fresh child: production cells/activation
+            # have process lifetime, and fixture mappings precede child CRT startup.
+            if run([executable, case]):
+                break
     status = 'FAIL' if any(item['exit_code'] for item in results) else 'PASS'
     (out / 'results.json').write_text(json.dumps({'scope': __doc__, 'status': status,
         'configuration': args.configuration, 'source_root': str(source),
-        'results': results}, indent=2) + '\n', encoding='utf-8')
+        'selected_cases': cases, 'results': results}, indent=2) + '\n', encoding='utf-8')
     return int(status != 'PASS')
 
 
