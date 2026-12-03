@@ -34,26 +34,33 @@ def main():
 
     programs = {
         'camera_010_lifecycle': ['tests/unit/camera_010_lifecycle_tests.cpp',
-                                 'src/sensitivity_fix.cpp', 'src/logger.cpp',
-                                 'vendor/minhook/src/hde/hde32.c'],
+                                 'src/sensitivity_fix.cpp', 'src/logger.cpp'],
         'camera_010_transaction': ['tests/unit/camera_010_transaction_tests.cpp'],
         'patch_regression': ['tests/unit/patch_transaction_tests.cpp'],
         'camera_090_regression': ['tests/unit/camera_090_tests.cpp', 'src/sensitivity_fix.cpp', 'src/logger.cpp'],
     }
-    hde_object = out / 'camera-hde32.obj'
-    hde_ok = True
+    hde_object = out / ('camera-hde32.obj' if args.compiler == 'cl' else 'camera-hde32.o')
     if args.compiler == 'cl':
-        hde_ok = run(['cl', '/nologo', '/c', '/W3', '/O2',
+        hde_command = ['cl', '/nologo', '/c', '/W3', '/O2',
+                      '/Dhde32_disasm=mif_camera_010_original_hde32_disasm',
                       str(root / 'vendor/minhook/src/hde/hde32.c'),
-                      '/Fo:' + str(hde_object)]) == 0
+                      '/Fo:' + str(hde_object)]
+    else:
+        hde_command = ['g++', '-c', '-O2', '-D_M_IX86=1', '-DMIF_HOST_TESTING=1',
+                       '-I' + str(root / 'tests/support'),
+                       '-Dhde32_disasm=mif_camera_010_original_hde32_disasm',
+                       str(root / 'vendor/minhook/src/hde/hde32.c'), '-o', str(hde_object)]
+        if args.sanitize:
+            hde_command += ['-fsanitize=address,undefined', '-fno-sanitize=alignment',
+                            '-fno-omit-frame-pointer', '-g']
+    hde_ok = run(hde_command) == 0
     for name, sources in programs.items():
         executable = out / (name + ('.exe' if args.compiler == 'cl' else ''))
-        if args.compiler == 'cl' and name == 'camera_010_lifecycle':
+        if name == 'camera_010_lifecycle':
             if not hde_ok:
                 continue
-            sources = sources[:-1]
         sources = [str(root / source) for source in sources]
-        if args.compiler == 'cl' and name == 'camera_010_lifecycle':
+        if name == 'camera_010_lifecycle':
             sources.append(str(hde_object))
         if args.compiler == 'cl':
             command = ['cl', '/nologo', '/std:c++17', '/EHsc', '/O2', '/W4', '/WX',
@@ -65,8 +72,7 @@ def main():
                        '-I' + str(root / 'src'), '-I' + str(root / 'tests/support'),
                        *sources, '-o', str(executable)]
             if args.sanitize:
-                # HDE32 upstream deliberately decodes unaligned x86 operands.
-                command += ['-fsanitize=address,undefined', '-fno-sanitize=alignment',
+                command += ['-fsanitize=address,undefined',
                             '-fno-omit-frame-pointer', '-g']
         if run(command) == 0:
             run([executable])

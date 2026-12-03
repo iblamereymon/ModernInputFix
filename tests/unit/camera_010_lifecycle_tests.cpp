@@ -4,6 +4,15 @@
 #include <cstring>
 #include <limits>
 namespace {
+unsigned decoderCalls=0;
+}
+// Only this test executable wraps HDE. The unchanged vendor C object is built
+// with its exported symbol renamed; production has no instrumentation branch.
+extern "C" unsigned int mif_camera_010_original_hde32_disasm(const void*,hde32s*);
+extern "C" unsigned int hde32_disasm(const void* code,hde32s* decoded){
+    ++decoderCalls;return mif_camera_010_original_hde32_disasm(code,decoded);
+}
+namespace {
 unsigned failures=0;
 void Check(bool condition,const char* text){if(!condition){++failures;std::fprintf(stderr,"FAIL: %s\n",text);}}
 struct Memory {
@@ -11,7 +20,8 @@ struct Memory {
     float minus3=-3,plus4=4,fov=.0125f,minus25=-2.5f,plus3=3,zero=0;
     int writes=0,prepares=0,restores=0,flushes=0;
     int failWrite=-1,failWriteAgain=-1,failPrepare=-1,failRestore=-1,failFlush=-1;
-    bool unreadable=false;
+    unsigned codeReads=0,coefficientReads=0;
+    bool unreadable=false,coefficientUnreadable=false;
     Memory(){for(unsigned i=0;i<5;++i)code[i]=camera010::Fixture(i);}
     unsigned char* Find(std::uintptr_t address,std::size_t bytes){
         for(unsigned i=0;i<5;++i){const auto base=mif::cameraRoutines[i].entry;
@@ -22,9 +32,11 @@ struct Memory {
     std::uint32_t Word(std::uintptr_t address){std::uint32_t value=0;std::memcpy(&value,Find(address,4),4);return value;}
     void Word(std::uintptr_t address,std::uint32_t value){std::memcpy(Find(address,4),&value,4);}
 };
-bool Read(void* p,std::uintptr_t address,void* output,std::size_t bytes,bool) {
+bool Read(void* p,std::uintptr_t address,void* output,std::size_t bytes,bool executable) {
     auto& m=*static_cast<Memory*>(p);if(m.unreadable)return false;
+    if(executable&&bytes>6)++m.codeReads;
     if(const auto* source=m.Find(address,bytes)){std::memcpy(output,source,bytes);return true;}
+    ++m.coefficientReads;if(m.coefficientUnreadable)return false;
     const float* value=nullptr;
     switch(address){case 0x859024:value=&m.minus3;break;case 0x858B90:value=&m.plus4;break;
     case 0x85A5C4:value=&m.fov;break;case 0x8631B0:value=&m.minus25;break;
@@ -122,5 +134,75 @@ void Faults(){
         Check(clean==(fault!=3),"retry clears ownership; failed protection restoration remains conservatively degraded");
     }
 }
+void RepeatedValidation(){
+    constexpr unsigned dependencies[]{3,3,4,3,3};
+    for(unsigned index=0;index<5;++index){
+        Memory memory;mif::CameraSiteLifecycle site;Install(memory,site,index);
+        Check(mif::RevalidateCameraSite(site,Read,&memory,Commit,&memory),"first installed observation fully validates the contract");
+        const auto decoded=decoderCalls,codeReads=memory.codeReads,coefficientReads=memory.coefficientReads;
+        const int writes=memory.writes;
+        for(unsigned repeat=0;repeat<64;++repeat)
+            Check(mif::RevalidateCameraSite(site,Read,&memory,Commit,&memory),"unchanged installed site remains certified");
+        Check(decoderCalls==decoded,"unchanged exact code and fresh dependencies avoid all repeated HDE decoding");
+        Check(memory.codeReads-codeReads==64,"each cached certification still reads the entire live code observation");
+        Check(memory.coefficientReads-coefficientReads==64*dependencies[index],"each cached certification freshly reads every coefficient dependency");
+        Check(memory.writes==writes&&site.active,"certification reuse never rewrites code or changes site activation");
+        *memory.Find(mif::cameraRoutines[index].entry,1)=0x91; // Equivalent one-byte instruction boundary outside the certified mouse flow.
+        Check(mif::RevalidateCameraSite(site,Read,&memory,Commit,&memory)&&decoderCalls>decoded,"any changed observed byte forces full HDE and flow validation");
+        const auto refreshed=decoderCalls;
+        Check(mif::RevalidateCameraSite(site,Read,&memory,Commit,&memory)&&decoderCalls==refreshed,"accepted same-contract code change refreshes the exact snapshot");
+        memory.unreadable=true;
+        Check(!mif::RevalidateCameraSite(site,Read,&memory,Commit,&memory)&&!site.active&&site.degraded,"cached certification never hides unreadable live code or residual ownership");
+    }
+    Memory memory;mif::CameraSiteLifecycle site;Install(memory,site,0);
+    Check(mif::RevalidateCameraSite(site,Read,&memory,Commit,&memory),"dependency failure fixture starts certified");
+    memory.coefficientUnreadable=true;
+    Check(!mif::RevalidateCameraSite(site,Read,&memory,Commit,&memory)&&!site.active,"cached certification never hides a fresh coefficient read failure");
+
+    Memory scalarMemory;mif::CameraSiteLifecycle scalar;Install(scalarMemory,scalar,0);
+    scalar.path=mif::CameraPath::ScalarOnly;scalarMemory.coefficientUnreadable=true;
+    for(unsigned repeat=0;repeat<3;++repeat){
+        const auto decoded=decoderCalls;
+        Check(mif::RevalidateCameraSite(scalar,Read,&scalarMemory,Commit,&scalarMemory)&&decoderCalls>decoded,"incomplete scalar fallback observation is never reusable certification");
+    }
+}
+void DependencyMutations(){
+    const std::array<std::array<std::uintptr_t,4>,5> addresses{{
+        {{0x859024,0x858B90,0x85A5C4,0}},
+        {{0x8631B0,0x858B90,0x85A5C4,0}},
+        {{0x858B50,0x859024,0x858B3C,0x85A5C4}},
+        {{0x859024,0x858B90,0x85A5C4,0}},
+        {{0x85A5C4,0x858B90,0x8631B0,0}}
+    }};
+    for(unsigned index=0;index<5;++index)for(const auto address:addresses[index]){
+        if(!address)continue;
+        Memory memory;mif::CameraSiteLifecycle site;Install(memory,site,index);
+        Check(mif::RevalidateCameraSite(site,Read,&memory,Commit,&memory),"each dependency mutation starts with an accepted certificate");
+        float* coefficient=nullptr;
+        switch(address){
+        case 0x859024:coefficient=&memory.minus3;break;case 0x858B90:coefficient=&memory.plus4;break;
+        case 0x85A5C4:coefficient=&memory.fov;break;case 0x8631B0:coefficient=&memory.minus25;break;
+        case 0x858B3C:coefficient=&memory.plus3;break;case 0x858B50:coefficient=&memory.zero;break;
+        default:break;
+        }
+        Check(coefficient!=nullptr,"dependency fixture address is explicitly backed");
+        if(!coefficient)continue;
+        *coefficient+=1;
+        const auto decoded=decoderCalls;
+        Check(!mif::RevalidateCameraSite(site,Read,&memory,Commit,&memory)&&decoderCalls>decoded,
+              "every captured coefficient change forces full validation and revokes its routine");
+        Check(!site.active&&!site.degraded&&!site.validation.valid,
+              "clean retirement invalidates its certificate and leaves no false active coverage");
+    }
+    // Fixed storage must fail closed rather than silently omit a future
+    // validator's seventeenth dependency. Addresses here are synthetic keys.
+    mif::CameraDependencies dependencies;
+    for(std::size_t i=0;i<dependencies.values.size();++i)dependencies.Observe(i,1);
+    Check(dependencies.complete,"the full fixed dependency budget is usable");
+    dependencies.Observe(dependencies.values.size(),1);
+    Check(!dependencies.complete,"dependency overflow makes an observation non-cacheable");
+    mif::CameraDependencies changing;changing.Observe(1,1);changing.Observe(1,2);
+    Check(!changing.complete,"inconsistent repeated reads cannot certify an observation");
+}
 } // namespace
-int main(){Ownership();Targets();Faults();if(failures)return 1;std::puts("PASS: production camera lifecycle core, synthetic memory; no Windows/GTA execution");}
+int main(){Ownership();Targets();Faults();RepeatedValidation();DependencyMutations();if(failures)return 1;std::puts("PASS: production camera lifecycle core, synthetic memory; no Windows/GTA execution");}

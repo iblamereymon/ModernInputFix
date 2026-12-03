@@ -201,6 +201,7 @@ bool ReadReferences(float& x,float& y) {
 }
 bool ResolveSite(std::size_t index) {
     auto& site=sites[index];
+    site.validation.valid=false;
     site.index=index;
     const auto address=cameraRoutines[index].verticalOperand;
     CameraOperandPlan plan;
