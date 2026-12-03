@@ -38,6 +38,7 @@ jobs:
         with:
           name: synthetic-results
           path: |
+            build/010/**/results.json
             build/090/camera/results.json
             build/streams090/results.json
             build/tests/results.json
@@ -59,6 +60,8 @@ jobs:
         configuration: [Debug, Release]
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0 # immutable 0.8/0.9 benchmark sources
       - uses: microsoft/setup-msbuild@v2
       - name: Verify immutable baseline
         run: python tools/verify_baseline.py
@@ -109,6 +112,38 @@ jobs:
           if errorlevel 1 exit /b 1
           python tools\run_090_stream_tests.py --compiler cl > build\run_090_stream_tests-msvc.log 2>&1
           if errorlevel 1 exit /b 1
+          python tools\run_010_camera_tests.py --compiler cl > build\run_010_camera_tests-msvc.log 2>&1
+          if errorlevel 1 exit /b 1
+          python tools\run_010_input_tests.py --compiler cl > build\run_010_input_tests-msvc.log 2>&1
+          if errorlevel 1 exit /b 1
+      - name: Compare three versions with MSVC Release x86
+        if: matrix.configuration == 'Release'
+        shell: cmd
+        run: |
+          for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\Common7\Tools\VsDevCmd.bat" -arch=x86 -host_arch=x64
+          python tools\run_010_benchmarks.py --compiler cl --platform native-clock-locks > build\run_010_benchmarks-msvc.log 2>&1
+          if errorlevel 1 exit /b 1
+      - name: Record benchmark evidence
+        if: matrix.configuration == 'Release'
+        shell: pwsh
+        run: |
+          $folder = 'build/benchmark010/cl-native-clock-locks'
+          $scope = Get-Content "$folder/scope.json" -Raw | ConvertFrom-Json
+          if ($scope.status -ne 'complete') { throw 'Comparative benchmark incomplete' }
+          $summary = Import-Csv "$folder/summary.csv"
+          foreach ($version in @('0.8.0-dev', '0.9.0-dev', '0.10.0-dev')) {
+            $rows = @($summary | Where-Object version -eq $version)
+            Write-Output "::notice title=Pipeline benchmark ${version}::$($rows | ConvertTo-Json -Compress)"
+          }
+          $clock = @(Import-Csv "$folder/clock-summary.csv")
+          Write-Output "::notice title=Clock benchmark::$($clock | ConvertTo-Json -Compress)"
+          $evidence = [ordered]@{
+            compiler = $scope.compiler_identity; environment = $scope.environment; processor = $scope.processor
+            mode = $scope.platform_mode; flags = $scope.optimization_flags; rounds = $scope.rounds; samples = $scope.samples_per_workload
+            source_fingerprints = @($scope.versions.PSObject.Properties | ForEach-Object { @{version=$_.Name; fingerprint=$_.Value.tree_fingerprint_sha256; commit=$_.Value.commit} })
+            files = @(Get-ChildItem "$folder/*.csv", "$folder/scope.json" | ForEach-Object { @{name=$_.Name; sha256=(Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()} })
+          }
+          Write-Output "::notice title=Benchmark provenance::$($evidence | ConvertTo-Json -Depth 8 -Compress)"
       - name: Publish harness failure diagnostics
         if: failure()
         shell: pwsh
@@ -120,10 +155,10 @@ jobs:
             }
           }
           Get-ChildItem build -Filter '*-msvc.log' | ForEach-Object {
-            Get-Content $_.FullName | Select-String "\b(error|warning) [A-Z]+[0-9]+\b|fatal error|^FAIL:|: exit (-|[1-9])" | Select-Object -Last 8 | ForEach-Object { Write-Output "::error::$($_.Line)" }
+            Get-Content $_.FullName | Select-String "\b(error|warning) [A-Z]+[0-9]+\b|fatal error|^FAIL:|^ERROR:|Assertion|Traceback|: exit (-|[1-9])" | Select-Object -Last 8 | ForEach-Object { Write-Output "::error::$($_.Line)" }
           }
           if (Test-Path build/native-ctest.log) {
-            Get-Content build/native-ctest.log | Select-String "FAIL|error|Exception" | Select-Object -Last 5 | ForEach-Object { Write-Output "::error::$($_.Line)" }
+            Get-Content build/native-ctest.log | Select-String "FAIL|error|Exception|Assertion|Traceback" | Select-Object -Last 5 | ForEach-Object { Write-Output "::error::$($_.Line)" }
           }
       - name: Package and verify native distribution
         shell: pwsh
@@ -136,22 +171,26 @@ jobs:
           python tools/verify_pe.py "$stage/ModernInputFix.asi" | Set-Content "$stage/PE_REPORT.json"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $pe = Get-Content "$stage/PE_REPORT.json" -Raw | ConvertFrom-Json
-          if (($pe.file_version -join '.') -ne '0.9.0.0') { throw 'Unexpected plugin version' }
+          if (($pe.file_version -join '.') -ne '0.10.0.0') { throw 'Unexpected plugin version' }
           Copy-Item README.md,CHANGELOG.md,NATIVE_VALIDATION.md,FINAL_REVIEW_PT-BR.md $stage
+          New-Item "$stage/docs" -ItemType Directory -Force | Out-Null
+          Copy-Item docs/REPORT_0_10_0.md,docs/MANUAL_SAMP_0_10_0.md "$stage/docs"
           $provenance = [ordered]@{
-            version = '0.9.0-dev'; configuration = $config; architecture = 'x86'
+            version = '0.10.0-dev'; configuration = $config; architecture = 'x86'
             compiler = 'MSVC'; commit = '${{ github.sha }}'; run = '${{ github.run_id }}'
             native_smokes = 'CTest passed'; game_validation = 'NOT RUN'
             asi_sha256 = $pe.sha256
           }
           $provenance | ConvertTo-Json | Set-Content "$stage/BUILD_PROVENANCE.json"
+          Add-Content "$stage/docs/REPORT_0_10_0.md" "`n## Evidência do runner deste pacote`nConfiguração $config; commit ${{ github.sha }}; execução ${{ github.run_id }}. Build MSVC/CMake Win32, PE/adversarial, quatro CTests nativos e todos os harnesses configurados passaram antes do empacotamento. GTA/SA-MP/open.mp: NOT RUN. Hashes finais em SHA256SUMS e proveniência deste pacote. Conclusão dos outros jobs deve ser consultada na execução do CI."
+
           $checksums = Get-ChildItem $stage -File -Recurse | Sort-Object FullName | ForEach-Object {
             $relative = [IO.Path]::GetRelativePath((Resolve-Path $stage).Path, $_.FullName).Replace('\', '/')
             '{0}  {1}' -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant(), $relative
           }
           $checksums | Set-Content "$stage/SHA256SUMS"
           New-Item build/dist -ItemType Directory -Force | Out-Null
-          $archive = "build/dist/ModernInputFix-0.9.0-dev-$config-x86.zip"
+          $archive = "build/dist/ModernInputFix-0.10.0-dev-$config-x86.zip"
           Compress-Archive "$stage/*" $archive -Force
           $verify = "build/verify-$config"
           Expand-Archive $archive $verify -Force
@@ -162,7 +201,13 @@ jobs:
           }
           $hash = (Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  $([IO.Path]::GetFileName($archive))" | Set-Content "$archive.sha256"
-          Write-Output "::notice title=Verified native package::$config PE32 i386 version 0.9.0.0; ASI SHA256 $($pe.sha256); ZIP SHA256 $hash; all package member hashes matched"
+          Write-Output "::notice title=Verified native package::$config PE32 i386 version 0.10.0.0; ASI SHA256 $($pe.sha256); ZIP SHA256 $hash; all package member hashes matched"
+          $camera = Get-Content "build/010/native-camera-$config/results.json" -Raw | ConvertFrom-Json
+          foreach ($result in $camera.results) {
+            foreach ($line in ($result.output -split "`n" | Where-Object { $_ -match '^PASS:|^CAMERA_COST:' })) {
+              Write-Output "::notice title=Native camera laboratory::$config $line"
+            }
+          }
           [xml]$nativeResults = Get-Content build/cmake/native-results.xml -Raw
           foreach ($case in $nativeResults.testsuite.testcase) {
             Write-Output "::notice title=Native CTest::$config $($case.name) $($case.status)"
@@ -182,9 +227,14 @@ jobs:
             build/*.asi
             build/*.sha256
             build/*.map
+            build/benchmark010/cl-native-clock-locks/*.csv
+            build/benchmark010/cl-native-clock-locks/*.json
+            build/benchmark010/cl-native-clock-locks/*.log
             build/cmake/${{ matrix.configuration }}/ModernInputFix.asi
+            build/010/native-camera-*/results.json
             build/cmake/native-results.xml
             build/cmake/Testing/Temporary/LastTest.log
+            build/010/**/results.json
             build/090/camera/results.json
             build/streams090/results.json
             build/tests/results.json
