@@ -48,13 +48,13 @@ P50/P95/P99 descrevem médias de bursts; CPU e throughput são de host. Contenç
 
 REFERENCES_0_9_0.md registra 15 revisões e 61 arquivos consultados com hash/licença. CAMERA_PATHS_0_9_0.md registra caminhos padrão/veículos/espectador, gates e decisões. FollowPed_SA e veículos têm fórmulas diretas H/H equilibradas, mas movimentos automáticos, clamps e transições impedem uma correção global. Espectador depende do dispatch do cliente multiplayer. A composição com ModernAim/FusionFix exige teste específico. Nenhum novo patch foi justificado nessas rotinas.
 
-Revisão independente confirmou o isolamento de épocas, a validação final e o staging de targets. A revisão identificou proveniência histórica incompatível no helper de pacote; a proveniência 0.8 foi arquivada e a metadata atual distingue preparação de fonte e pacote real do CI. O helper exige novos binários e hashes medidos, com mensagem explícita quando faltam. Resultados finais de CI e eventuais achados posteriores serão registrados abaixo.
+Revisão independente confirmou o isolamento de épocas, a validação final e o staging de targets. A revisão identificou proveniência histórica incompatível no helper de pacote; a proveniência 0.8 foi arquivada e a metadata atual distingue preparação de fonte e pacote real do CI. O helper exige novos binários e hashes medidos, com mensagem explícita quando faltam. A revisão final encerrou os achados de proveniência e atribuição histórica do README. Nenhum achado importante ou crítico permaneceu aberto.
 
 ## Build e distribuição
 
 Versão do projeto/INI/strings 0.9.0-dev, recursos PE 0.9.0.0. O workflow existente mantém source-tests, mingw-release e a matriz Windows Debug/Release. As duas novas suítes participam de CTest host e dos harnesses MSVC. O pacote inclui ASI, INIs, README, CHANGELOG, licenças, PE_REPORT.json, BUILD_PROVENANCE.json e SHA256SUMS, com checksum externo do ZIP. O runner extrai o ZIP e reconfere seus membros antes do upload.
 
-Na execução PR 47094192634, MSBuild/análise, CMake, verificação PE/adversarial e os três smokes nativos passaram em Debug e Release. O job MinGW Release passou. Os harnesses MSVC adicionais e source-tests ainda estavam em andamento na consulta; os pacotes aguardavam essas etapas. Nenhum resultado Windows da 0.8 é atribuído à 0.9. Os pacotes esperados são ModernInputFix-0.9.0-dev-Release-x86.zip e ModernInputFix-0.9.0-dev-Debug-x86.zip. Artefatos são disponibilizados no GitHub Actions, sem publicação de release pública. Os commits coerentes de plano, lifecycle, câmera e integração ficam na aba Commits do PR.
+Na execução PR 47094192634, MSBuild/análise, CMake, verificação PE/adversarial e os três smokes nativos passaram em Debug e Release. O job MinGW Release passou. Os harnesses MSVC adicionais, os dois runners 090 e source-tests também passaram. Os quatro jobs concluíram com sucesso e os dois pacotes foram publicados. Nenhum resultado Windows da 0.8 é atribuído à 0.9. Os pacotes esperados são ModernInputFix-0.9.0-dev-Release-x86.zip e ModernInputFix-0.9.0-dev-Debug-x86.zip. Artefatos são disponibilizados no GitHub Actions, sem publicação de release pública. Os commits coerentes de plano, lifecycle, câmera e integração ficam na aba Commits do PR.
 
 ## Gates manuais e riscos conhecidos
 
@@ -63,6 +63,40 @@ MANUAL_SAMP_0_9_0.md prepara a validação do responsável. GTA SA, SA-MP 0.3.7/
 
 ## Publicação e acompanhamento
 
-PR https://github.com/iblamereymon/ModernInputFix/pull/4. O código integrado foi publicado em 4719da4. As execuções iniciadas são https://github.com/iblamereymon/ModernInputFix/actions/runs/47094192634 (PR) e https://github.com/iblamereymon/ModernInputFix/actions/runs/47094177950 (push). A conclusão dos quatro jobs e a existência dos pacotes devem ser verificadas nessas execuções. Os resultados parciais acima comprovam build/PE/smokes. A conclusão dos harnesses, dos quatro jobs e a publicação/checksums dos pacotes permanecem pendentes. O commit documental posterior preserva a árvore de código medida e validada nessas execuções, usando [skip ci] para evitar repetição.
+PR https://github.com/iblamereymon/ModernInputFix/pull/4. O código integrado foi publicado em 4719da4. As execuções iniciadas são https://github.com/iblamereymon/ModernInputFix/actions/runs/47094192634 (PR) e https://github.com/iblamereymon/ModernInputFix/actions/runs/47094177950 (push). A conclusão dos quatro jobs e a existência dos pacotes devem ser verificadas nessas execuções. Os resultados parciais acima comprovam build/PE/smokes. A consulta final confirmou todos os quatro jobs aprovados, pacotes publicados e checksums conferidos no runner. O commit documental posterior preserva a árvore de código medida e validada nessas execuções, usando [skip ci] para evitar repetição.
 
 As épocas protegem relatórios admitidos antes de uma transição do consumidor. Registros já enfileirados no Windows continuam classificados pelo foco observado no processamento; o RAWINPUT buffered não fornece um histórico de época de foco por registro ao plugin. Os testes de host não qualificam essa agenda física de mensagens.
+
+
+## Evidência final do CI
+
+A execução PR 47094192634 concluiu success nos quatro jobs. MSBuild/análise e CMake compilaram Debug/Release Win32. PE e nove testes adversariais passaram por configuração; CTest nativo executou os três smokes e os harnesses MSVC, inclusive câmera090 e streams090, concluíram com sucesso. O CTest host tem 16 entradas registradas e seu job passou. A execução x87 de 1000 casos passou em Linux IA32 nativo, conforme anotação do job source-tests. O skip local permanece registrado separadamente.
+
+Os artefatos abaixo estavam publicados e não expirados. Cada um contém o ZIP de distribuição e seu checksum externo. O runner extraiu os pacotes e verificou os hashes de todos os membros. O acesso a Azure Blob no workspace é bloqueado pela rede já observada, portanto não houve download/segunda inspeção local destes ZIPs.
+
+| Pacote | ASI SHA-256 | ZIP SHA-256 | ID do artefato |
+|---|---|---|---|
+| Release | 3d7d407cb81b66362a4e627bde43bd43149e3cf44a87a37092f7bd18266ae3bd | 166ca1d8ada7a3e6e8befaeb53aece7a931a58812754456a5b1b8c8bbf85c978 | 15713003078 |
+| Debug | 6c7a7cd46bb7e2536686346dea3618c56dd4daf017ab6a98f68c9371481c7a88 | b209ee6510d5cafc4bb9d9429afca9d0b723daafdcc3c8cfa3d13f9429af6746 | 15712092344 |
+
+Release https://github.com/iblamereymon/ModernInputFix/actions/runs/47094192634/artifacts/15713003078
+
+Debug https://github.com/iblamereymon/ModernInputFix/actions/runs/47094192634/artifacts/15712092344
+
+Os demais artefatos são baseline-Debug-Win32, baseline-Release-Win32, synthetic-results e ModernInputFix-MinGW-Release-x86-development, disponíveis na página da execução. A metadata de fonte foi atualizada com os hashes medidos, preservando a proveniência gerada dentro de cada pacote.
+
+A versão permanece experimental para a Camera Engine. Smokes e cálculos aprovados fornecem evidência para os contratos exercitados. Qualificação de dispatch, sincronização dos leitores de câmera, modos, dispositivos físicos, mods e latência mouse-to-photon continua dependente do guia manual.
+
+### Histórico de commits
+
+```text
+24812d2 docs: plan 0.9.0 camera and input stabilization
+1097ee2 fix: isolate report admission from consumer lifecycle epochs
+e34d9da fix: validate final camera targets and preserve failed refresh state
+5c7a92a test: cover million-report streams and compare 0.8 versus 0.9 capture cost
+2830830 build: integrate 0.9.0 tests version resources and x86 distribution
+4719da4 docs: record 0.9.0 research validation benchmarks and manual qualification
+4a0e653 docs: record 0.9.0 PR and verified native milestones [skip ci]
+```
+
+O commit documental final sucede esta lista e preserva a árvore de produção testada. Branch e PR ficam disponíveis para revisão e decisão de merge do responsável.
