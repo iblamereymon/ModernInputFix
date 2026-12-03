@@ -1,0 +1,3 @@
+PASS: cursor_disabled
+PASS: window_queries
+PASS: telemetry_release

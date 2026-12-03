@@ -1,3 +1,7 @@
+# Gate 0.10.0-dev
+
+O CI preserva os três smokes anteriores e acrescenta native_camera, em Debug/Release. Reproduza no Developer Prompt MSVC x86: `python tools/run_native_camera_smoke.py --configuration Debug` (ou Release). Compila código de produção e HDE com headers/APIs Windows reais, sem MIF_HOST_TESTING. Sete processos isolados cobrem instalação/update/retirada/handover, referências inalteradas, edição estrangeira, flow/coefficient, overflow seletivo e falha de leitura. Fixtures x86 independentes em memória executável não são execução do GTA. O caso unchanged mede custo de revalidação com QPC e não mouse-to-photon. Fonte/limites e resultados efetivos em docs/REPORT_0_10_0.md; roteiro de jogo em docs/MANUAL_SAMP_0_10_0.md. Procedimentos históricos abaixo continuam referências, não aprovação antecipada da versão corrente.
+
 # Validação nativa — ModernInputFix 0.9.0-dev
 
 **Qualificação dentro de GTA SA, SA-MP e open.mp permanece pendente.** Os resultados dos builds e smokes Windows da versão atual estão em docs/REPORT_0_9_0.md. As compilações x86, os doubles, sanitizers e o QEMU não preenchem esses gates. Este procedimento permite registrar resultados reais sem confundir conservação de counts, ganho angular, projeção e latência.

@@ -1,3 +1,7 @@
+# Campanha 0.10.0-dev
+
+O runner tools/run_010_benchmarks.py compara commits fixos0.8/0.9 e bytes congelados0.10, com cinco rodadas e101 amostras por workload. No MSVC usa /O2 /MT x86, QPC e SRW/CV reais; demais fronteiras são doubles explícitos. CPU é GetProcessTimes, não std::clock MSVC. Há seis perfis, sete tamanhos de burst, CSVs brutos validados e microbenchmark separado de clock. Percentis representam médias de bursts, não latência física. Todos os resultados adversos são preservados. Resultados atuais e qualificação estão em docs/REPORT_0_10_0.md; resultados de campanhas anteriores abaixo pertencem às respectivas toolchains/ambientes e não são comparação direta com MSVC.
+
 # Benchmarks — 0.9.0-dev contra 0.8.0-dev
 
 Cinco rodadas com ordem intercalada e compilador/fixture idênticos, sem pacing físico, em Cloud Linux compartilhado. A mediana entre rodadas descreve custo médio por relatório de cada burst. Percentis são de médias de bursts. Os valores adversos foram preservados. A proteção de época adiciona uma leitura atomic64 por relatório e uma comparação por slot; o custo Windows x86 precisa de medição própria.

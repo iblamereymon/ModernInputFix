@@ -1,0 +1,3 @@
+FAIL: cursor-disabled policy must not renegotiate registration each report
+FAIL: one target/root observation per report
+FAIL: lock-wait histogram must be published after SRW release

@@ -1,0 +1,61 @@
+{
+  "scope": "Production input optimization regression tests with instrumented Win32 doubles.",
+  "results": [
+    {
+      "command": [
+        "g++",
+        "-std=c++17",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Werror",
+        "-pthread",
+        "-DMIF_HOST_TESTING=1",
+        "-DMIF_INPUT_010_TESTING=1",
+        "-Isrc",
+        "-Itests/support",
+        "tests/unit/input_010_tests.cpp",
+        "src/raw_startup.cpp",
+        "src/logger.cpp",
+        "src/device_manager.cpp",
+        "src/raw_buffer.cpp",
+        "src/cursor_fix.cpp",
+        "src/dpi_awareness.cpp",
+        "src/sensitivity_fix.cpp",
+        "tests/support/windows_sync.cpp",
+        "-o",
+        "/workspace/ModernInputFix/build/010/input-asan/input",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer",
+        "-g"
+      ],
+      "exit_code": 0,
+      "output": ""
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/010/input-asan/input",
+        "cursor_disabled"
+      ],
+      "exit_code": 0,
+      "output": "PASS: cursor_disabled\n"
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/010/input-asan/input",
+        "window_queries"
+      ],
+      "exit_code": 0,
+      "output": "PASS: window_queries\n"
+    },
+    {
+      "command": [
+        "/workspace/ModernInputFix/build/010/input-asan/input",
+        "telemetry_release"
+      ],
+      "exit_code": 0,
+      "output": "PASS: telemetry_release\n"
+    }
+  ]
+}
