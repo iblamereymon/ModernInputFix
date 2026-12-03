@@ -23,7 +23,11 @@ HANDLE NewEventHandle(std::shared_ptr<TestEvent> event) {
 std::mutex& GetLock(SRWLOCK* key){std::lock_guard<std::mutex> l(registryLock);auto& p=locks[key];if(!p)p=std::make_unique<std::mutex>();return *p;}
 std::condition_variable& GetCondition(CONDITION_VARIABLE* key){std::lock_guard<std::mutex> l(registryLock);auto& p=conditions[key];if(!p)p=std::make_unique<std::condition_variable>();return *p;}
 }
-void AcquireSRWLockExclusive(SRWLOCK* p){if(fake::beforeSrwLock)fake::beforeSrwLock(p);GetLock(p).lock();if(fake::afterSrwLock)fake::afterSrwLock(p);}void ReleaseSRWLockExclusive(SRWLOCK* p){GetLock(p).unlock();}
+void AcquireSRWLockExclusive(SRWLOCK* p){if(fake::beforeSrwLock)fake::beforeSrwLock(p);GetLock(p).lock();if(fake::afterSrwLock)fake::afterSrwLock(p);}void ReleaseSRWLockExclusive(SRWLOCK* p){
+#ifdef MIF_INPUT_010_TESTING
+ if(fake::beforeSrwRelease)fake::beforeSrwRelease(p);
+#endif
+ GetLock(p).unlock();}
 BOOL SleepConditionVariableSRW(CONDITION_VARIABLE* cv,SRWLOCK* lock,DWORD ms,ULONG){std::unique_lock<std::mutex> held(GetLock(lock),std::adopt_lock);const auto status=GetCondition(cv).wait_for(held,std::chrono::milliseconds(ms));held.release();if(status==std::cv_status::timeout){fake::lastError=ERROR_TIMEOUT;return FALSE;}return TRUE;}
 void WakeAllConditionVariable(CONDITION_VARIABLE* cv){GetCondition(cv).notify_all();}
 ULONGLONG GetTickCount64(){return static_cast<ULONGLONG>(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count());}

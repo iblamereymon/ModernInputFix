@@ -132,7 +132,14 @@ inline LONG InterlockedCompareExchange(volatile LONG* p,LONG v,LONG expected){st
 inline LONG InterlockedExchangeAdd(volatile LONG* p,LONG v){if(fake::beforeAdd){auto f=fake::beforeAdd;fake::beforeAdd=nullptr;f(p);}std::lock_guard<std::mutex> lock(boundary::atomicLock);LONG old=*p;const auto bits=static_cast<std::uint32_t>(old)+static_cast<std::uint32_t>(v);LONG result=0;std::memcpy(&result,&bits,sizeof result);*p=result;return old;}
 inline LONG InterlockedOr(volatile LONG* p,LONG v){std::lock_guard<std::mutex> lock(boundary::atomicLock);LONG old=*p;*p=old|v;return old;}
 inline LONG InterlockedAnd(volatile LONG* p,LONG v){std::lock_guard<std::mutex> lock(boundary::atomicLock);LONG old=*p;*p=old&v;return old;}
+#ifdef MIF_INPUT_010_TESTING
+namespace boundary { inline unsigned windowQueries=0, ancestorQueries=0; }
+inline BOOL IsWindow(HWND h){++boundary::windowQueries;return h!=nullptr;}
+inline HWND GetAncestor(HWND h,UINT){++boundary::ancestorQueries;return h;}
+namespace fake { inline void(*beforeSrwRelease)(SRWLOCK*)=nullptr; }
+#else
 inline BOOL IsWindow(HWND h){return h!=nullptr;}inline HWND GetAncestor(HWND h,UINT){return h;}
+#endif
 inline HWND GetForegroundWindow(){return fake::foregroundWindow;}
 inline DWORD GetWindowThreadProcessId(HWND,DWORD* pid){*pid=fake::foregroundProcessId;return 1;}inline DWORD GetCurrentProcessId(){return 1;}
 BOOL SetEvent(HANDLE);
