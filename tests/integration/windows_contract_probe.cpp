@@ -56,6 +56,24 @@ int main(int argc, char **argv) {
     Result("factory", hr);
     Registry("after_factory");
     if (FAILED(hr)) return 2;
+    IDirectInput8A *same = nullptr;
+    IDirectInput8W *wide = nullptr;
+    const HRESULT sameHr = input->QueryInterface(IID_IDirectInput8A,
+        reinterpret_cast<void **>(&same));
+    const HRESULT wideHr = input->QueryInterface(IID_IDirectInput8W,
+        reinterpret_cast<void **>(&wide));
+    const auto entry = [](void *object) -> void * {
+        return object ? (*static_cast<void ***>(object))[3] : nullptr;
+    };
+    std::printf("CONTRACT {\"phase\":\"interface_aliases\",\"same_hresult\":%ld,"
+                "\"wide_hresult\":%ld,\"same_pointer\":%s,\"same_create_entry\":%s,"
+                "\"wide_pointer\":%s,\"wide_create_entry\":%s}\n",
+                static_cast<long>(sameHr), static_cast<long>(wideHr),
+                same == input ? "true" : "false", entry(same) == entry(input) ? "true" : "false",
+                static_cast<void *>(wide) == input ? "true" : "false",
+                entry(wide) == entry(input) ? "true" : "false");
+    if (same) same->Release();
+    if (wide) wide->Release();
     IDirectInputDevice8A *device = nullptr;
     hr = input->CreateDevice(GUID_SysMouse, &device, nullptr);
     Result("create_device", hr);
