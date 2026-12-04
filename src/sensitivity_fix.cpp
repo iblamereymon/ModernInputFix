@@ -46,11 +46,6 @@ SensitivityRefresh SensitivityTracker::Refresh(const Settings& s,double x,double
     x_=x;y_=y;already_=already;fix_=s.fixAxisImbalance;linked_=s.linkAxes;multX_=s.sensitivityX;multY_=s.sensitivityY;targets_=next;valid_=true;
     output=next;return SensitivityRefresh::Changed;
 }
-void ConfigureSensitivity(const Settings &s) noexcept {
-    options = s;
-    state = (s.enabled && s.sensitivity) ? SensitivityState::Pending : SensitivityState::Disabled;
-    Record(Event::SensitivityState, static_cast<unsigned>(state.load()));
-}
 SensitivityState CurrentSensitivityState() noexcept {
     return state.load(std::memory_order_acquire);
 }
@@ -80,9 +75,19 @@ bool referenceValid = false;
 float originalHorizontal=0,originalVertical=0;
 SRWLOCK sensitivityLock = SRWLOCK_INIT;
 struct Lock {
-    Lock() { AcquireSRWLockExclusive(&sensitivityLock); }
-    ~Lock() { ReleaseSRWLockExclusive(&sensitivityLock); }
+    explicit Lock(bool tryOnly=false) {
+        if(tryOnly)owned=TryAcquireSRWLockExclusive(&sensitivityLock)!=FALSE;
+        else AcquireSRWLockExclusive(&sensitivityLock);
+    }
+    ~Lock() { if(owned)ReleaseSRWLockExclusive(&sensitivityLock); }
+    bool owned=true;
 };
+bool nativeHandover=false;
+bool maintenanceScheduled=false; // Protected by sensitivityLock, including the first arm.
+// Only the scheduling owner uses these. The module and timer live for the process.
+PTP_TIMER maintenanceTimer=nullptr;
+constexpr unsigned firstMaintenanceDelay=25,maxMaintenanceDelay=500;
+unsigned maintenanceDelay=firstMaintenanceDelay;
 bool Read(std::uintptr_t address, void *output, std::size_t bytes, bool executable = false) {
     MEMORY_BASIC_INFORMATION memory{};
     if (!VirtualQuery(reinterpret_cast<const void *>(address), &memory, sizeof(memory)) ||
@@ -109,8 +114,10 @@ class ThreadPause {
     ThreadPause(const ThreadPause &) = delete;
     ThreadPause &operator=(const ThreadPause &) = delete;
     ThreadPause() {
-        if (!coordination_.owns_lock())
+        if (!coordination_.owns_lock()) {
+            Record(Event::SensitivityFailure,coordination_.failure_code());
             return;
+        }
         const HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0);
         if (snapshot == INVALID_HANDLE_VALUE)
             return;
@@ -160,20 +167,45 @@ bool ReadCameraMemory(void*,std::uintptr_t address,void* output,std::size_t byte
 bool AnalyzeSite(std::size_t index,CameraOperandPlan& plan,CameraPath& path) {
     return AnalyzeCameraSite(index,nullptr,ReadCameraMemory,nullptr,plan,path);
 }
+enum class RetirementGeometry { Foreign, Unavailable, Scalar };
+RetirementGeometry ObserveRetirementGeometry(const CameraRoutine& routine,const PatchWord& word) {
+    std::array<unsigned char,4096> code;
+    if(word.address<routine.entry+2||word.address-routine.entry>code.size()-4)
+        return RetirementGeometry::Foreign;
+    const auto opcodeOffset=word.address-routine.entry-2;
+    const auto bytes=opcodeOffset+6;
+    if(!Read(routine.entry,code.data(),bytes,true))return RetirementGeometry::Unavailable;
+    std::uint16_t opcode=0;std::memcpy(&opcode,code.data()+opcodeOffset,2);
+    // These two unprefixed opcodes encode exactly six bytes. Prove the start
+    // from the live routine entry before treating the DWORD as a scalar.
+    if(opcode!=word.opcode||(opcode!=0x05D9&&opcode!=0x0DD8)||
+       !CameraRetirementEntry(code.data(),bytes)||
+       !CameraInstructionBoundary(code.data(),bytes,opcodeOffset))return RetirementGeometry::Foreign;
+    return RetirementGeometry::Scalar;
+}
 PatchResult Commit(void*,CameraSite& site,bool restore) {
     ThreadPause pause;
-    if (!pause.Valid()) return {};
+    if(!pause.Valid()){
+        site.retryable=restore;
+        PatchResult result;result.residualOwned=restore;return result;
+    }
     // Installation requires a current contract under the existing thread pause.
-    // Retirement requires the known opcode and owned operand, even after foreign flow edits.
     if(!restore){
+        PatchResult rejected;rejected.conflict=true;rejected.residualOwned=false;
         CameraOperandPlan current;CameraPath path=CameraPath::ScalarOnly;
         if(!AnalyzeSite(site.index,current,path) || path!=site.path ||
-           current.externalScalar!=site.externalScalar)return {};
+           current.externalScalar!=site.externalScalar)return rejected;
         const auto expectedFirst=(dynamic || site.path!=CameraPath::ScalarOnly)?
             current.horizontal:cameraRoutines[site.index].verticalOperand;
-        if(site.words[0].address!=expectedFirst)return {};
+        if(site.words[0].address!=expectedFirst)return rejected;
     }
-    const PatchMemory memory{nullptr,
+    unsigned scalar=0,unavailable=0;
+    if(restore)for(std::size_t i=0;i<site.count;++i){
+        const auto geometry=ObserveRetirementGeometry(cameraRoutines[site.index],site.words[i]);
+        if(geometry==RetirementGeometry::Scalar)scalar|=1u<<i;
+        if(geometry==RetirementGeometry::Unavailable)unavailable|=1u<<i;
+    }
+    const PatchMemory memory{&scalar,
         [](void*, const PatchWord& w, std::uint32_t& value, std::uint16_t& opcode){
             unsigned char instruction[6]{};
             if(!Read(w.address-2,instruction,6,true))return false;
@@ -190,8 +222,18 @@ PatchResult Commit(void*,CameraSite& site,bool restore) {
             if(!ok)Record(Event::SensitivityFailure,GetLastError());
             return ok;
         },
-        [](void*){const bool ok=FlushInstructionCache(GetCurrentProcess(),nullptr,0)!=FALSE;if(!ok)Record(Event::SensitivityFailure,GetLastError());return ok;}};
-    return CommitPatchWords(site.words.data(),site.count,restore,memory);
+        [](void*){const bool ok=FlushInstructionCache(GetCurrentProcess(),nullptr,0)!=FALSE;if(!ok)Record(Event::SensitivityFailure,GetLastError());return ok;},
+        restore?+[](void* context,std::size_t index){return (*static_cast<const unsigned*>(context)&(1u<<index))!=0;}:nullptr};
+    const auto result=CommitPatchWords(site.words.data(),site.count,restore,memory,
+                                       site.protectionFailed?0:site.rollbackUncertain);
+    if(restore){
+        auto uncertainty=site.rollbackUncertain|result.rollbackUncertain;
+        const bool protectionAccounted=!site.protectionFailed&&result.protectionRestored;
+        if(protectionAccounted&&result.flushVerified)uncertainty&=~(result.originalWords&~result.rollbackUncertain);
+        site.retryable=result.unreadableWords||(result.ownedWords&(scalar|unavailable))||
+            (protectionAccounted&&(uncertainty&(result.originalWords|unavailable)));
+    }
+    return result;
 }
 bool ReadReferences(float& x,float& y) {
     // The adjacent game cells are sampled with one API call. They remain untouched.
@@ -235,10 +277,8 @@ bool BuildPlan() {
         if(site.count){
             const auto result=Commit(nullptr,site,false);
             if(!result.Complete()){
-                site.protectionFailed=!result.protectionRestored;
-                site.degraded=result.residualOwned||site.protectionFailed;
-                // A partial install may still reference the cells. Retire it now;
-                // failed cleanup remains degraded and will be retried on handover.
+                RememberCameraRollback(site,result);
+                // Incomplete rollback can outlive an exact operand match.
                 if(site.degraded)RetireCameraSite(site,Commit,nullptr);
                 coverage[index].store(site.degraded?CameraDegraded:CameraConflict,std::memory_order_release);
                 failed=true;Record(Event::CameraPathRejected,static_cast<unsigned>(index));continue;
@@ -257,15 +297,54 @@ bool BuildPlan() {
         any?(failed?SensitivityState::Degraded:SensitivityState::Active):SensitivityState::Conflict;
     return any;
 }
-bool RestoreSites(){
+bool RestoreSites(bool retryOnly=false){
     bool complete=true;
     for(auto& site:sites){
         if(!(site.active||site.degraded))continue;
+        if(retryOnly&&!site.retryable){complete=false;continue;}
         const bool clean=RetireCameraSite(site,Commit,nullptr);
         coverage[site.index].store(clean?CameraSuspended:CameraDegraded,std::memory_order_release);
         complete=complete&&clean;
     }
     return complete;
+}
+bool RetireForHandover(bool retryOnly){
+    const auto outcome=RestoreSites(retryOnly)?SensitivityState::Suspended:SensitivityState::Degraded;
+    state.store(outcome,std::memory_order_release);
+    Record(Event::SensitivityState,static_cast<unsigned>(outcome));
+    for(const auto& site:sites)if(site.degraded&&site.retryable)return true;
+    return false;
+}
+void ArmMaintenance(PTP_TIMER timer){
+    // Negative FILETIME is relative in 100 ns units. One shot, no periodic queue.
+    const auto ticks=std::uint64_t{0}-static_cast<std::uint64_t>(maintenanceDelay)*10000u;
+    FILETIME due{static_cast<DWORD>(ticks),static_cast<DWORD>(ticks>>32)};
+    SetThreadpoolTimer(timer,&due,0,0);
+}
+void CALLBACK MaintainHandover(PTP_CALLBACK_INSTANCE,void*,PTP_TIMER timer){
+    {
+        Lock lock(true);
+        if(lock.owned&&(!nativeHandover||!RetireForHandover(true))){
+            maintenanceScheduled=false;
+            return;
+        }
+    }
+    maintenanceDelay=maintenanceDelay<maxMaintenanceDelay/2?maintenanceDelay*2:maxMaintenanceDelay;
+    ArmMaintenance(timer);
+}
+void ScheduleMaintenance(){
+    // The reservation is already published. Allocate lazily, outside both
+    // locks, and reuse this timer for the lifetime of the pinned module.
+    if(!maintenanceTimer)maintenanceTimer=CreateThreadpoolTimer(MaintainHandover,nullptr,nullptr);
+    if(!maintenanceTimer){
+        const auto error=GetLastError();
+        Lock lock;
+        maintenanceScheduled=false;
+        Record(Event::SensitivityFailure,error);
+        return;
+    }
+    maintenanceDelay=firstMaintenanceDelay;
+    ArmMaintenance(maintenanceTimer);
 }
 void PublishRuntimeState(SensitivityState emptyState) {
     bool any=false,rejected=false,residual=false;
@@ -278,11 +357,20 @@ void PublishRuntimeState(SensitivityState emptyState) {
         rejected?SensitivityState::Conflict:emptyState;
 }
 } // namespace
+void ConfigureSensitivity(const Settings& s) noexcept {
+    Lock lock;
+    if(nativeHandover)return;
+    options=s;
+    const auto configured=s.enabled&&s.sensitivity?SensitivityState::Pending:SensitivityState::Disabled;
+    state.store(configured,std::memory_order_release);
+    Record(Event::SensitivityState,static_cast<unsigned>(configured));
+}
 void UpdateSensitivity() noexcept {
     const auto first=state.load(std::memory_order_acquire);
     if(first==SensitivityState::Disabled || first==SensitivityState::Suspended ||
        first==SensitivityState::Conflict || first==SensitivityState::Unavailable)return;
     Lock lock;
+    if(nativeHandover)return;
     if(state==SensitivityState::Pending){
         if(!BuildPlan() && state==SensitivityState::Pending)state=SensitivityState::Unavailable;
         Record(Event::SensitivityState,static_cast<unsigned>(state.load()));
@@ -318,21 +406,33 @@ void UpdateSensitivity() noexcept {
     previousHorizontal=x;previousVertical=y;referenceValid=true;
 }
 void SuspendDynamicSensitivity() noexcept {
-    if(state==SensitivityState::Disabled)return;
-    Lock lock;
-    // All plugin-owned cells, including neutral angular-normalization cells,
-    // are restored on native handover. Foreign edits are never overwritten.
-    state=RestoreSites()?SensitivityState::Suspended:SensitivityState::Degraded;
-    Record(Event::SensitivityState,static_cast<unsigned>(state.load()));
+    {
+        Lock lock;
+        nativeHandover=true;
+        const auto current=state.load(std::memory_order_relaxed);
+        if(current==SensitivityState::Disabled||current==SensitivityState::Suspended||maintenanceScheduled)return;
+        if(!RetireForHandover(false))return;
+        maintenanceScheduled=true;
+    }
+    ScheduleMaintenance();
 }
 } // namespace mif
 #else
 namespace mif {
+namespace { std::atomic<bool> nativeHandover{false}; }
+void ConfigureSensitivity(const Settings& s) noexcept {
+    if(nativeHandover)return;
+    options=s;
+    const auto configured=s.enabled&&s.sensitivity?SensitivityState::Pending:SensitivityState::Disabled;
+    state.store(configured,std::memory_order_release);
+    Record(Event::SensitivityState,static_cast<unsigned>(configured));
+}
 void UpdateSensitivity() noexcept {
     if (state == SensitivityState::Pending)
         state = SensitivityState::Unavailable;
 }
 void SuspendDynamicSensitivity() noexcept {
+    nativeHandover=true;
     if (state != SensitivityState::Disabled)
         state = SensitivityState::Suspended;
 }

@@ -7,14 +7,15 @@ import pathlib
 import subprocess
 import sys
 
-CASES = ('unchanged', 'operand', 'opcode', 'flow', 'coefficient', 'target_range', 'read_failure')
+CASES = ('unchanged', 'operand', 'opcode', 'flow', 'coefficient', 'target_range', 'read_failure',
+         'geometry_update', 'geometry_suspend', 'handover_busy', 'handover_unreadable')
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--configuration', choices=('Debug', 'Release'), default='Release')
     parser.add_argument('--build-dir', type=pathlib.Path)
-    parser.add_argument('--case', choices=CASES, help='Run one case (default: all seven)')
+    parser.add_argument('--case', choices=CASES, help='Run one case (default: all cases)')
     parser.add_argument('--source-root', type=pathlib.Path,
                         help='Optional fixed source tree for a lifecycle regression RED run')
     args = parser.parse_args()
