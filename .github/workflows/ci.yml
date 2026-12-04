@@ -4,10 +4,16 @@ on:
     branches: ['**']
   pull_request:
   workflow_dispatch:
+    inputs:
+      probe_only:
+        description: 'Observe native SDK contracts without repeating product builds'
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
   source-tests:
+    if: github.event.inputs.probe_only != 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
@@ -57,21 +63,35 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        configuration: [Debug, Release]
+        configuration: ${{ github.event.inputs.probe_only == 'true' && fromJSON('["Release"]') || fromJSON('["Debug","Release"]') }}
     steps:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0 # immutable 0.8/0.9 benchmark sources
       - uses: microsoft/setup-msbuild@v2
+      - name: Observe native SDK contracts
+        shell: cmd
+        run: |
+          for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\Common7\Tools\VsDevCmd.bat" -arch=x86 -host_arch=x64
+          python tools\run_native_contract_probe.py
+          if errorlevel 1 exit /b 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-sdk-contract-${{ matrix.configuration }}
+          path: build/feature-completion/native-contract/
       - name: Verify immutable baseline
+        if: github.event.inputs.probe_only != 'true'
         run: python tools/verify_baseline.py
       - name: Compile untouched ZIP reference
+        if: github.event.inputs.probe_only != 'true'
         shell: pwsh
         run: |
           Expand-Archive baseline/upstream-v1.0.7.zip build/reference
           msbuild build/reference/sa-high-polling-rate-fix-main/HighPollingRateFix.sln /t:Rebuild /p:Configuration=${{ matrix.configuration }} /p:Platform=Win32 /bl:build/baseline-${{ matrix.configuration }}.binlog
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Compile development tree and analyze own C++
+        if: github.event.inputs.probe_only != 'true'
         shell: pwsh
         run: |
           msbuild HighPollingRateFix.sln /t:Rebuild /p:Configuration=${{ matrix.configuration }} /p:Platform=Win32 /p:RunCodeAnalysis=true /bl:build/development-${{ matrix.configuration }}.binlog | Tee-Object build/development-${{ matrix.configuration }}.log
@@ -80,6 +100,7 @@ jobs:
             exit 1
           }
       - name: Build with CMake and inspect PE32
+        if: github.event.inputs.probe_only != 'true'
         shell: pwsh
         run: |
           cmake -S . -B build/cmake -A Win32 -DMIF_BUILD_NATIVE_TESTS=ON
@@ -91,12 +112,14 @@ jobs:
           python tests/tooling/test_verify_pe.py build/cmake/${{ matrix.configuration }}/ModernInputFix.asi
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Run native CTest with x86 MSVC
+        if: github.event.inputs.probe_only != 'true'
         shell: cmd
         run: |
           for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\Common7\Tools\VsDevCmd.bat" -arch=x86 -host_arch=x64
           ctest --test-dir build/cmake -C ${{ matrix.configuration }} --output-on-failure --output-junit native-results.xml > build\native-ctest.log 2>&1
           if errorlevel 1 exit /b 1
       - name: Run source harness with x86 MSVC
+        if: github.event.inputs.probe_only != 'true'
         shell: cmd
         run: |
           for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\Common7\Tools\VsDevCmd.bat" -arch=x86 -host_arch=x64
@@ -117,7 +140,7 @@ jobs:
           python tools\run_010_input_tests.py --compiler cl > build\run_010_input_tests-msvc.log 2>&1
           if errorlevel 1 exit /b 1
       - name: Compare three versions with MSVC Release x86
-        if: matrix.configuration == 'Release'
+        if: (matrix.configuration == 'Release') && github.event.inputs.probe_only != 'true'
         shell: cmd
         run: |
           for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\Common7\Tools\VsDevCmd.bat" -arch=x86 -host_arch=x64
@@ -126,23 +149,23 @@ jobs:
           python tools\run_010_camera_comparison.py > build\run_010_camera_comparison-msvc.log 2>&1
           if errorlevel 1 exit /b 1
       - name: Record benchmark 0.8.0-dev
-        if: matrix.configuration == 'Release'
+        if: (matrix.configuration == 'Release') && github.event.inputs.probe_only != 'true'
         shell: pwsh
         run: python tools/publish_010_benchmark_evidence.py --section 0.8.0-dev
       - name: Record benchmark 0.9.0-dev
-        if: matrix.configuration == 'Release'
+        if: (matrix.configuration == 'Release') && github.event.inputs.probe_only != 'true'
         shell: pwsh
         run: python tools/publish_010_benchmark_evidence.py --section 0.9.0-dev
       - name: Record benchmark 0.10.0-dev
-        if: matrix.configuration == 'Release'
+        if: (matrix.configuration == 'Release') && github.event.inputs.probe_only != 'true'
         shell: pwsh
         run: python tools/publish_010_benchmark_evidence.py --section 0.10.0-dev
       - name: Record benchmark metadata
-        if: matrix.configuration == 'Release'
+        if: (matrix.configuration == 'Release') && github.event.inputs.probe_only != 'true'
         shell: pwsh
         run: python tools/publish_010_benchmark_evidence.py --section metadata
       - name: Publish harness failure diagnostics
-        if: failure()
+        if: (failure()) && github.event.inputs.probe_only != 'true'
         shell: pwsh
         run: |
           if (Test-Path build/p1-tests/results.json) {
@@ -158,6 +181,7 @@ jobs:
             Get-Content build/native-ctest.log | Select-String "FAIL|error|Exception|Assertion|Traceback" | Select-Object -Last 5 | ForEach-Object { Write-Output "::error::$($_.Line)" }
           }
       - name: Package and verify native distribution
+        if: github.event.inputs.probe_only != 'true'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -219,12 +243,13 @@ jobs:
           $nativeCases = @($nativeResults.SelectNodes('//testcase') | ForEach-Object { @{name=$_.name; status=$_.status; failures=$_.SelectNodes('failure').Count} })
           Write-Output "::notice title=Native CTest::$config $($nativeCases | ConvertTo-Json -Compress)"
       - uses: actions/upload-artifact@v4
+        if: github.event.inputs.probe_only != 'true'
         with:
           name: ModernInputFix-MSVC-${{ matrix.configuration }}-x86
           if-no-files-found: error
           path: build/dist/*
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: (always()) && github.event.inputs.probe_only != 'true'
         with:
           name: baseline-${{ matrix.configuration }}-Win32
           path: |
@@ -252,6 +277,7 @@ jobs:
             build/integrity-mutations/results.json
             build/continuation-mutations/results.json
   mingw-release:
+    if: github.event.inputs.probe_only != 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6

@@ -1,0 +1,95 @@
+// Native SDK observation, without ModernInputFix, hardware injection or mocks.
+#define WIN32_LEAN_AND_MEAN
+#define DIRECTINPUT_VERSION 0x0800
+#include <windows.h>
+#include <dinput.h>
+#include <cstdio>
+#include <vector>
+#include <limits>
+
+namespace {
+void Result(const char *phase, HRESULT hr, DWORD buttons = 0) {
+    std::printf("CONTRACT {\"phase\":\"%s\",\"hresult\":%ld,\"buttons\":%lu}\n",
+                phase, static_cast<long>(hr), static_cast<unsigned long>(buttons));
+}
+void Registry(const char *phase) {
+    for (unsigned attempt = 0; attempt != 8; ++attempt) {
+        UINT count = 0;
+        if (GetRegisteredRawInputDevices(nullptr, &count, sizeof(RAWINPUTDEVICE)) == UINT(-1)) {
+            std::printf("CONTRACT {\"registry\":\"%s\",\"error\":%lu}\n", phase, GetLastError());
+            return;
+        }
+        if (count > 65536) break;
+        std::vector<RAWINPUTDEVICE> devices(count ? count : 1);
+        UINT capacity = static_cast<UINT>(devices.size());
+        const UINT result = GetRegisteredRawInputDevices(devices.data(), &capacity,
+                                                         sizeof(RAWINPUTDEVICE));
+        if (result == UINT(-1)) {
+            if (GetLastError() == ERROR_INSUFFICIENT_BUFFER) continue;
+            std::printf("CONTRACT {\"registry\":\"%s\",\"error\":%lu}\n", phase, GetLastError());
+            return;
+        }
+        std::printf("CONTRACT {\"registry\":\"%s\",\"total\":%u,\"mouse\":[", phase, result);
+        bool comma = false;
+        for (UINT index = 0; index < result; ++index) {
+            const auto &entry = devices[index];
+            if (entry.usUsagePage != 1 || entry.usUsage != 2) continue;
+            std::printf("%s{\"flags\":%lu,\"target\":%llu}", comma ? "," : "",
+                        entry.dwFlags, static_cast<unsigned long long>(
+                            reinterpret_cast<ULONG_PTR>(entry.hwndTarget)));
+            comma = true;
+        }
+        std::puts("]}");
+        return;
+    }
+    std::printf("CONTRACT {\"registry\":\"%s\",\"error\":\"unstable_or_oversized\"}\n", phase);
+}
+}
+
+int main(int argc, char **argv) {
+    static_assert(sizeof(void *) == 4, "Run using MSVC x86");
+    const bool extended = argc == 2 && argv[1][0] == '2';
+    Registry("before_factory");
+    IDirectInput8A *input = nullptr;
+    HRESULT hr = DirectInput8Create(GetModuleHandleW(nullptr), DIRECTINPUT_VERSION,
+        IID_IDirectInput8A, reinterpret_cast<void **>(&input), nullptr);
+    Result("factory", hr);
+    Registry("after_factory");
+    if (FAILED(hr)) return 2;
+    IDirectInputDevice8A *device = nullptr;
+    hr = input->CreateDevice(GUID_SysMouse, &device, nullptr);
+    Result("create_device", hr);
+    Registry("after_device");
+    if (FAILED(hr)) { input->Release(); return 2; }
+    DIDEVCAPS caps{};
+    caps.dwSize = sizeof(caps);
+    hr = device->GetCapabilities(&caps);
+    Result("capabilities", hr, caps.dwButtons);
+    hr = device->SetDataFormat(extended ? &c_dfDIMouse2 : &c_dfDIMouse);
+    Result(extended ? "format_mouse2" : "format_mouse", hr);
+    Registry("after_format");
+    HWND window = CreateWindowExW(0, L"STATIC", L"MIF native SDK contract probe",
+        WS_OVERLAPPEDWINDOW | WS_VISIBLE, 0, 0, 320, 160, nullptr, nullptr,
+        GetModuleHandleW(nullptr), nullptr);
+    if (!window) { device->Release(); input->Release(); return 2; }
+    SetForegroundWindow(window);
+    hr = device->SetCooperativeLevel(window, DISCL_FOREGROUND | DISCL_NONEXCLUSIVE);
+    Result("cooperative", hr);
+    Registry("before_acquire");
+    hr = device->Acquire();
+    Result("acquire", hr);
+    Registry("after_acquire");
+    DIMOUSESTATE2 state{};
+    hr = device->GetDeviceState(extended ? sizeof(state) : sizeof(DIMOUSESTATE), &state);
+    Result("read", hr);
+    hr = device->Unacquire();
+    Result("unacquire", hr);
+    Registry("after_unacquire");
+    device->Release();
+    input->Release();
+    Registry("after_release");
+    DestroyWindow(window);
+    // Acquisition may be unavailable on a runner desktop; evidence is the HRESULT,
+    // never a fabricated successful capture or physical/game validation claim.
+    return 0;
+}
