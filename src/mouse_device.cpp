@@ -8,9 +8,15 @@
 #include "input_timing.h"
 #include "camera_probe.h"
 #include <atomic>
+#include <cstddef>
+#include <cstring>
 
 namespace {
 std::atomic<unsigned> nextConsumerIdentifier{1};
+constexpr unsigned kCaptureFallback = 5;
+
+static_assert(sizeof(DIMOUSESTATE) == offsetof(DIMOUSESTATE2, rgbButtons) + 4);
+static_assert(sizeof(DIMOUSESTATE2) == offsetof(DIMOUSESTATE2, rgbButtons) + 8);
 class DeviceStateLock {
   public:
     explicit DeviceStateLock(SRWLOCK& value) : lock_(value) { AcquireSRWLockExclusive(&lock_); }
@@ -84,8 +90,6 @@ RawMouseDevice::RawMouseDevice(IDirectInputDevice8A* inner, bool unicode) : m_in
     m_slot = rawmouse::AcquireSlot();
     if (m_slot == rawmouse::kInvalidSlot)
         m_passthrough = true;
-    else
-        rawmouse::SetConsumerEnabled(m_slot, false);
 }
 
 RawMouseDevice::~RawMouseDevice() {
@@ -156,6 +160,37 @@ void RawMouseDevice::DropRawAcquisition() {
     ReleaseCursorClip();
     rawmouse::SetConsumerEnabled(m_slot, false);
     m_acquired = false;
+}
+
+HRESULT RawMouseDevice::AcquireNative() {
+    const HRESULT result = m_inner->Acquire();
+    if (!FAILED(result)) {
+        m_acquired = true;
+        mif::Record(mif::Event::ProxyAcquired, m_identifier);
+    } else {
+        mif::Record(mif::Event::ProxyAcquireFailed, static_cast<unsigned>(result));
+    }
+    return result;
+}
+
+HRESULT RawMouseDevice::ReadNativeState(DWORD size, LPVOID data) {
+    const HRESULT result = m_inner->GetDeviceState(size, data);
+    if (FAILED(result))
+        mif::Record(mif::Event::NativeReadFailed, static_cast<unsigned>(result));
+    return result;
+}
+
+bool RawMouseDevice::RecoverRawLoss() {
+    // A verified overlay can temporarily own registration. Preserve the
+    // acquisition so the next verified Raw generation can resume it.
+    if (!rawmouse::CaptureStopped())
+        return false;
+    if (!mif::ActiveSettings().safeFallback) {
+        DropRawAcquisition();
+        return false;
+    }
+    EnterPassthrough(kCaptureFallback);
+    return true;
 }
 
 bool RawMouseDevice::ReconcileFocus() {
@@ -233,12 +268,8 @@ HRESULT STDMETHODCALLTYPE RawMouseDevice::Acquire() {
     DeviceStateLock stateLock(m_stateLock);
     if (!m_passthrough && m_exclusive && !mif::ActiveSettings().fixCursorClip)
         EnterPassthrough();
-    if (m_passthrough) {
-        const HRESULT result = m_inner->Acquire();
-        if (!FAILED(result)) {m_acquired = true;mif::Record(mif::Event::ProxyAcquired,m_identifier);}
-        else mif::Record(mif::Event::ProxyAcquireFailed,static_cast<unsigned>(result));
-        return result;
-    }
+    if (m_passthrough)
+        return AcquireNative();
     ReconcileFocus();
     if (!m_dataFormatSet)
         return DIERR_INVALIDPARAM;
@@ -249,30 +280,19 @@ HRESULT STDMETHODCALLTYPE RawMouseDevice::Acquire() {
             return DIERR_OTHERAPPHASPRIO;
         }
     }
-    // Capture/focus validity precedes the idempotent acquired result. A failed
-    // worker must never be hidden indefinitely behind a cached S_FALSE.
-    if (rawmouse::CaptureStopped()) {
+    if (m_acquired && rawmouse::ConsumerActive(m_slot))
+        return S_FALSE;
+    const bool stopped = rawmouse::CaptureStopped();
+    if (m_acquired && !stopped)
+        return DIERR_INPUTLOST; // Temporarily paused Raw acquisition.
+    if (stopped || !rawmouse::SetConsumerEnabled(m_slot, true)) {
+        // Revoke Raw before entering passthrough. This explicit Acquire owns
+        // the native call and returns its HRESULT once.
         DropRawAcquisition();
         if (!mif::ActiveSettings().safeFallback)
             return DIERR_INPUTLOST;
-        EnterPassthrough();
-        const HRESULT result = m_inner->Acquire();
-        if (!FAILED(result))
-            m_acquired = true;
-        else
-            mif::Record(mif::Event::NativeFallback, static_cast<unsigned>(result));
-        return result;
-    }
-    if (m_acquired)
-        return S_FALSE;
-    rawmouse::SetConsumerEnabled(m_slot, true);
-    if (rawmouse::CaptureStopped()) {
-        DropRawAcquisition();
-        if (!mif::ActiveSettings().safeFallback) return DIERR_INPUTLOST;
-        EnterPassthrough();
-        const HRESULT result=m_inner->Acquire();
-        if (!FAILED(result)) m_acquired=true;
-        return result;
+        EnterPassthrough(kCaptureFallback);
+        return AcquireNative();
     }
     m_focusEpoch = rawmouse::FocusEpoch();
     m_acquired = true;
@@ -304,19 +324,10 @@ HRESULT STDMETHODCALLTYPE RawMouseDevice::Unacquire() {
 HRESULT STDMETHODCALLTYPE RawMouseDevice::GetDeviceState(DWORD size, LPVOID data) {
     mif::InputTimingScope readTime(mif::LatencyMetric::DirectInputRead);
     DeviceStateLock stateLock(m_stateLock);
-    if (!m_passthrough && rawmouse::CaptureStopped()) {
-        if (mif::ActiveSettings().safeFallback)
-            EnterPassthrough();
-        else {
-            DropRawAcquisition();
-            return DIERR_INPUTLOST;
-        }
-    }
-    if (m_passthrough) {
-        const HRESULT result=m_inner->GetDeviceState(size,data);
-        if(FAILED(result))mif::Record(mif::Event::NativeReadFailed,static_cast<unsigned>(result));
-        return result;
-    }
+    if (!m_passthrough && rawmouse::CaptureStopped() && !RecoverRawLoss())
+        return DIERR_INPUTLOST;
+    if (m_passthrough)
+        return ReadNativeState(size, data);
     if (ReconcileFocus())
         return DIERR_INPUTLOST;
 
@@ -330,30 +341,31 @@ HRESULT STDMETHODCALLTYPE RawMouseDevice::GetDeviceState(DWORD size, LPVOID data
         return DIERR_NOTACQUIRED;
     }
 
-    mif::UpdateSensitivity(); // Valid acquired Raw immediate reads only.
     MouseSample sample;
-    rawmouse::Take(m_slot, &sample);
+    if (!rawmouse::Take(m_slot, &sample))
+        return RecoverRawLoss() ? ReadNativeState(size, data) : DIERR_INPUTLOST;
+    mif::UpdateSensitivity(); // Valid acquired Raw immediate reads only.
     mif::CaptureCameraTrace(m_identifier,sample);
     if(!m_readObserved){m_readObserved=true;mif::Record(mif::Event::ProxyReadFirst,m_identifier);}
     if(!m_movementObserved&&(sample.x||sample.y)){m_movementObserved=true;mif::Record(mif::Event::ProxyMovementFirst,m_identifier);}
-    if(mif::ActiveSettings().logInputStatistics){
+    if(mif::InputStatisticsEnabled()){
         mif::Record(mif::Event::ProxyReads,m_identifier);
         if(sample.buttons!=m_lastButtons)mif::Record(mif::Event::ProxyButtons,((m_identifier&0x00ffffffu)<<8)|(sample.buttons&0xffu));
     }
     m_lastButtons=sample.buttons;
 
-    ZeroMemory(data, size);
-    DIMOUSESTATE2* state = static_cast<DIMOUSESTATE2*>(data);
-    state->lX = sample.x;
-    state->lY = sample.y;
+    DIMOUSESTATE2 state{};
+    state.lX = sample.x;
+    state.lY = sample.y;
     // Raw input already reports the wheel in WHEEL_DELTA multiples, which is
     // the unit DirectInput uses for lZ.
-    state->lZ = sample.wheel;
+    state.lZ = sample.wheel;
 
     DWORD buttons = ButtonCountForStateSize(m_stateSize);
     for (DWORD index = 0; index < buttons; ++index) {
-        state->rgbButtons[index] = (sample.buttons & (1UL << index)) ? 0x80 : 0x00;
+        state.rgbButtons[index] = (sample.buttons & (1UL << index)) ? 0x80 : 0x00;
     }
+    std::memcpy(data, &state, size);
 
     return DI_OK;
 }
@@ -361,14 +373,8 @@ HRESULT STDMETHODCALLTYPE RawMouseDevice::GetDeviceState(DWORD size, LPVOID data
 HRESULT STDMETHODCALLTYPE RawMouseDevice::GetDeviceData(DWORD size, LPDIDEVICEOBJECTDATA data,
                                                         LPDWORD count, DWORD flags) {
     DeviceStateLock stateLock(m_stateLock);
-    if (!m_passthrough && rawmouse::CaptureStopped()) {
-        if (mif::ActiveSettings().safeFallback)
-            EnterPassthrough();
-        else {
-            DropRawAcquisition();
-            return DIERR_INPUTLOST;
-        }
-    }
+    if (!m_passthrough && rawmouse::CaptureStopped() && !RecoverRawLoss())
+        return DIERR_INPUTLOST;
     if (m_passthrough)
         return m_inner->GetDeviceData(size, data, count, flags);
     if (!count)
@@ -380,6 +386,9 @@ HRESULT STDMETHODCALLTYPE RawMouseDevice::GetDeviceData(DWORD size, LPDIDEVICEOB
         return DIERR_INPUTLOST;
     if (!m_acquired)
         return DIERR_NOTACQUIRED;
+    if (!rawmouse::ConsumerActive(m_slot))
+        return RecoverRawLoss() ? m_inner->GetDeviceData(size, data, count, flags)
+                                : DIERR_INPUTLOST;
     return DIERR_NOTBUFFERED; // Positive buffer sizes always select the native device.
 }
 
@@ -394,7 +403,12 @@ HRESULT STDMETHODCALLTYPE RawMouseDevice::SetDataFormat(LPCDIDATAFORMAT format) 
     if (supported && format->dwDataSize == sizeof(DIMOUSESTATE2)) {
         DIDEVCAPS caps{};
         caps.dwSize = sizeof(caps);
-        if (FAILED(m_inner->GetCapabilities(&caps)) || caps.dwButtons > kMouseButtonCount)
+        const HRESULT capsResult = m_inner->GetCapabilities(&caps);
+        if (FAILED(capsResult))
+            mif::Record(mif::Event::ProxyCapsFailed, static_cast<unsigned>(capsResult));
+        else
+            mif::Record(mif::Event::ProxyCaps, caps.dwButtons);
+        if (FAILED(capsResult) || caps.dwButtons > kMouseButtonCount)
             supported = false;
     }
     if (!supported && !mif::ActiveSettings().safeFallback)
@@ -402,6 +416,10 @@ HRESULT STDMETHODCALLTYPE RawMouseDevice::SetDataFormat(LPCDIDATAFORMAT format) 
     const HRESULT result = m_inner->SetDataFormat(format);
     if (FAILED(result))
         return result;
+
+    // Low 16 bits hold the native-accepted state size. Bit 16 marks Raw eligibility.
+    const auto stateSize = format ? format->dwDataSize & 0xffffu : 0u;
+    mif::Record(mif::Event::ProxyFormat, stateSize | (supported ? 0x10000u : 0u));
 
     if (supported) {
         m_stateSize = format->dwDataSize;
@@ -507,14 +525,8 @@ HRESULT STDMETHODCALLTYPE RawMouseDevice::Escape(LPDIEFFESCAPE escape) {
 
 HRESULT STDMETHODCALLTYPE RawMouseDevice::Poll() {
     DeviceStateLock stateLock(m_stateLock);
-    if (!m_passthrough && rawmouse::CaptureStopped()) {
-        if (mif::ActiveSettings().safeFallback)
-            EnterPassthrough();
-        else {
-            DropRawAcquisition();
-            return DIERR_INPUTLOST;
-        }
-    }
+    if (!m_passthrough && rawmouse::CaptureStopped() && !RecoverRawLoss())
+        return DIERR_INPUTLOST;
     if (m_passthrough)
         return m_inner->Poll();
     if (ReconcileFocus())
@@ -522,6 +534,8 @@ HRESULT STDMETHODCALLTYPE RawMouseDevice::Poll() {
     if (!m_acquired) {
         return DIERR_NOTACQUIRED;
     }
+    if (!rawmouse::ConsumerActive(m_slot))
+        return RecoverRawLoss() ? m_inner->Poll() : DIERR_INPUTLOST;
     // A mouse is not a polled device; the accumulator is always current.
     return DI_NOEFFECT;
 }

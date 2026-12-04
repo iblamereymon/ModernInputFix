@@ -1,4 +1,5 @@
 #include "camera_probe.h"
+#include "config.h"
 #include <cstdio>
 #include <cstdlib>
 static void Check(bool v){if(!v)std::abort();}

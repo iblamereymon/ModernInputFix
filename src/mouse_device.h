@@ -74,6 +74,9 @@ private:
     void ReleaseCursorClip();
     void EnterPassthrough(unsigned reason=0);
     void DropRawAcquisition();
+    HRESULT AcquireNative();
+    HRESULT ReadNativeState(DWORD size, LPVOID data);
+    bool RecoverRawLoss();
     bool ReconcileFocus();
 
     SRWLOCK m_stateLock=SRWLOCK_INIT;

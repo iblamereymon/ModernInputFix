@@ -4,6 +4,7 @@
 #include <vector>
 #include "directinput_device_stub.h"
 #include "mouse_format_fixture.h"
+#include "raw_capture_fixture.h"
 #include "../../src/raw_input.cpp"
 #include "../../src/mouse_device.cpp"
 namespace inputclock {
@@ -12,6 +13,7 @@ LONGLONG MicrosSince(LONGLONG, LONGLONG *now) {
     *now = 1;
     return 0;
 }
+LONGLONG MicrosBetween(LONGLONG start, LONGLONG end) noexcept { return end-start; }
 } // namespace inputclock
 namespace legacy {
 HWND TargetWindow() { return nullptr; }
@@ -30,6 +32,7 @@ static void check(bool b, const char *m) {
 int main(int argc, char **argv) {
     if (argc != 2)
         return 2;
+    mif_test::EnsureRawCapture();
     TestDirectInput inner;
     auto *device = new RawMouseDevice(&inner, false);
     MouseFormatFixture fixture;
@@ -167,8 +170,8 @@ int main(int argc, char **argv) {
               "raw foreground acquisition cannot succeed on another window");
     } else if (std::strcmp(mode, "focus_epoch") == 0) {
         device->SetDataFormat(&fixture.format);
-        device->Acquire();
-        rawmouse::g_inputWasForeground = true;
+        check(device->Acquire() == DI_OK, "initial Raw acquisition");
+        rawmouse::AccumulateMouse(RAWMOUSE{});
         rawmouse::FlushFocusEpoch();
         DIMOUSESTATE sample{};
         check(device->GetDeviceState(sizeof(sample), &sample) == DIERR_INPUTLOST,
@@ -206,6 +209,50 @@ int main(int argc, char **argv) {
         DIMOUSESTATE2 sample{};
         device->GetDeviceState(sizeof(sample), &sample);
         check(inner.stateCalls == 1, "unsupported physical buttons use native device");
+    } else if (std::strcmp(mode, "unaligned_mouse") == 0 ||
+               std::strcmp(mode, "unaligned_mouse2") == 0) {
+        const bool extended = std::strcmp(mode, "unaligned_mouse2") == 0;
+        const MouseFormatFixture format(extended);
+        check(device->SetDataFormat(&format.format) == DI_OK && device->Acquire() == DI_OK,
+              "standard format acquires Raw Input");
+        RAWMOUSE report{};
+        report.lLastX = 7;
+        report.lLastY = -9;
+        report.usButtonFlags = RI_MOUSE_WHEEL | RI_MOUSE_LEFT_BUTTON_DOWN |
+                               RI_MOUSE_BUTTON_5_DOWN;
+        report.usButtonData = 120;
+        rawmouse::AccumulateMouse(report);
+        alignas(DIMOUSESTATE2) BYTE output[sizeof(DIMOUSESTATE2) + 2];
+        std::memset(output, 0x5a, sizeof(output));
+        const DWORD size = extended ? 20u : 16u;
+        check(device->GetDeviceState(size, output + 1) == DI_OK && inner.stateCalls == 0,
+              "Raw read accepts byte-aligned storage for the requested format");
+        const BYTE expected[] = {7, 0, 0, 0, 0xf7, 0xff, 0xff, 0xff, 120, 0, 0, 0,
+                                 0x80, 0, 0, 0, 0x80, 0, 0, 0};
+        check(std::memcmp(output + 1, expected, size) == 0,
+              "exact axis and button bytes in DirectInput state");
+        check(output[0] == 0x5a && output[size+1] == 0x5a,
+              "unaligned read preserves both guard bytes");
+    } else if (std::strcmp(mode, "refused_registration") == 0 ||
+               std::strcmp(mode, "refused_registration_no_fallback") == 0) {
+        const bool fallback = std::strcmp(mode, "refused_registration") == 0;
+        mif::Settings settings;
+        settings.safeFallback = fallback;
+        mif::PublishSettings(settings);
+        check(device->SetDataFormat(&fixture.format) == DI_OK, "standard format accepted");
+        fake::rawQueryFailure = true;
+        inner.acquireResult = DIERR_OTHERAPPHASPRIO;
+        check(device->Acquire() == (fallback ? DIERR_OTHERAPPHASPRIO : DIERR_INPUTLOST),
+              "unverified registration cannot report successful Raw acquisition");
+        check(inner.acquireCalls == (fallback ? 1u : 0u),
+              "fallback returns one native Acquire result and is controlled by SafeFallback");
+        check(rawmouse::g_receivingMask.load() == 0,
+              "unverified registration leaves no Raw receiving slot");
+        fake::rawQueryFailure = false;
+        if (!fallback) {
+            check(device->Acquire() == DI_OK && inner.acquireCalls == 0,
+                  "a fresh verified registration recovers an inactive candidate");
+        }
     } else if (std::strcmp(mode, "fallback_disabled") == 0) {
         mif::Settings settings;
         settings.safeFallback = false;
