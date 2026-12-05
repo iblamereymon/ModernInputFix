@@ -66,6 +66,37 @@ jobs:
         with:
           name: native-sdk-contract-${{ matrix.configuration }}
           path: build/feature-completion/native-contract/
+      - name: Compare baseline and candidate with MSVC Release x86
+        if: matrix.configuration == 'Release' && github.event.inputs.probe_only != 'true'
+        shell: cmd
+        run: |
+          for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\Common7\Tools\VsDevCmd.bat" -arch=x86 -host_arch=x64
+          python tools\run_feature_completion_benchmarks.py --build-dir build/feature-completion/bench/native > build\run_feature_completion_benchmarks-msvc.log 2>&1
+          if errorlevel 1 exit /b 1
+      - name: Record feature completion benchmark metadata
+        if: matrix.configuration == 'Release' && github.event.inputs.probe_only != 'true'
+        shell: pwsh
+        run: python tools/publish_feature_completion_benchmark_evidence.py --section metadata
+      - name: Record feature completion benchmark event
+        if: matrix.configuration == 'Release' && github.event.inputs.probe_only != 'true'
+        shell: pwsh
+        run: python tools/publish_feature_completion_benchmark_evidence.py --section event
+      - name: Record feature completion benchmark individual_burst
+        if: matrix.configuration == 'Release' && github.event.inputs.probe_only != 'true'
+        shell: pwsh
+        run: python tools/publish_feature_completion_benchmark_evidence.py --section individual_burst
+      - name: Record feature completion benchmark buffered_burst
+        if: matrix.configuration == 'Release' && github.event.inputs.probe_only != 'true'
+        shell: pwsh
+        run: python tools/publish_feature_completion_benchmark_evidence.py --section buffered_burst
+      - name: Record feature completion benchmark contended
+        if: matrix.configuration == 'Release' && github.event.inputs.probe_only != 'true'
+        shell: pwsh
+        run: python tools/publish_feature_completion_benchmark_evidence.py --section contended
+      - name: Record feature completion benchmark camera
+        if: matrix.configuration == 'Release' && github.event.inputs.probe_only != 'true'
+        shell: pwsh
+        run: python tools/publish_feature_completion_benchmark_evidence.py --section camera
       - name: Verify immutable baseline
         if: github.event.inputs.probe_only != 'true'
         run: python tools/verify_baseline.py
@@ -131,37 +162,6 @@ jobs:
           if errorlevel 1 exit /b 1
           python tools\run_feature_completion_diagnostics_tests.py --compiler cl > build\run_feature_completion_diagnostics_tests-msvc.log 2>&1
           if errorlevel 1 exit /b 1
-      - name: Compare baseline and candidate with MSVC Release x86
-        if: matrix.configuration == 'Release' && github.event.inputs.probe_only != 'true'
-        shell: cmd
-        run: |
-          for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\Common7\Tools\VsDevCmd.bat" -arch=x86 -host_arch=x64
-          python tools\run_feature_completion_benchmarks.py --build-dir build/feature-completion/bench/native > build\run_feature_completion_benchmarks-msvc.log 2>&1
-          if errorlevel 1 exit /b 1
-      - name: Record feature completion benchmark metadata
-        if: matrix.configuration == 'Release' && github.event.inputs.probe_only != 'true'
-        shell: pwsh
-        run: python tools/publish_feature_completion_benchmark_evidence.py --section metadata
-      - name: Record feature completion benchmark event
-        if: matrix.configuration == 'Release' && github.event.inputs.probe_only != 'true'
-        shell: pwsh
-        run: python tools/publish_feature_completion_benchmark_evidence.py --section event
-      - name: Record feature completion benchmark individual_burst
-        if: matrix.configuration == 'Release' && github.event.inputs.probe_only != 'true'
-        shell: pwsh
-        run: python tools/publish_feature_completion_benchmark_evidence.py --section individual_burst
-      - name: Record feature completion benchmark buffered_burst
-        if: matrix.configuration == 'Release' && github.event.inputs.probe_only != 'true'
-        shell: pwsh
-        run: python tools/publish_feature_completion_benchmark_evidence.py --section buffered_burst
-      - name: Record feature completion benchmark contended
-        if: matrix.configuration == 'Release' && github.event.inputs.probe_only != 'true'
-        shell: pwsh
-        run: python tools/publish_feature_completion_benchmark_evidence.py --section contended
-      - name: Record feature completion benchmark camera
-        if: matrix.configuration == 'Release' && github.event.inputs.probe_only != 'true'
-        shell: pwsh
-        run: python tools/publish_feature_completion_benchmark_evidence.py --section camera
       - name: Publish harness failure diagnostics
         if: (failure()) && github.event.inputs.probe_only != 'true'
         shell: pwsh
@@ -181,10 +181,13 @@ jobs:
             if ($message.Length -gt 3800) { $message = $message.Substring(0,3800) }
             Write-Output "::error title=Native CTest details::$message"
           }
-          Get-ChildItem build/feature-completion -Filter ModernInputFix.log -Recurse | Select-Object -First 3 | ForEach-Object {
-            $message = ((Get-Content $_.FullName | Select-Object -First 28) -join '%0A')
-            if ($message.Length -gt 3800) { $message = $message.Substring(0,3800) }
-            Write-Output "::error title=ASI diagnostic::$message"
+          $pipelineResults = "build/feature-completion/native-pipeline-${{ matrix.configuration }}/results.json"
+          if ((Test-Path $pipelineResults) -and ((Get-Content $pipelineResults -Raw | ConvertFrom-Json).status -eq 'FAIL')) {
+            Get-ChildItem build/feature-completion -Filter ModernInputFix.log -Recurse | Select-Object -First 3 | ForEach-Object {
+              $message = ((Get-Content $_.FullName | Select-Object -First 28) -join '%0A')
+              if ($message.Length -gt 3800) { $message = $message.Substring(0,3800) }
+              Write-Output "::error title=ASI diagnostic::$message"
+            }
           }
           Get-ChildItem build/feature-completion -Filter build.log -Recurse | ForEach-Object {
             Get-Content $_.FullName | Select-String "error [A-Z]+[0-9]+|fatal error" | Select-Object -First 8 | ForEach-Object { Write-Output "::error::$($_.Line)" }
