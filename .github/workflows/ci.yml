@@ -176,11 +176,15 @@ jobs:
             Get-Content $_.FullName | Select-String "\b(error|warning) [A-Z]+[0-9]+\b|fatal error|^FAIL:|^ERROR:|Assertion|Traceback|: exit (-|[1-9])" | Select-Object -Last 8 | ForEach-Object { Write-Output "::error::$($_.Line)" }
           }
           if (Test-Path build/native-ctest.log) {
-            Get-Content build/native-ctest.log | Select-String "error [A-Z]+[0-9]+|fatal error|^FAIL:|Assertion|Traceback|PIPELINE |NATIVE_DIAGNOSTIC |BLOCKED:|::notice title=Actual ASI" | Select-Object -First 12 | ForEach-Object { Write-Output "::error::$($_.Line)" }
-            Get-Content build/native-ctest.log | Select-String "FAIL|error|Exception|Assertion|Traceback" | Select-Object -Last 5 | ForEach-Object { Write-Output "::error::$($_.Line)" }
+            $lines = Get-Content build/native-ctest.log | Select-String "error [A-Z]+[0-9]+|fatal error|^FAIL:|Assertion|Traceback|PIPELINE |NATIVE_DIAGNOSTIC |BLOCKED:|::notice title=Actual ASI" | Select-Object -First 18
+            $message = ($lines.Line -join '%0A')
+            if ($message.Length -gt 3800) { $message = $message.Substring(0,3800) }
+            Write-Output "::error title=Native CTest details::$message"
           }
-          Get-ChildItem build/feature-completion -Filter ModernInputFix.log -Recurse | ForEach-Object {
-            Get-Content $_.FullName | Select-Object -First 24 | ForEach-Object { Write-Output "::error title=ASI diagnostic::$($_)" }
+          Get-ChildItem build/feature-completion -Filter ModernInputFix.log -Recurse | Select-Object -First 3 | ForEach-Object {
+            $message = ((Get-Content $_.FullName | Select-Object -First 28) -join '%0A')
+            if ($message.Length -gt 3800) { $message = $message.Substring(0,3800) }
+            Write-Output "::error title=ASI diagnostic::$message"
           }
           Get-ChildItem build/feature-completion -Filter build.log -Recurse | ForEach-Object {
             Get-Content $_.FullName | Select-String "error [A-Z]+[0-9]+|fatal error" | Select-Object -First 8 | ForEach-Object { Write-Output "::error::$($_.Line)" }

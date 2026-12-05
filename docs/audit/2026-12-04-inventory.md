@@ -1,5 +1,7 @@
 # Inventário inicial — ModernInputFix Feature Completion
 
+**Continuação:** o conteúdo abaixo preserva o levantamento inicial de 29 componentes/26 chaves. As correções, estados atuais e evidências estão em ../../AUDIT_REPORT.md e ../../FEATURE_COMPLETION_MATRIX.md; não se interpreta uma hipótese histórica abaixo como bug ainda aberto. O parser/schema e defaults foram preservados, com dependências efetivas detalhadas em ../CONFIGURATION.md.
+
 **Baseline confirmada:** main `371d4e9184c4f2d8c7553a9d300251542466639e`, **0.10.0-dev**, merge do PR5. Branch de trabalho: `feature/moderninputfix-feature-completion`.
 
 **Fase:** levantamento de contexto anterior ao desenho. Nenhum código, teste, workflow, dependência ou INI foi alterado. Achados abaixo são inspeção estática, não reproduções executadas. Não é relatório final nem certificação de implementação completa.

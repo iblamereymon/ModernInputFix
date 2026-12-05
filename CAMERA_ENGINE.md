@@ -1,4 +1,10 @@
-# Lifecycle 0.10.0-dev
+# Lifecycle 0.11.0-dev — Feature Completion
+
+Instalação, revalidação e retirada compartilham uma prova decodificada da entrada, incluindo rejeição de PUSH/RET e trampolines imediatos. Retirada prova novamente fronteiras desde a entrada sob pausa coordenada; bytes estrangeiros embutindo o antigo DWORD não são sobrescritos. Rollback incompleto mantém incerteza por palavra/cache/proteção até prova positiva, mesmo sem DWORD exatamente igual à célula instalada. Irmãos verificáveis são tratados independentemente.
+
+Handover nativo é irreversível até reinício. Um timer de câmera, criado somente para retirada transitória pendente, tenta uma passagem por wake com backoff até 500 ms, sem depender de chamadas posteriores do proxy. Ambiguidade permanente e proteção sem evidência permanecem Degraded com células process-pinned; não há hot unload. Caminhos desconhecidos não ganham hooks especulativos. Cobertura de cinco sites, perfis conservador/testing e qualificação in-game permanecem distintos. Consulte AUDIT_REPORT.md, FEATURE_COMPLETION_MATRIX.md e o manual de testes; resultados nativos devem corresponder ao commit do pacote.
+
+# Lifecycle 0.10.0-dev (histórico)
 
 Um certificado exato de bytes/dependências evita HDE repetido, mantendo leitura nova do código e de cada coeficiente por atualização. Alterações/falhas invalidam a reutilização; fallback escalar ou observação incompleta não é certificado. A revalidação dos cinco sites ocorre antes do cache de referências: ownership/opcode e fluxo/coeficientes devem continuar válidos. Falha local retira somente o site afetado. Restauração escreve apenas operandos com opcode e valor instalado próprios; instrução estrangeira desconhecida fica intacta, com células residuais vivas/CameraDegraded. CameraConflict significa retirada limpa sob conflito; não é cobertura ativa. Não há reativação automática. Falha de proteção permanece conservadoramente degradada. O laboratório Windows testa APIs de produção e fixtures independentes, não dispatch da câmera no GTA. Consulte docs/REPORT_0_10_0.md e docs/MANUAL_SAMP_0_10_0.md. As seções abaixo registram os modelos e histórico, não aprovação dentro do jogo.
 
