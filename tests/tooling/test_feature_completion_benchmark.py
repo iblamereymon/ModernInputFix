@@ -6,6 +6,8 @@ from contextlib import redirect_stdout
 import csv
 import io
 import json
+import shutil
+import subprocess
 from pathlib import Path
 import sys
 import tempfile
@@ -34,6 +36,37 @@ def sample_data():
 
 
 class BenchmarkEvidence(unittest.TestCase):
+    @unittest.skipUnless(shutil.which('g++'), 'host linker check requires g++')
+    def test_parked_writer_links_without_dead_code_elimination(self):
+        root=Path(__file__).resolve().parents[2]
+        with tempfile.TemporaryDirectory() as temporary:
+            folder=Path(temporary)
+            main=folder/'main.cpp'
+            main.write_text('''#include <windows.h>
+#include "config.h"
+#include "logger.h"
+#include "feature_completion_boundary.h"
+BOOL QueryPerformanceFrequency(LARGE_INTEGER*) { return FALSE; }
+BOOL QueryPerformanceCounter(LARGE_INTEGER*) { return FALSE; }
+int main() {
+    mif::Settings s; s.logErrors=false; s.logLatencyStatistics=true;
+    mif::PublishSettings(s);
+    return mif::StartDiagnostics(L"unused",s) && benchmark::writerStarts==1 &&
+        benchmark::writes && mif::EffectiveRuntimeDiagnostics().phase==mif::DiagnosticPhase::Running ? 0 : 1;
+}
+''')
+            sources=['tests/benchmarks/feature_completion_logger.cpp','src/logger.cpp',
+                     'src/clock.cpp','src/sensitivity_fix.cpp','tests/support/windows_sync.cpp']
+            command=['g++','-std=c++17','-O0','-pthread','-DMIF_HOST_TESTING=1',
+                '-DMIF_BENCH_LOGGER_SOURCE="'+str(root/'src/logger_windows.cpp')+'"',
+                '-I'+str(root/'tests/support/diagnostics_boundary'),'-I'+str(root/'tests/support'),
+                '-I'+str(root/'tests/benchmarks'),'-I'+str(root/'src'),str(main),
+                *[str(root/s) for s in sources],'-o',str(folder/'link-check')]
+            build=subprocess.run(command,capture_output=True,text=True,timeout=60)
+            self.assertEqual(build.returncode,0,build.stdout+build.stderr)
+            executed=subprocess.run([str(folder/'link-check')],capture_output=True,text=True,timeout=10)
+            self.assertEqual(executed.returncode,0,executed.stdout+executed.stderr)
+
     def test_fixture_conservation_accepts_complete_samples(self):
         raw, diagnostics = sample_data()
         observations, rows = runner.verify_raw(raw, diagnostics, ('event', 'on', 1), 3, 'candidate')
