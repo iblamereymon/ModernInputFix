@@ -6,6 +6,20 @@
 #include <cstdio>
 #include <vector>
 #include <limits>
+#include <atomic>
+#include <cstdint>
+
+volatile std::atomic<std::uint32_t> load32{17};
+volatile std::atomic<std::uint64_t> load64{17};
+template<class Word> __declspec(noinline) double LoadCost(volatile std::atomic<Word>& word) {
+    LARGE_INTEGER frequency{},begin{},end{};
+    QueryPerformanceFrequency(&frequency);QueryPerformanceCounter(&begin);
+    std::uint64_t sum=0;
+    for(unsigned i=0;i<1000000;++i)sum+=word.load(std::memory_order_acquire);
+    QueryPerformanceCounter(&end);
+    if(sum!=17000000||frequency.QuadPart<=0)return -1;
+    return static_cast<double>(end.QuadPart-begin.QuadPart)*1e9/static_cast<double>(frequency.QuadPart)/1e6;
+}
 
 namespace {
 void Result(const char *phase, HRESULT hr, DWORD buttons = 0) {
@@ -49,6 +63,12 @@ void Registry(const char *phase) {
 int main(int argc, char **argv) {
     static_assert(sizeof(void *) == 4, "Run using MSVC x86");
     const bool extended = argc == 2 && argv[1][0] == '2';
+    for(unsigned round=0;round<5;++round){
+        const double first=round%2?LoadCost(load64):LoadCost(load32);
+        const double second=round%2?LoadCost(load32):LoadCost(load64);
+        std::printf("ATOMIC_LOAD {\"round\":%u,\"load32_ns\":%.6f,\"load64_ns\":%.6f,\"scope\":\"volatile acquire microprobe, not product throughput\"}\n",
+                    round,round%2?second:first,round%2?first:second);
+    }
     const DIDATAFORMAT& format=extended?c_dfDIMouse2:c_dfDIMouse;
     std::printf("CONTRACT {\"phase\":\"sdk_format\",\"flags\":%lu,\"bytes\":%lu,\"objects\":[",format.dwFlags,format.dwDataSize);
     for(DWORD i=0;i<format.dwNumObjs;++i){

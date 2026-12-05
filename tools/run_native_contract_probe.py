@@ -38,6 +38,8 @@ def main():
             records = [json.loads(line[9:]) for line in process.stdout.splitlines()
                        if line.startswith("CONTRACT ")]
             case = {"format": name, "exit_code": process.returncode, "records": records}
+            loads=[json.loads(line[12:]) for line in process.stdout.splitlines() if line.startswith("ATOMIC_LOAD ")]
+            case['atomic_load_probe']=loads
             results["cases"].append(case)
             # One compact annotation per format, below GitHub's 4096-byte limit.
             print("::notice title=Native SDK contract::" + json.dumps(case, separators=(",", ":")))
