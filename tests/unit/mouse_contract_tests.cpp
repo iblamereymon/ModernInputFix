@@ -55,6 +55,16 @@ int main(int argc, char **argv) {
         check(device->QueryInterface(IID_IDirectInputDevice8W, &wide) == DI_OK && wide == &inner,
               "Unicode must be original typed interface, never ANSI proxy pointer");
         static_cast<IDirectInputDevice8A *>(wide)->Release();
+    } else if (std::strcmp(mode,"sdk_buttons")==0 || std::strcmp(mode,"wildcard_button_order")==0 || std::strcmp(mode,"named_buttons")==0) {
+        const bool reordered=std::strcmp(mode,"wildcard_button_order")==0;
+        for(unsigned i=3;i<7;++i){fixture.objects[i].pguid=reordered||std::strcmp(mode,"named_buttons")==0?&GUID_Button:nullptr;fixture.objects[i].dwType=DIDFT_BUTTON|DIDFT_ANYINSTANCE;}
+        if(reordered)std::swap(fixture.objects[3],fixture.objects[4]);
+        check(device->SetDataFormat(&fixture.format)==DI_OK,"SDK-compatible or native custom format accepted");
+        check(device->Acquire()==DI_OK,"SDK descriptor acquisition");
+        DIMOUSESTATE state{};
+        check(device->GetDeviceState(sizeof(state),&state)==DI_OK,"SDK descriptor read");
+        check(inner.stateCalls==(reordered?1u:0u),reordered?
+              "ambiguous wildcard enumeration order remains native":"standard anonymous button descriptors must participate in the Raw path");
     } else if (std::strcmp(mode, "format") == 0) {
         fixture.objects[0].dwOfs = 4;
         device->SetDataFormat(&fixture.format);

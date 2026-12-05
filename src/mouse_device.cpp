@@ -26,8 +26,9 @@ class DeviceStateLock {
     SRWLOCK& lock_;
 };
 
-// Accept only a complete standard relative mouse object mapping, independent
-// of descriptor ordering; all other native-accepted layouts use native input.
+// Accept complete standard relative mappings. Specific axes/instances are
+// order independent; wildcard buttons retain SDK enumeration order. Other
+// native-accepted layouts use native input.
 
 bool IsStandardMouseFormat(LPCDIDATAFORMAT f) {
     // The optional-object bit appears in standard DirectInput mouse formats,
@@ -42,6 +43,8 @@ bool IsStandardMouseFormat(LPCDIDATAFORMAT f) {
     if (!buttons || f->dwNumObjs != 3 + buttons)
         return false;
     DWORD seen = 0;
+    DWORD buttonOrdinal=0;
+    bool wildcardButtons=false,orderedButtons=true;
     for (DWORD i = 0; i < f->dwNumObjs; ++i) {
         const auto& o = f->rgodf[i];
         DWORD object = 0;
@@ -62,18 +65,28 @@ bool IsStandardMouseFormat(LPCDIDATAFORMAT f) {
                                : object == 1 ? &GUID_YAxis
                                : object == 2 ? &GUID_ZAxis
                                              : &GUID_Button;
-        if (!o.pguid || !IsEqualGUID(*o.pguid, *expected) || o.dwFlags != 0)
+        // SDK c_dfDIMouse/c_dfDIMouse2 use anonymous button GUIDs. Their
+        // button type/instance/offset still defines the standard mapping;
+        // axes require their specific GUID to avoid accepting another axis.
+        if ((o.pguid ? !IsEqualGUID(*o.pguid,*expected) : object<3) || o.dwFlags != 0)
             return false;
         const DWORD type = o.dwType & 0xffu;
         const DWORD instance = o.dwType & DIDFT_ANYINSTANCE;
         const DWORD expectedType = object < 3 ? DWORD(DIDFT_AXIS) : DWORD(DIDFT_BUTTON);
+        if(object>=3){
+            orderedButtons=orderedButtons&&(object-3==buttonOrdinal);
+            ++buttonOrdinal;
+            wildcardButtons=wildcardButtons||instance==DIDFT_ANYINSTANCE;
+        }
         if (type != expectedType ||
             (instance != DIDFT_ANYINSTANCE &&
              instance != ((object < 3 ? object : object - 3) << 8)) ||
             (o.dwType & ~(optionalObjectFlag | DIDFT_ANYINSTANCE | 0xffu)))
             return false;
     }
-    return seen == ((1u << (3 + buttons)) - 1);
+    // Wildcard buttons select native instances in descriptor order. Reordered
+    // wildcard layouts are not equivalent to standard button offsets.
+    return seen == ((1u << (3 + buttons)) - 1) && (!wildcardButtons||orderedButtons);
 }
 
 DWORD ButtonCountForStateSize(DWORD stateSize) {

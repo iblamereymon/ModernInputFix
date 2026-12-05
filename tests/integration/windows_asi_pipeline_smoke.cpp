@@ -105,7 +105,7 @@ int main(int argc, char **argv) {
     if (FAILED(hr)) { input->Release(); return 1; }
     DIDATAFORMAT custom=c_dfDIMouse;
     std::vector<DIOBJECTDATAFORMAT> objects(custom.rgodf,custom.rgodf+custom.dwNumObjs);
-    if(unsupported){std::swap(objects[0].dwOfs,objects[1].dwOfs);custom.rgodf=objects.data();}
+    if(unsupported){std::swap(objects[3],objects[4]);custom.rgodf=objects.data();}
     hr = mouse->SetDataFormat(unsupported ? &custom : extended ? &c_dfDIMouse2 : &c_dfDIMouse);
     std::printf("INFO: format HRESULT=%ld bytes=%lu\n", hr,
                 static_cast<unsigned long>(extended ? sizeof(DIMOUSESTATE2) : sizeof(DIMOUSESTATE)));
