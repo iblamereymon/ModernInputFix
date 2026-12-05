@@ -106,6 +106,19 @@ int main(int argc, char **argv) {
     device->Release();
     input->Release();
     Registry("after_release");
+    RAWINPUTDEVICE lease{1,2,RIDEV_INPUTSINK|RIDEV_DEVNOTIFY,window};
+    const BOOL registered=RegisterRawInputDevices(&lease,1,sizeof(lease));
+    Result("raw_sink_notify",registered?S_OK:HRESULT_FROM_WIN32(GetLastError()));
+    Registry("after_raw_sink_notify");
+    const RAWINPUTDEVICE remove{1,2,RIDEV_REMOVE,nullptr};
+    if(registered)RegisterRawInputDevices(&remove,1,sizeof(remove));
+    HWND message=CreateWindowExW(0,L"STATIC",L"",0,0,0,0,0,HWND_MESSAGE,nullptr,GetModuleHandleW(nullptr),nullptr);
+    lease.hwndTarget=message;
+    const BOOL messageRegistered=message&&RegisterRawInputDevices(&lease,1,sizeof(lease));
+    Result("raw_message_sink_notify",messageRegistered?S_OK:HRESULT_FROM_WIN32(GetLastError()));
+    Registry("after_raw_message_sink_notify");
+    if(messageRegistered)RegisterRawInputDevices(&remove,1,sizeof(remove));
+    if(message)DestroyWindow(message);
     DestroyWindow(window);
     // Acquisition may be unavailable on a runner desktop; evidence is the HRESULT,
     // never a fabricated successful capture or physical/game validation claim.
