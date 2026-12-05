@@ -158,6 +158,10 @@ def main():
     if mode == 'native-clock-locks' and (args.compiler != 'cl' or os.name != 'nt'):
         parser.error('native-clock-locks requires native Windows MSVC x86; use source-doubles for host checks')
     root = pathlib.Path(__file__).resolve().parents[1]
+    version_header = (root / 'src/version.h').read_text(encoding='utf-8')
+    if '#define PLUGIN_VERSION "0.10.0-dev"' not in version_header.splitlines():
+        parser.error('This historical benchmark requires the 0.10.0-dev checkout. '
+                     'Use run_feature_completion_benchmarks.py for the 0.11 comparison.')
     out = (args.build_dir or root / 'build' / 'benchmark010' / (args.compiler.replace('+', 'p') + '-' + mode)).resolve()
     out.mkdir(parents=True, exist_ok=True)
     for pattern in ('all-*.csv', 'summary.csv', 'clock-summary.csv', 'comparison.csv', 'round-*-samples.csv', 'round-*-clock-samples.csv'):

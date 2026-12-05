@@ -16,6 +16,11 @@ VERSIONS = [('0.8.0-dev', '5dd35a3faa0512925393dd3cfaec9e317e02b187'),
 
 
 def main():
+    version_header = (ROOT / 'src/version.h').read_text(encoding='utf-8')
+    if '#define PLUGIN_VERSION "0.10.0-dev"' not in version_header.splitlines():
+        print('This historical camera comparison requires the 0.10.0-dev checkout. '
+              'Use run_feature_completion_benchmarks.py for the 0.11 comparison.', file=sys.stderr)
+        return 2
     if os.name != 'nt':
         print('NOT RUN: requires Windows/MSVC x86')
         return 2
