@@ -49,6 +49,16 @@ void Registry(const char *phase) {
 int main(int argc, char **argv) {
     static_assert(sizeof(void *) == 4, "Run using MSVC x86");
     const bool extended = argc == 2 && argv[1][0] == '2';
+    const DIDATAFORMAT& format=extended?c_dfDIMouse2:c_dfDIMouse;
+    std::printf("CONTRACT {\"phase\":\"sdk_format\",\"flags\":%lu,\"bytes\":%lu,\"objects\":[",format.dwFlags,format.dwDataSize);
+    for(DWORD i=0;i<format.dwNumObjs;++i){
+        const auto& item=format.rgodf[i];
+        const unsigned kind=!item.pguid?0u:IsEqualGUID(*item.pguid,GUID_XAxis)?1u:
+            IsEqualGUID(*item.pguid,GUID_YAxis)?2u:IsEqualGUID(*item.pguid,GUID_ZAxis)?3u:
+            IsEqualGUID(*item.pguid,GUID_Button)?4u:5u;
+        std::printf("%s{\"ofs\":%lu,\"type\":%lu,\"flags\":%lu,\"guid_kind\":%u}",i?",":"",item.dwOfs,item.dwType,item.dwFlags,kind);
+    }
+    std::puts("]}");
     Registry("before_factory");
     IDirectInput8A *input = nullptr;
     HRESULT hr = DirectInput8Create(GetModuleHandleW(nullptr), DIRECTINPUT_VERSION,
