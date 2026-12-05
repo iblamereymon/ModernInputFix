@@ -114,6 +114,7 @@ int main(int argc, char **argv) {
     if(registered)RegisterRawInputDevices(&remove,1,sizeof(remove));
     HWND message=CreateWindowExW(0,L"STATIC",L"",0,0,0,0,0,HWND_MESSAGE,nullptr,GetModuleHandleW(nullptr),nullptr);
     lease.hwndTarget=message;
+    lease.dwFlags|=RIDEV_NOLEGACY;
     const BOOL messageRegistered=message&&RegisterRawInputDevices(&lease,1,sizeof(lease));
     Result("raw_message_sink_notify",messageRegistered?S_OK:HRESULT_FROM_WIN32(GetLastError()));
     Registry("after_raw_message_sink_notify");

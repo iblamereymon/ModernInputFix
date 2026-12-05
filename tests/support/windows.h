@@ -99,6 +99,7 @@ inline RAWINPUT rawPacket{};inline UINT rawCopied=sizeof(RAWINPUT);
 inline bool rawReadable=false,queueBurst=false,streamRawMessages=false,streamTimerPending=false;inline unsigned streamTimerDispatches=0,streamRemainingAtControl=0;inline unsigned rawReads=0,defaultRawCalls=0,messageCalls=0,queuedRawMessages=0,peeked=0;
 inline DWORD foregroundProcessId=1;
 inline HWND foregroundWindow=reinterpret_cast<HWND>(1);
+inline bool omitRawNotifyFromQuery=false; // Native Windows SDK probe: DEVNOTIFY is not returned.
 inline HWND rawOwner=nullptr;inline DWORD rawFlags=0;
 inline bool rawNullTarget=false,rawQueryFailure=false;
 inline unsigned rawRegistrationQueries=0;
@@ -195,7 +196,7 @@ inline UINT GetRegisteredRawInputDevices(RAWINPUTDEVICE* d,UINT* count,UINT byte
  *count=needed;
  if(!d)return 0;
  if(capacity<needed){fake::lastError=ERROR_INSUFFICIENT_BUFFER;return static_cast<UINT>(-1);}
- if(mousePresent)*d++={1,2,fake::rawFlags,fake::rawOwner};
+ if(mousePresent)*d++={1,2,fake::omitRawNotifyFromQuery?fake::rawFlags&~RIDEV_DEVNOTIFY:fake::rawFlags,fake::rawOwner};
  for(const auto& device:fake::extraRawDevices)*d++=device;
  return needed;
 }

@@ -120,7 +120,7 @@ int main(int argc, char **argv) {
     std::printf("INFO: hooked Acquire HRESULT=%ld\n", hr);
     if(foreign){
         HWND target=nullptr;DWORD flags=0;
-        const bool preserved=MouseTuple(target,flags)&&target==window&&flags==(RIDEV_INPUTSINK|RIDEV_DEVNOTIFY);
+        const bool preserved=MouseTuple(target,flags)&&target==window&&flags==RIDEV_INPUTSINK;
         bool untouched=true;
         for(unsigned i=0;i<5;++i)untouched=untouched&&lab->Word(mif::cameraRoutines[i].verticalOperand)==original[i];
         std::printf("PIPELINE foreign_hresult=%ld preserved=%u camera_untouched=%u\n",hr,preserved?1u:0u,untouched?1u:0u);

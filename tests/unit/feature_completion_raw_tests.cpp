@@ -309,11 +309,21 @@ int main(int argc, char** argv) {
         Check(fake::rawOwner==reinterpret_cast<HWND>(77)&&fake::rawFlags==RIDEV_INPUTSINK&&
               fake::rawRegisterCalls==writes,"registration installed during preparation survives without a write");
         rawmouse::ReleaseSlot(slot);
+    } else if (!std::strcmp(name, "notify_query_roundtrip")) {
+        fake::omitRawNotifyFromQuery=true;
+        const int slot=rawmouse::AcquireSlot();
+        Check(rawmouse::SetConsumerEnabled(slot,true),"native query omitting DEVNOTIFY still verifies the installed lease");
+        Check((fake::rawFlags&RIDEV_DEVNOTIFY)!=0,"hot-plug notification remains requested");
+        const auto writes=fake::rawRegisterCalls;
+        rawmouse::EnsureRegistration(rawmouse::g_registrationWindow.load());
+        Check(fake::rawRegisterCalls==writes&&rawmouse::ConsumerActive(slot),"maintenance recognizes its observable tuple without a repeated registration");
+        rawmouse::ReleaseSlot(slot);
+        Check(!fake::rawOwner,"yield recognizes and removes only its observable lease");
     } else if (!std::strcmp(name, "foreign_takeover")) {
         const int slot = Acquire();
         const HWND sameTarget = fake::rawOwner;
         const auto calls = fake::rawRegisterCalls;
-        fake::rawFlags ^= RIDEV_DEVNOTIFY;
+        fake::rawFlags ^= RIDEV_NOLEGACY;
         const auto changedFlags = fake::rawFlags;
         rawmouse::SetConsumerEnabled(slot, false);
         rawmouse::ReleaseSlot(slot);

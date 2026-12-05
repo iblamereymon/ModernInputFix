@@ -529,8 +529,12 @@ RAWINPUTDEVICE g_ownedRegistration{}; // Registration-lock-owned.
 bool g_overlayPaused = false; // Registration-lock-owned.
 
 bool SameRegistration(const RAWINPUTDEVICE& a, const RAWINPUTDEVICE& b) {
+    // Native GetRegisteredRawInputDevices omits DEVNOTIFY even when the
+    // successful registration requested it. Compare the observable identity,
+    // while retaining/requesting the complete flags in g_ownedRegistration.
+    constexpr DWORD observable=~static_cast<DWORD>(RIDEV_DEVNOTIFY);
     return a.usUsagePage == b.usUsagePage && a.usUsage == b.usUsage &&
-           a.dwFlags == b.dwFlags && a.hwndTarget == b.hwndTarget;
+           (a.dwFlags&observable) == (b.dwFlags&observable) && a.hwndTarget == b.hwndTarget;
 }
 
 DWORD FindMouseRegistration(MouseRegistration& result) {
