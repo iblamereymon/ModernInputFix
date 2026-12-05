@@ -46,8 +46,6 @@ class BenchmarkEvidence(unittest.TestCase):
 #include "config.h"
 #include "logger.h"
 #include "feature_completion_boundary.h"
-BOOL QueryPerformanceFrequency(LARGE_INTEGER*) { return FALSE; }
-BOOL QueryPerformanceCounter(LARGE_INTEGER*) { return FALSE; }
 int main() {
     mif::Settings s; s.logErrors=false; s.logLatencyStatistics=true;
     mif::PublishSettings(s);
@@ -56,7 +54,7 @@ int main() {
 }
 ''')
             sources=['tests/benchmarks/feature_completion_logger.cpp','src/logger.cpp',
-                     'src/clock.cpp','src/sensitivity_fix.cpp','tests/support/windows_sync.cpp']
+                     'src/clock.cpp','src/sensitivity_fix.cpp','tests/benchmarks/feature_completion_sync.cpp']
             command=['g++','-std=c++17','-O0','-pthread','-DMIF_HOST_TESTING=1',
                 '-DMIF_BENCH_LOGGER_SOURCE="'+str(root/'src/logger_windows.cpp')+'"',
                 '-I'+str(root/'tests/support/diagnostics_boundary'),'-I'+str(root/'tests/support'),

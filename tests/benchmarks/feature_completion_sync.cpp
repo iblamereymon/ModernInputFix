@@ -12,6 +12,12 @@
 #define CloseHandle DoubleCloseHandle
 #endif
 #include <windows_sync.cpp>
+#include <cstdlib>
+
+// A distinct TU keeps the parked callback linkable without letting MSVC
+// propagate this fail-fast endpoint into unreachable writer code under /WX.
+// It is never executed by a valid producer-only benchmark.
+void DiagnosticsSleep(DWORD) { std::abort(); }
 
 #if defined(MIF_BENCH_NATIVE)
 #undef AcquireSRWLockExclusive

@@ -1,12 +1,6 @@
 #include "feature_completion_boundary.h"
 #include <windows.h>
 #include <thread_crt_stub.h>
-#include <cstdlib>
-
-// The CRT boundary parks the writer before execution. Keep the complete TU
-// linkable even when the compiler retains Writer; executing its sleep would
-// violate the benchmark's declared boundary rather than measure the producer.
-void DiagnosticsSleep(DWORD) { std::abort(); }
 
 namespace benchmark {
 bool failOpen = false;
