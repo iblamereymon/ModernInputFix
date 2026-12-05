@@ -10,6 +10,7 @@ LONG WINAPI Version(OSVERSIONINFOW* version) {
  version->dwMajorVersion=10;version->dwBuildNumber=19045;return 0;
 }
 }
+BOOL QueryPerformanceFrequency(LARGE_INTEGER*) { return FALSE; }
 int main(int argc,char** argv){if(argc!=2)return 2;
  if(std::strcmp(argv[1],"disabled")==0){if(!mif::StartDiagnostics(L"log",false,false)||fake::fileWrites||fake::createThreadCalls)return 1;}
  else if(std::strcmp(argv[1],"unwritable")==0){fake::fileAccessDenied=true;if(mif::StartDiagnostics(L"log",false,true)||fake::fileWrites||fake::createThreadCalls)return 1;}

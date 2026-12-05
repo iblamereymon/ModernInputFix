@@ -1,7 +1,40 @@
-#include "logger.h"
+#include "logger_runtime.h"
 #include <climits>
 namespace mif {
-namespace { DiagnosticCounters counters; }
+namespace {
+DiagnosticCounters counters;
+constexpr unsigned kPhaseShift=8;
+constexpr unsigned kCategoryMask=(1u<<kPhaseShift)-1;
+std::atomic<unsigned> runtimeDiagnostics{0};
+static_assert(std::atomic<unsigned>::is_always_lock_free);
+static_assert(static_cast<unsigned>(DiagnosticPhase::NotStarted)==0);
+}
+RuntimeDiagnostics EffectiveRuntimeDiagnostics() noexcept {
+    const unsigned state=runtimeDiagnostics.load(std::memory_order_acquire);
+    return {static_cast<DiagnosticPhase>(state>>kPhaseShift),state&kCategoryMask};
+}
+bool InputStatisticsEnabled() noexcept {
+    return EffectiveRuntimeDiagnostics().Has(DiagnosticCategory::InputStatistics);
+}
+bool LatencyStatisticsEnabled() noexcept {
+    return EffectiveRuntimeDiagnostics().Has(DiagnosticCategory::LatencyStatistics);
+}
+bool CameraSamplesEnabled() noexcept {
+    return EffectiveRuntimeDiagnostics().Has(DiagnosticCategory::CameraSamples);
+}
+namespace detail {
+bool BeginDiagnostics() noexcept {
+    unsigned expected=0;
+    return runtimeDiagnostics.compare_exchange_strong(expected,
+        static_cast<unsigned>(DiagnosticPhase::Starting)<<kPhaseShift, std::memory_order_acq_rel);
+}
+void PublishDiagnostics(DiagnosticPhase phase,unsigned categories) noexcept {
+    runtimeDiagnostics.store((static_cast<unsigned>(phase)<<kPhaseShift)|categories,std::memory_order_release);
+}
+void DrainDiagnosticsWhile(DiagnosticOutput sink,void* context) noexcept {
+    counters.DrainWhile(sink,context);
+}
+}
 const char* EventName(Event event) noexcept {
     switch(event) {
         case Event::Startup:return "startup";
@@ -90,6 +123,11 @@ const char* EventName(Event event) noexcept {
         case Event::CameraPathRejected:return "camera.site_rejected";
         case Event::BufferGrown:return "raw.buffer_capacity_bytes";
         case Event::BufferBudgetYield:return "raw.drain_budget_yield";
+        case Event::ProxyFormat:return "consumer.format";
+        case Event::ProxyCaps:return "consumer.caps";
+        case Event::ProxyCapsFailed:return "consumer.caps_failed";
+        case Event::RegistrationOverlayPause:return "raw.overlay_registration_pause";
+        case Event::StreamDiscardedReports:return "raw.discarded_stale_stream_reports";
         case Event::Count:break;
     }
     return "unknown";
@@ -110,9 +148,18 @@ void DiagnosticCounters::Add(Event event,unsigned amount,unsigned code) noexcept
 }
 void DiagnosticCounters::Drain(DiagnosticSink sink,void* context) noexcept {
     if(!sink) return;
+    struct Context { DiagnosticSink sink; void* user; } state{sink,context};
+    DrainWhile([](Event event,unsigned count,unsigned code,void* data) noexcept {
+        const auto& destination=*static_cast<Context*>(data);
+        destination.sink(event,count,code,destination.user);
+        return true;
+    },&state);
+}
+void DiagnosticCounters::DrainWhile(DiagnosticOutput sink,void* context) noexcept {
+    if(!sink)return;
     for(unsigned i=0;i<static_cast<unsigned>(Event::Count);++i) {
         auto& c=counters_[i];const unsigned n=c.count.exchange(0,std::memory_order_relaxed);
-        if(n) sink(static_cast<Event>(i),n,c.lastCode.load(std::memory_order_relaxed),context);
+        if(n&&!sink(static_cast<Event>(i),n,c.lastCode.load(std::memory_order_relaxed),context))return;
     }
 }
 void Record(Event e,unsigned code) noexcept { counters.Record(e,code); }

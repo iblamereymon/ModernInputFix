@@ -15,4 +15,9 @@ void Initialize();
 // leaving `now` unchanged. `now` must point to writable storage.
 LONGLONG MicrosSince(LONGLONG ticks, LONGLONG* now);
 
+// Converts a captured interval using the published frequency without reading
+// QPC. Zero stamps, backward time and unavailable frequency return -1.
+// Valid elapsed microseconds are truncated and saturate at LONGLONG_MAX.
+LONGLONG MicrosBetween(LONGLONG start, LONGLONG end) noexcept;
+
 } // namespace inputclock

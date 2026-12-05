@@ -1,18 +1,27 @@
 #pragma once
 #include "clock.h"
-#include "config.h"
 #include "latency_metrics.h"
+#include "logger.h"
 namespace mif {
 inline LONGLONG InputTimestamp() noexcept {
     LONGLONG now=0;
     // Zero requests only the counter; the duration result is intentionally absent.
-    if(ActiveSettings().logInputStatistics || ActiveSettings().logLatencyStatistics)inputclock::MicrosSince(0,&now);
+    if(LatencyStatisticsEnabled())inputclock::MicrosSince(0,&now);
     return now;
 }
+inline void RecordInputElapsed(LatencyMetric metric,LONGLONG elapsed) noexcept {
+    if(elapsed>=0&&LatencyStatisticsEnabled())
+        InputLatency(metric).Record(elapsed>UINT_MAX?UINT_MAX:static_cast<unsigned>(elapsed));
+}
 inline void RecordInputDuration(LatencyMetric metric,LONGLONG start) noexcept {
-    if(!start)return;
-    LONGLONG now=0;const auto elapsed=inputclock::MicrosSince(start,&now);
-    if(elapsed>=0)InputLatency(metric).Record(elapsed>UINT_MAX?UINT_MAX:static_cast<unsigned>(elapsed));
+    if(!start||!LatencyStatisticsEnabled())return;
+    LONGLONG now=0;
+    const auto elapsed=inputclock::MicrosSince(start,&now);
+    if(now&&now>=start)RecordInputElapsed(metric,elapsed);
+}
+inline void RecordInputDuration(LatencyMetric metric,LONGLONG start,LONGLONG end) noexcept {
+    if(start&&end&&LatencyStatisticsEnabled())
+        RecordInputElapsed(metric,inputclock::MicrosBetween(start,end));
 }
 class InputTimingScope {
     LatencyMetric metric_;LONGLONG started_;
