@@ -672,6 +672,16 @@ bool EnsureRegistrationLocked(HWND window, bool enabling) {
             !GetProcAddress(observer, "ReShadeUnregisterAddon")) observer = nullptr;
     }
     if (!owned || !SameRegistration(current.device, desired) || observer) {
+        // Foreground/overlay preparation may run arbitrary third-party code.
+        // Recheck the exact observed precondition at the write boundary. Win32
+        // has no atomic compare-and-register; do not widen that unavoidable gap.
+        MouseRegistration beforeWrite;
+        const DWORD finalError=FindMouseRegistration(beforeWrite);
+        if(finalError!=ERROR_SUCCESS)
+            return FailRegistrationLocked(active,mif::Event::RegistrationFailed,finalError);
+        if(beforeWrite.present!=current.present || beforeWrite.pageCoversMouse!=current.pageCoversMouse ||
+           (current.present&&!SameRegistration(beforeWrite.device,current.device)))
+            return FailRegistrationLocked(active,mif::Event::RegistrationConflict);
         if (!RegisterRawInputDevices(&desired, 1, sizeof(desired)))
             return FailRegistrationLocked(active, mif::Event::RegistrationFailed, GetLastError());
         g_ownedRegistration = desired;

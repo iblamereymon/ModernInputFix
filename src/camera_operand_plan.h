@@ -58,8 +58,7 @@ inline bool AnalyzeCameraOperands(const unsigned char* code,std::size_t bytes,st
     CameraFloatRead read,void* context,CameraOperandPlan& output)noexcept {
     CameraOperandPlan plan;
     if(!code || !read || bytes<6 || entry>(std::numeric_limits<std::uintptr_t>::max)()-bytes ||
-       target<entry || target-entry>bytes-6 || code[0]==0xE9 || code[0]==0xEB || code[0]==0xCC ||
-       code[0]==0xC3 || code[0]==0xC2 || (code[0]==0xFF && (code[1]&0x38)==0x20))return false;
+       target<entry || target-entry>bytes-6 || !CameraRetirementEntry(code,bytes))return false;
     for(std::size_t offset=0;offset<bytes;){
         // HDE reads ahead internally. Bound that read independently of the source mapping.
         unsigned char scratch[32]{};const auto remaining=bytes-offset;

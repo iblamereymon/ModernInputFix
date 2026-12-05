@@ -361,7 +361,7 @@ void ConfigureSensitivity(const Settings& s) noexcept {
     Lock lock;
     if(nativeHandover)return;
     options=s;
-    const auto configured=s.enabled&&s.sensitivity?SensitivityState::Pending:SensitivityState::Disabled;
+    const auto configured=s.enabled&&s.rawInput&&s.sensitivity?SensitivityState::Pending:SensitivityState::Disabled;
     state.store(configured,std::memory_order_release);
     Record(Event::SensitivityState,static_cast<unsigned>(configured));
 }
@@ -423,7 +423,7 @@ namespace { std::atomic<bool> nativeHandover{false}; }
 void ConfigureSensitivity(const Settings& s) noexcept {
     if(nativeHandover)return;
     options=s;
-    const auto configured=s.enabled&&s.sensitivity?SensitivityState::Pending:SensitivityState::Disabled;
+    const auto configured=s.enabled&&s.rawInput&&s.sensitivity?SensitivityState::Pending:SensitivityState::Disabled;
     state.store(configured,std::memory_order_release);
     Record(Event::SensitivityState,static_cast<unsigned>(configured));
 }

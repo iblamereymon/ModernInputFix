@@ -10,7 +10,7 @@ import sys
 CASES = (
     'flush_rollback', 'single_word_flush', 'partial_install', 'partial_retirement',
     'protection', 'rollback_geometry', 'detoured_entry', 'geometry_update', 'geometry_suspend', 'geometry_vertical_first',
-    'handover', 'timer_failure',
+    'handover', 'timer_failure', 'detour_before_install', 'detour_before_update', 'raw_disabled',
 )
 
 

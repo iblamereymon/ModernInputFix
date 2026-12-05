@@ -235,4 +235,12 @@ int main() {
     Matrix();
     Transitions();
     Boundaries();
+    mif::Settings disabledDependency;
+    disabledDependency.sensitivity=true;disabledDependency.rawInput=false;
+    mif::ConfigureSensitivity(disabledDependency);
+    Check(mif::CurrentSensitivityState()==mif::SensitivityState::Disabled,
+          "host implementation exposes Raw-disabled sensitivity as effectively disabled");
+    mif::UpdateSensitivity();
+    Check(mif::CurrentSensitivityState()==mif::SensitivityState::Disabled,
+          "no processing path leaves no pending activation");
 }

@@ -4,7 +4,19 @@
 #include <thread>
 
 #include "raw_capture_fixture.h"
+static bool foreignDuringPreparation=false;
+static HWND ObserveForeground();
+#define GetForegroundWindow ObserveForeground
 #include "../../src/raw_input.cpp"
+#undef GetForegroundWindow
+static HWND ObserveForeground() {
+    if(foreignDuringPreparation){
+        foreignDuringPreparation=false;
+        fake::rawOwner=reinterpret_cast<HWND>(77);
+        fake::rawFlags=RIDEV_INPUTSINK;
+    }
+    return GetForegroundWindow();
+}
 
 namespace inputclock {
 LONGLONG MicrosBetween(LONGLONG start,LONGLONG end) noexcept {
@@ -289,6 +301,14 @@ int main(int argc, char** argv) {
         rawmouse::ReleaseSlot(slot);
         fixture.Stop();
         Check(fake::rawRegisterCalls == 0 && fake::rawOwner == reinterpret_cast<HWND>(77), "idle does not write foreign registration");
+    } else if (!std::strcmp(name, "foreign_during_prepare")) {
+        const int slot=rawmouse::AcquireSlot();
+        const auto writes=fake::rawRegisterCalls;
+        foreignDuringPreparation=true;
+        Check(!rawmouse::SetConsumerEnabled(slot,true),"changed precondition aborts activation");
+        Check(fake::rawOwner==reinterpret_cast<HWND>(77)&&fake::rawFlags==RIDEV_INPUTSINK&&
+              fake::rawRegisterCalls==writes,"registration installed during preparation survives without a write");
+        rawmouse::ReleaseSlot(slot);
     } else if (!std::strcmp(name, "foreign_takeover")) {
         const int slot = Acquire();
         const HWND sameTarget = fake::rawOwner;

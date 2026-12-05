@@ -13,7 +13,7 @@ CASES = [
     'page_registration', 'overlay_pause', 'idle_removal_failure',
     'active_registration_absent', 'gap_release', 'gap_unplug', 'gap_absolute_reuse',
     'pre_data_stamp', 'pre_buffer_stamp', 'mid_buffer_reset',
-    'buffer_retry_stamp', 'global_copy_gap',
+    'buffer_retry_stamp', 'global_copy_gap', 'foreign_during_prepare',
 ]
 
 parser = argparse.ArgumentParser(description=__doc__)

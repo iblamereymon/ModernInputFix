@@ -181,6 +181,21 @@ void DetouredEntry() {
     Check(std::memcmp(entry, transfer, sizeof(transfer)) == 0 && Coverage(1) == mif::CameraSuspended,
           "handover preserves the detour and withdraws independently anchored routines");
 }
+void DetourBeforeActivation(bool installed) {
+    if(installed)Begin();else Populate();
+    const auto writes=firstHWrites;
+    const unsigned char transfer[]{0x68,0,0,0x60,0,0xc3};
+    auto* entry=At(mif::cameraRoutines[0].entry);
+    std::memcpy(entry,transfer,sizeof(transfer));
+    if(!installed){mif::Settings settings;settings.sensitivity=true;mif::ConfigureSensitivity(settings);}
+    references[1]=.004f;
+    mif::UpdateSensitivity();
+    Check(firstHWrites==writes,"a preexisting or newly observed detour cannot authorize operand writes");
+    Check(Coverage(0)==(installed?mif::CameraDegraded:mif::CameraConflict),
+          "installation and active revalidation reject the same decoded entry transfer");
+    Check(std::memcmp(entry,transfer,sizeof(transfer))==0 &&
+          (Coverage(1)&mif::CameraAngularNormalized),"detour is preserved and unrelated routine remains active");
+}
 void Geometry(bool direct, bool verticalFirst) {
     Begin();
     const auto site = verticalFirst ? 4u : 2u;
@@ -380,6 +395,17 @@ int main(int argc, char** argv) {
     else if (!std::strcmp(name, "protection")) StickyProtection();
     else if (!std::strcmp(name, "rollback_geometry")) OriginalWordNeedsGeometry();
     else if (!std::strcmp(name, "detoured_entry")) DetouredEntry();
+    else if (!std::strcmp(name, "detour_before_install")) DetourBeforeActivation(false);
+    else if (!std::strcmp(name, "detour_before_update")) DetourBeforeActivation(true);
+    else if (!std::strcmp(name, "raw_disabled")) {
+        mif::Settings settings;settings.sensitivity=true;settings.rawInput=false;
+        mif::ConfigureSensitivity(settings);
+        Check(mif::CurrentSensitivityState()==mif::SensitivityState::Disabled,
+              "no Raw processing path means effective sensitivity is disabled, not Pending");
+        mif::UpdateSensitivity();
+        Check(mif::CurrentSensitivityState()==mif::SensitivityState::Disabled,
+              "an unavailable dependency cannot activate patches");
+    }
     else if (!std::strcmp(name, "geometry_update")) Geometry(false, false);
     else if (!std::strcmp(name, "geometry_suspend")) Geometry(true, false);
     else if (!std::strcmp(name, "geometry_vertical_first")) Geometry(true, true);
