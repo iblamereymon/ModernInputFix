@@ -56,5 +56,16 @@
   "native_ci": {
     "run_id": 47521574000,
     "status_at_recording": "IN PROGRESS; see final CI report"
+  },
+  "additional_native_diagnosis": {
+    "sdk_run": 47522287475,
+    "finding": "DEVNOTIFY accepted but omitted in query; INPUTSINK HWND identity visible",
+    "fix_commit": "d1bb1a4",
+    "targeted_raw_normal_and_asan_ubsan_cases": 23,
+    "thread_sanitizer_programs": 3,
+    "feature_scenarios": 61,
+    "result": "PASS",
+    "full_ci_run": 47522679296,
+    "full_ci_status_at_recording": "IN PROGRESS"
   }
 }
