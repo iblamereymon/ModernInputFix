@@ -236,6 +236,11 @@ jobs:
             Copy-Item build/feature-completion/bench/native/*.csv,build/feature-completion/bench/native/*.json "$stage/validation/benchmark"
           }
           Add-Content "$stage/AUDIT_REPORT.md" "`nResultados efetivos: validation/NATIVE_PIPELINE.json, validation/NATIVE_CAMERA.json, validation/native-results.xml. Exit 77 significa qualificação parcial, nunca aprovação integral. Release inclui benchmark; Debug não repete campanha Release."
+          $matrix = Get-Content "$stage/FEATURE_COMPLETION_MATRIX.md" -Raw
+          $matrix = $matrix.Replace('Aguardando checks do commit','Checks deste job aprovados; ver JSON/XML')
+          $matrix = $matrix.Replace('Implementada no escopo; qualificação em andamento','IMPLEMENTATION COMPLETE — IN-GAME VALIDATION PENDING (escopo descrito)')
+          $matrix += "`n## Evidência do pacote`nCommit ${{ github.sha }}, execução ${{ github.run_id }}, configuração $config. Checks deste job passaram antes desta geração. Pipeline: $($pipeline.status). Resultados/limites: validation/*.json e native-results.xml. A aprovação global dos quatro jobs deve ser conferida na execução; hardware/jogo permanecem NOT RUN."
+          Set-Content "$stage/FEATURE_COMPLETION_MATRIX.md" $matrix
           $checksums = Get-ChildItem $stage -File -Recurse | Sort-Object FullName | ForEach-Object {
             $relative = [IO.Path]::GetRelativePath((Resolve-Path $stage).Path, $_.FullName).Replace('\', '/')
             '{0}  {1}' -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant(), $relative
