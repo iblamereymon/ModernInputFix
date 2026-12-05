@@ -176,7 +176,11 @@ jobs:
             Get-Content $_.FullName | Select-String "\b(error|warning) [A-Z]+[0-9]+\b|fatal error|^FAIL:|^ERROR:|Assertion|Traceback|: exit (-|[1-9])" | Select-Object -Last 8 | ForEach-Object { Write-Output "::error::$($_.Line)" }
           }
           if (Test-Path build/native-ctest.log) {
+            Get-Content build/native-ctest.log | Select-String "error [A-Z]+[0-9]+|fatal error|^FAIL:|Assertion|Traceback|PIPELINE |BLOCKED:|::notice title=Actual ASI" | Select-Object -First 12 | ForEach-Object { Write-Output "::error::$($_.Line)" }
             Get-Content build/native-ctest.log | Select-String "FAIL|error|Exception|Assertion|Traceback" | Select-Object -Last 5 | ForEach-Object { Write-Output "::error::$($_.Line)" }
+          }
+          Get-ChildItem build/feature-completion -Filter build.log -Recurse | ForEach-Object {
+            Get-Content $_.FullName | Select-String "error [A-Z]+[0-9]+|fatal error" | Select-Object -First 8 | ForEach-Object { Write-Output "::error::$($_.Line)" }
           }
       - name: Package and verify native distribution
         if: github.event.inputs.probe_only != 'true'
