@@ -11,11 +11,11 @@ programs={
  'camera_operands':(['tests/unit/camera_operand_plan_tests.cpp','vendor/minhook/src/hde/hde32.c'],[None]),
  'queue_filter':(['tests/unit/queue_filter_tests.cpp'],[None]),
  'integrated_camera':(['tests/unit/integrated_camera_input_tests.cpp','src/config.cpp',*common],[None]),
- 'input070':(['tests/unit/advanced_input_tests.cpp',*common],['growth','adaptive','notification_fast_path','device_cache'])}
+ 'input070':(['tests/unit/advanced_input_tests.cpp','src/logger_windows.cpp',*common],['growth','adaptive','notification_fast_path','device_cache'])}
 results=[]
 for name,(sources,cases) in programs.items():
  exe=out/name
- cmd=['g++','-DMIF_HOST_TESTING=1','-std=c++17','-O2','-Wall','-Wextra','-Wpedantic','-Werror','-pthread','-Isrc','-Itests/support',*sources,'-o',str(exe)]
+ cmd=['g++','-DMIF_HOST_TESTING=1','-std=c++17','-O2','-Wall','-Wextra','-Wpedantic','-Werror','-pthread','-Isrc','-Itests/support/parked_writer','-Itests/support',*sources,'-o',str(exe)]
  if name=='camera_operands':cmd+=['-D_M_IX86=1']
  if a.sanitize:cmd+=['-fsanitize=address,undefined','-fno-omit-frame-pointer','-g']
  if a.sanitize and name=='camera_operands':cmd+=['-fno-sanitize=alignment']

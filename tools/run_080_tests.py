@@ -17,9 +17,9 @@ programs={
  'flow':(['tests/unit/camera_flow_tests.cpp','vendor/minhook/src/hde/hde32.c'],[str(out/'camera-blocks.bin')]),
  'variable':(['tests/unit/variable_camera_input_tests.cpp',*common],[]),
 }
-programs['input']=(['tests/unit/advanced_input_tests.cpp',*common],['clock_budget'])
+programs['input']=(['tests/unit/advanced_input_tests.cpp','src/logger_windows.cpp',*common],['clock_budget'])
 for name,(sources,args) in programs.items():
- exe=out/name;cmd=['g++','-DMIF_HOST_TESTING=1','-std=c++17','-O2','-Wall','-Wextra','-Wpedantic','-Werror','-pthread','-Isrc','-Itests/support',*sources,'-o',str(exe)]
+ exe=out/name;cmd=['g++','-DMIF_HOST_TESTING=1','-std=c++17','-O2','-Wall','-Wextra','-Wpedantic','-Werror','-pthread','-Isrc','-Itests/support/parked_writer','-Itests/support',*sources,'-o',str(exe)]
  if name=='flow':cmd+=['-D_M_IX86=1']
  if a.sanitize:cmd+=['-fsanitize=address,undefined','-fno-omit-frame-pointer','-g']
  if a.sanitize and name=='flow':cmd+=['-fno-sanitize=alignment']

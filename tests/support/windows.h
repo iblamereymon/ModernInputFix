@@ -39,9 +39,9 @@ inline BOOL GetClientRect(HWND window,RECT* rect){*rect=window==reinterpret_cast
 inline BOOL ClientToScreen(HWND,POINT* point){point->x-=1920;point->y-=100;return TRUE;}
 inline BOOL ScreenToClient(HWND,POINT* point){if(boundary::clientConversionFailure)return FALSE;point->x+=1920;point->y+=100;return TRUE;}
 inline BOOL GetCursorPos(POINT* point){*point={-720,800};return TRUE;}
-namespace boundary {inline RECT currentClip{-1920,-100,1920,1080};inline unsigned clipCalls=0;}
-inline BOOL ClipCursor(const RECT* value){++boundary::clipCalls;boundary::currentClip=value?*value:RECT{-1920,-100,1920,1080};return TRUE;}
-inline BOOL GetClipCursor(RECT* value){*value=boundary::currentClip;return TRUE;}
+namespace boundary {inline RECT currentClip{-1920,-100,1920,1080};inline unsigned clipCalls=0,clipFailuresRemaining=0,getClipFailuresRemaining=0;}
+inline BOOL ClipCursor(const RECT* value){++boundary::clipCalls;if(boundary::clipFailuresRemaining){--boundary::clipFailuresRemaining;return FALSE;}boundary::currentClip=value?*value:RECT{-1920,-100,1920,1080};return TRUE;}
+inline BOOL GetClipCursor(RECT* value){if(boundary::getClipFailuresRemaining){--boundary::getClipFailuresRemaining;return FALSE;}*value=boundary::currentClip;return TRUE;}
 using WNDENUMPROC=BOOL(*)(HWND,LPARAM);
 namespace boundary {inline bool enumerationFailure=false,hasProcessWindow=false;inline FARPROC(*resolver)(const char*)=nullptr;}
 inline BOOL EnumWindows(WNDENUMPROC callback,LPARAM value){if(boundary::enumerationFailure)return FALSE;if(boundary::hasProcessWindow)callback(reinterpret_cast<HWND>(1),value);return TRUE;}
@@ -59,8 +59,8 @@ constexpr DWORD RIDEV_DEVNOTIFY=0x2000;
 constexpr USHORT RI_MOUSE_HWHEEL=0x800;
 constexpr UINT WM_MOUSEHWHEEL=526;
 constexpr UINT WM_INPUT=255,WM_TIMER=275,PM_REMOVE=1,RID_INPUT=0x10000003,RIM_TYPEMOUSE=0,GA_ROOT=2,ERROR_INSUFFICIENT_BUFFER=122;
-constexpr DWORD DUPLICATE_SAME_ACCESS=2,ERROR_INVALID_HANDLE=6,ERROR_INVALID_DATA=13;
-constexpr DWORD RIDEV_INPUTSINK=0x100,RIDEV_NOLEGACY=0x30,RIDEV_REMOVE=1;
+constexpr DWORD ERROR_SUCCESS=0,DUPLICATE_SAME_ACCESS=2,ERROR_INVALID_HANDLE=6,ERROR_INVALID_DATA=13,ERROR_NOT_ENOUGH_MEMORY=8;
+constexpr DWORD RIDEV_INPUTSINK=0x100,RIDEV_NOLEGACY=0x30,RIDEV_REMOVE=1,RIDEV_PAGEONLY=0x20,RIDEV_EXCLUDE=0x10;
 constexpr USHORT MOUSE_MOVE_ABSOLUTE=1,MOUSE_VIRTUAL_DESKTOP=2;
 constexpr USHORT RI_MOUSE_LEFT_BUTTON_DOWN=1,RI_MOUSE_LEFT_BUTTON_UP=2,RI_MOUSE_RIGHT_BUTTON_DOWN=4,RI_MOUSE_RIGHT_BUTTON_UP=8;
 constexpr USHORT RI_MOUSE_MIDDLE_BUTTON_DOWN=16,RI_MOUSE_MIDDLE_BUTTON_UP=32,RI_MOUSE_BUTTON_4_DOWN=64,RI_MOUSE_BUTTON_4_UP=128;
@@ -100,12 +100,20 @@ inline bool rawReadable=false,queueBurst=false,streamRawMessages=false,streamTim
 inline DWORD foregroundProcessId=1;
 inline HWND foregroundWindow=reinterpret_cast<HWND>(1);
 inline HWND rawOwner=nullptr;inline DWORD rawFlags=0;
+inline bool rawNullTarget=false,rawQueryFailure=false;
+inline unsigned rawRegistrationQueries=0;
+inline std::vector<RAWINPUTDEVICE> extraRawDevices, rawGrowthOnRead;
+inline void(*afterRawBufferCopy)()=nullptr;
+inline void(*afterRawDataCopy)()=nullptr;
+inline void(*onRawBufferCapacityFailure)()=nullptr;
+inline int(*getMessageOverride)(MSG*)=nullptr;
 inline const wchar_t* modulePath=L"C:\\GTA\\scripts\\ModernInputFix.asi";
 inline bool fileExists=false,fileAccessDenied=false,shortRead=false,closeFailure=false;
 inline const char* fileData="";inline LONGLONG fileLength=0;inline unsigned fileWrites=0;
 inline bool duplicateFailure=false;
 inline void(*beforeSrwLock)(SRWLOCK*)=nullptr;
 inline void(*afterSrwLock)(SRWLOCK*)=nullptr;
+inline void(*beforeSrwRelease)(SRWLOCK*)=nullptr;
 inline bool pinFailure=false,loadFailure=false,exportFailure=false;inline unsigned loadCalls=0,freeCalls=0;
 inline FARPROC exportFunction=nullptr;inline bool ntdllAvailable=false;
 void JoinWorkers();
@@ -116,16 +124,19 @@ inline UINT GetRawInputBuffer(PRAWINPUT output,UINT* size,UINT){
  if(boundary::rawBufferStream){
   const UINT capacity=*size/boundary::rawBufferPacketBytes;
   const UINT count=boundary::rawBufferCount<capacity?boundary::rawBufferCount:capacity;
-  if(!count&&boundary::rawBufferCount){fake::lastError=ERROR_INSUFFICIENT_BUFFER;return static_cast<UINT>(-1);}
+  if(!count&&boundary::rawBufferCount){fake::lastError=ERROR_INSUFFICIENT_BUFFER;if(fake::onRawBufferCapacityFailure)fake::onRawBufferCapacityFailure();return static_cast<UINT>(-1);}
   const auto n=static_cast<std::size_t>(count)*boundary::rawBufferPacketBytes;
   if(n)std::memcpy(output,boundary::rawBuffer.data()+boundary::rawBufferOffset,n);
   boundary::rawBufferOffset+=n;
   boundary::rawBufferCount-=count;fake::queuedRawMessages=boundary::rawBufferCount;
+  if(count&&fake::afterRawBufferCopy)fake::afterRawBufferCopy();
   return count;
  }
- if(boundary::rawBuffer.size()>*size){fake::lastError=ERROR_INSUFFICIENT_BUFFER;return static_cast<UINT>(-1);}
+ if(boundary::rawBuffer.size()>*size){*size=static_cast<UINT>(boundary::rawBuffer.size());fake::lastError=ERROR_INSUFFICIENT_BUFFER;if(fake::onRawBufferCapacityFailure)fake::onRawBufferCapacityFailure();return static_cast<UINT>(-1);}
  if(!boundary::rawBuffer.empty())std::memcpy(output,boundary::rawBuffer.data(),boundary::rawBuffer.size());
- const UINT result=boundary::rawBufferCount;boundary::rawBuffer.clear();boundary::rawBufferCount=0;fake::queuedRawMessages=0;return result;
+ const UINT result=boundary::rawBufferCount;boundary::rawBuffer.clear();boundary::rawBufferCount=0;fake::queuedRawMessages=0;
+ if(result&&fake::afterRawBufferCopy)fake::afterRawBufferCopy();
+ return result;
 }
 inline LONG InterlockedExchange(volatile LONG* p,LONG v){LONG old;{std::lock_guard<std::mutex> lock(boundary::atomicLock);old=*p;*p=v;}if(fake::afterExchange){auto f=fake::afterExchange;fake::afterExchange=nullptr;f(p);}return old;}
 inline LONG InterlockedCompareExchange(volatile LONG* p,LONG v,LONG expected){std::lock_guard<std::mutex> lock(boundary::atomicLock);LONG old=*p;if(old==expected)*p=v;return old;}
@@ -136,7 +147,6 @@ inline LONG InterlockedAnd(volatile LONG* p,LONG v){std::lock_guard<std::mutex> 
 namespace boundary { inline unsigned windowQueries=0, ancestorQueries=0; }
 inline BOOL IsWindow(HWND h){++boundary::windowQueries;return h!=nullptr;}
 inline HWND GetAncestor(HWND h,UINT){++boundary::ancestorQueries;return h;}
-namespace fake { inline void(*beforeSrwRelease)(SRWLOCK*)=nullptr; }
 #else
 inline BOOL IsWindow(HWND h){return h!=nullptr;}inline HWND GetAncestor(HWND h,UINT){return h;}
 #endif
@@ -152,13 +162,43 @@ inline UINT GetRawInputData(HRAWINPUT,UINT,LPVOID output,UINT* size,UINT){
  ++fake::rawReads;if(!fake::rawReadable)return static_cast<UINT>(-1);
  const UINT bytes=fake::rawCopied<*size?fake::rawCopied:*size;
  std::memcpy(output,&fake::rawPacket,bytes<sizeof(RAWINPUT)?bytes:sizeof(RAWINPUT));
- *size=fake::rawCopied;return fake::rawCopied;
+ *size=fake::rawCopied;
+ if(fake::afterRawDataCopy)fake::afterRawDataCopy();
+ return fake::rawCopied;
 }
-inline BOOL RegisterRawInputDevices(const RAWINPUTDEVICE* d,UINT,UINT){++fake::rawRegisterCalls;if(fake::registrationFailure){fake::lastError=5;return FALSE;}fake::rawOwner=d->hwndTarget;fake::rawFlags=d->dwFlags;return TRUE;}
+inline BOOL RegisterRawInputDevices(const RAWINPUTDEVICE* d,UINT count,UINT bytes){
+ ++fake::rawRegisterCalls;
+ if(count!=1||bytes!=sizeof(RAWINPUTDEVICE)||d->usUsagePage!=1||d->usUsage!=2||
+    ((d->dwFlags&RIDEV_REMOVE)&&d->hwndTarget)){fake::lastError=ERROR_INVALID_PARAMETER;return FALSE;}
+ if(fake::registrationFailure){fake::lastError=5;return FALSE;}
+ fake::rawOwner=d->hwndTarget;
+ fake::rawFlags=d->dwFlags;
+ fake::rawNullTarget=!d->hwndTarget&&!(d->dwFlags&RIDEV_REMOVE);
+ return TRUE;
+}
 inline HMODULE GetModuleHandleW(const wchar_t* name){return name&&!fake::ntdllAvailable?nullptr:reinterpret_cast<HMODULE>(1);}
 namespace boundary {inline bool driverOverlay=false;}
 inline int GetClassNameW(HWND,wchar_t* name,int capacity){const wchar_t* text=L"{F54CC444-0903-46F8-AF1E-105BE5E18F46}";const auto n=std::wcslen(text);if(!boundary::driverOverlay||capacity<=static_cast<int>(n))return 0;std::wmemcpy(name,text,n+1);return static_cast<int>(n);}inline int lstrcmpW(const wchar_t* a,const wchar_t* b){return std::wcscmp(a,b);}
-inline UINT GetRegisteredRawInputDevices(RAWINPUTDEVICE* d,UINT* count,UINT){*count=fake::rawOwner?1:0;if(d&&fake::rawOwner){d->usUsagePage=1;d->usUsage=2;d->dwFlags=fake::rawFlags;d->hwndTarget=fake::rawOwner;return 1;}return 0;}
+inline UINT GetRegisteredRawInputDevices(RAWINPUTDEVICE* d,UINT* count,UINT bytes){
+ ++fake::rawRegistrationQueries;
+ if(bytes!=sizeof(RAWINPUTDEVICE)||fake::rawQueryFailure){
+  fake::lastError=bytes!=sizeof(RAWINPUTDEVICE)?ERROR_INVALID_PARAMETER:5;
+  return static_cast<UINT>(-1);
+ }
+ if(d&&!fake::rawGrowthOnRead.empty()){
+  fake::extraRawDevices.insert(fake::extraRawDevices.end(),fake::rawGrowthOnRead.begin(),fake::rawGrowthOnRead.end());
+  fake::rawGrowthOnRead.clear();
+ }
+ const bool mousePresent=fake::rawOwner||fake::rawNullTarget;
+ const UINT needed=static_cast<UINT>(fake::extraRawDevices.size())+(mousePresent?1u:0u);
+ const UINT capacity=*count;
+ *count=needed;
+ if(!d)return 0;
+ if(capacity<needed){fake::lastError=ERROR_INSUFFICIENT_BUFFER;return static_cast<UINT>(-1);}
+ if(mousePresent)*d++={1,2,fake::rawFlags,fake::rawOwner};
+ for(const auto& device:fake::extraRawDevices)*d++=device;
+ return needed;
+}
 inline DWORD GetLastError(){return fake::lastError;}inline LRESULT DefWindowProcW(HWND,UINT message,WPARAM,LPARAM){if(message==WM_INPUT)++fake::defaultRawCalls;return 0;}
 inline unsigned short RegisterClassExW(const WNDCLASSEXW*){if(fake::classFailure){fake::lastError=5;return 0;}return 1;}
 inline HWND CreateWindowExW(DWORD,const wchar_t*,const wchar_t*,DWORD,int,int,int,int,HWND,LPVOID,HINSTANCE,LPVOID){++fake::windowCreates;if(fake::windowFailure){fake::lastError=5;return nullptr;}return reinterpret_cast<HWND>(1);}
@@ -176,7 +216,7 @@ inline BOOL PopStreamInput(MSG* message){
  --boundary::rawBufferCount;boundary::rawBufferOffset+=boundary::rawBufferPacketBytes;fake::queuedRawMessages=boundary::rawBufferCount;
  message->message=WM_INPUT;message->wParam=RIM_INPUT;return TRUE;
 }
-inline int GetMessageW(MSG* message,HWND,UINT,UINT){
+inline int GetQueuedMessageW(MSG* message){
  if(fake::streamRawMessages){++fake::messageCalls;
   if(PopStreamInput(message))return 1;
   if(fake::streamTimerPending){fake::streamTimerPending=false;message->message=WM_TIMER;message->wParam=1;return 1;}
@@ -187,6 +227,9 @@ inline int GetMessageW(MSG* message,HWND,UINT,UINT){
  if(fake::messageCalls==1){message->message=WM_INPUT;message->wParam=RIM_INPUT;return 1;}
  if(fake::messageCalls==2){message->message=WM_TIMER;message->wParam=1;return 1;}
  return 0;
+}
+inline int GetMessageW(MSG* message,HWND,UINT,UINT){
+ return fake::getMessageOverride?fake::getMessageOverride(message):GetQueuedMessageW(message);
 }
 inline BOOL PeekMessageW(MSG* message,HWND,UINT minimum,UINT,UINT){
  if(fake::streamRawMessages){

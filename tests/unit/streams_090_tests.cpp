@@ -3,8 +3,13 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include "raw_capture_fixture.h"
 #include "../../src/raw_input.cpp"
 namespace inputclock {
+LONGLONG MicrosBetween(LONGLONG start,LONGLONG end) noexcept {
+    return start && end && end >= start ? end - start : -1;
+}
+
 void Initialize() {}
 LONGLONG MicrosSince(LONGLONG before, LONGLONG* now) { *now=1000; return before?0:1000; }
 }
@@ -37,7 +42,7 @@ static void Consume(int slot,Totals& totals) {
     totals.wheel+=sample.wheel;totals.horizontal+=sample.horizontalWheel;
 }
 static void Stream(unsigned count,bool buffered,bool wow64) {
-    const std::array<int,3> slots{{rawmouse::AcquireSlot(),rawmouse::AcquireSlot(),rawmouse::AcquireSlot()}};
+    const std::array<int,3> slots{{mif_test::AcquireConsumer(),mif_test::AcquireConsumer(),mif_test::AcquireConsumer()}};
     for(int slot:slots) Check(slot>=0,"consumer allocation");
     std::array<Totals,3> totals{};Totals expected;
     unsigned steps=0,focusTransitions=0,removals=0;

@@ -1,8 +1,13 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include "raw_capture_fixture.h"
 #include "../../src/raw_input.cpp"
 namespace inputclock {
+LONGLONG MicrosBetween(LONGLONG start,LONGLONG end) noexcept {
+    return start && end && end >= start ? end - start : -1;
+}
+
 void Initialize() {}
 LONGLONG MicrosSince(LONGLONG, LONGLONG *now) {
     *now = 1;
@@ -31,7 +36,7 @@ static RAWMOUSE report(LONG x, LONG y, USHORT flags = 0) {
     return r;
 }
 int main() {
-    int slot = rawmouse::AcquireSlot();
+    int slot = mif_test::AcquireConsumer();
     const HANDLE a = reinterpret_cast<HANDLE>(10), b = reinterpret_cast<HANDLE>(20);
     rawmouse::AccumulateMouse(report(2, 2, RI_MOUSE_LEFT_BUTTON_DOWN), a);
     rawmouse::AccumulateMouse(report(3, 3, RI_MOUSE_LEFT_BUTTON_DOWN), b);
@@ -45,7 +50,7 @@ int main() {
     check(sample.buttons == 0, "removed mouse press/latch cannot stick");
     rawmouse::AccumulateMouse(report(8, 8, RI_MOUSE_LEFT_BUTTON_DOWN), a);
     unsigned epoch = rawmouse::FocusEpoch();
-    rawmouse::ForegroundEvent(nullptr, EVENT_SYSTEM_FOREGROUND, reinterpret_cast<HWND>(2), 0, 0, 0,
+    rawmouse::ForegroundEvent(rawmouse::g_focusHook, EVENT_SYSTEM_FOREGROUND, reinterpret_cast<HWND>(2), 0, 0, 0,
                               0);
     rawmouse::Take(slot, &sample);
     check(sample.x == 0 && sample.y == 0 && sample.buttons == 0 && rawmouse::FocusEpoch() != epoch,
@@ -84,7 +89,8 @@ int main() {
         std::memcpy(boundary::rawBuffer.data() + 40 * i + 28, &delta, 4);
         std::memcpy(boundary::rawBuffer.data() + 40 * i + 32, &delta, 4);
     }
-    rawmouse::RawInputThread(nullptr);
+    rawmouse::g_bufferedActive = true;
+    mif_test::EnsureRawCapture().RunQueuedMessages();
     rawmouse::Take(slot, &sample);
     check(sample.x == 15 && sample.y == 15 && fake::rawReads == 1 && boundary::bufferCalls == 1 &&
               fake::defaultRawCalls == 1 && fake::peeked == 0,

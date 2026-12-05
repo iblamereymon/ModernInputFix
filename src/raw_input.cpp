@@ -52,7 +52,7 @@ constexpr int kMaxDevices = 8;
 struct alignas(64) Accumulator {
     SRWLOCK lock = SRWLOCK_INIT;
     bool active = false;
-    bool receiving = true;
+    bool receiving = false;
     std::uint64_t epoch = 0; // Guarded by lock; admission must precede this boundary.
     LONGLONG x = 0, y = 0, wheel = 0, horizontalWheel = 0;
     ULONG deviceLatched[mif::PhysicalDevices::capacity]{};
@@ -69,33 +69,41 @@ static_assert(alignof(Accumulator) == 64, "Preserve consumer cache-line alignmen
 class SlotLock {
 public:
     explicit SlotLock(Accumulator& slot) noexcept : lock_(slot.lock) {
-        const auto start=mif::InputTimestamp();AcquireSRWLockExclusive(&lock_);
-        if(start){
-            LONGLONG now=0;
-            waitedMicros_=inputclock::MicrosSince(start,&now);
-        }
+        started_=mif::InputTimestamp();AcquireSRWLockExclusive(&lock_);
+        if(started_)acquired_=mif::InputTimestamp();
     }
     ~SlotLock() {
         ReleaseSRWLockExclusive(&lock_);
         // The wait ended immediately after acquisition; histogram CAS work
         // belongs outside the protected input transaction.
-        if(waitedMicros_>=0)mif::InputLatency(mif::LatencyMetric::AccumulatorLockWait).Record(
-            waitedMicros_>UINT_MAX?UINT_MAX:static_cast<unsigned>(waitedMicros_));
+        mif::RecordInputDuration(mif::LatencyMetric::AccumulatorLockWait,started_,acquired_);
     }
     SlotLock(const SlotLock&) = delete;
     SlotLock& operator=(const SlotLock&) = delete;
 private:
     SRWLOCK& lock_;
-    LONGLONG waitedMicros_=-1;
+    LONGLONG started_=0,acquired_=0;
 };
-// A report takes one stamp before decoding or selecting consumers. Lifecycle
-// boundaries advance this clock while holding their slot lock. Comparing under
-// that same lock rejects an old report even if its mask bit survived slot reuse,
-// or if another consumer delayed it before it reached this slot. Unchanged
-// consumers still accept it. Only lifecycle operations write the global clock.
+// Take one stamp before each OS data copy. Under the consumer lock, reject
+// reports older than that consumer's last lifecycle boundary. A copied batch
+// carries the same admission for every report, even if another slot changes.
 std::atomic<std::uint64_t> g_consumerEpoch{0};
 static_assert(decltype(g_consumerEpoch)::is_always_lock_free,"Report admission requires lock-free 64-bit atomics");
 std::atomic<bool> g_captureFault{false};
+// Only the registration lock publishes this token. Odd values admit input;
+// closing a lease advances the token before invalidating any consumer state.
+std::atomic<std::uint64_t> g_stream{0};
+struct AdmissionStamp {
+    std::uint64_t epoch, stream;
+};
+bool LiveStream(std::uint64_t stream) noexcept { return (stream & 1u) != 0; }
+AdmissionStamp StampAdmission() noexcept {
+    return {g_consumerEpoch.load(std::memory_order_acquire),g_stream.load(std::memory_order_acquire)};
+}
+bool MatchesStream(std::uint64_t stream) noexcept {
+    return LiveStream(stream) && g_stream.load(std::memory_order_acquire) == stream &&
+           !g_captureFault.load(std::memory_order_acquire);
+}
 constexpr std::uint64_t kExhaustedEpoch = (std::numeric_limits<std::uint64_t>::max)();
 void AdvanceEpoch(Accumulator& slot) noexcept {
     auto epoch = g_consumerEpoch.load(std::memory_order_relaxed);
@@ -142,6 +150,8 @@ Accumulator g_accumulators[kMaxDevices];
 std::atomic<unsigned> g_receivingMask{0},g_focusEpoch{0},g_notificationMask{0};
 unsigned g_intervalReports=0;ULONGLONG g_rateStart=0;
 mif::PhysicalDevices g_devices;
+std::uint64_t g_observedStream = 0; // Capture thread only.
+HWINEVENTHOOK g_focusHook = nullptr; // Capture thread only.
 
 mif::RawStartup g_startup;
 HWND g_window = nullptr;
@@ -153,8 +163,8 @@ bool g_inputWasForeground = false;
 // foreground window. Any other window the process shows, such as the device
 // selection dialog the game opens before it creates its Direct3D device or a
 // message box, needs the real messages: without them it never receives
-// WM_SETCURSOR or a click, and the busy cursor stays on it. Written and read
-// only on the raw input thread.
+// WM_SETCURSOR or a click, and the busy cursor stays on it. The registration
+// lock owns changes; capture reads the current policy atomically.
 std::atomic<bool> g_legacySuppressed{false};
 std::atomic<HWND> g_registrationWindow{nullptr};
 SRWLOCK g_registrationLock = SRWLOCK_INIT;
@@ -165,9 +175,46 @@ public:
 };
 
 void EnsureRegistration(HWND window);
-void EnsureRegistrationLocked(HWND window);
-void YieldRegistrationLocked(HWND window);
-bool FindMouseRegistration(RAWINPUTDEVICE* result,bool* present);
+
+void FaultStreamIfCurrent(std::uint64_t stream) {
+    RegistrationGuard guard;
+    if (MatchesStream(stream)) g_captureFault.store(true, std::memory_order_release);
+}
+
+void CloseStreamLocked() {
+    const auto stream = g_stream.load(std::memory_order_relaxed);
+    if (!LiveStream(stream)) return;
+    g_stream.store(stream + 1, std::memory_order_release);
+    g_legacySuppressed.store(false, std::memory_order_release);
+    for (auto& slot : g_accumulators) {
+        SlotLock lock(slot);
+        if (slot.active) ClearState(slot);
+    }
+}
+
+bool OpenStreamLocked() {
+    const auto stream = g_stream.load(std::memory_order_relaxed);
+    if (g_captureFault.load(std::memory_order_acquire)) return false;
+    if (LiveStream(stream)) return true;
+    // Leave room to close the last live token without ever wrapping.
+    if (stream == kExhaustedEpoch - 1) {
+        g_captureFault.store(true, std::memory_order_release);
+        return false;
+    }
+    g_stream.store(stream + 1, std::memory_order_release);
+    return true;
+}
+
+bool ObserveStream(std::uint64_t stream) {
+    if (!MatchesStream(stream)) return false;
+    if (stream != g_observedStream) {
+        g_devices = mif::PhysicalDevices{};
+        g_inputWasForeground = false;
+        legacy::ResetInputState();
+        g_observedStream = stream;
+    }
+    return true;
+}
 
 // INPUTSINK delivers packets whether or not the game has focus, so the focus
 // rule DirectInput applied has to be reapplied here.
@@ -210,19 +257,32 @@ bool GameIsForeground() {
     // Match the registration policy even when cursor correction is disabled.
     const bool suppress=targetForeground&&g_receivingMask.load(std::memory_order_acquire)&&
                         mif::ActiveSettings().fixCursorPosition;
-    if(g_window&&suppress!=g_legacySuppressed)EnsureRegistration(g_window);
+    if (g_window && suppress != g_legacySuppressed &&
+        LiveStream(g_stream.load(std::memory_order_acquire))) EnsureRegistration(g_window);
     return g_foreground;
 }
-void FlushFocusEpoch(bool force=false){
-    if(!g_inputWasForeground&&!force)return;
-    const ULONG held=g_devices.Held();
-    for(auto& slot:g_accumulators){SlotLock lock(slot);ClearState(slot);if(!mif::ActiveSettings().fixStuckButtons)slot.buttonsDown=held;}
-    if(mif::ActiveSettings().fixStuckButtons)g_devices.ClearInput();else g_devices.ResetMotion();g_inputWasForeground=false;++g_focusEpoch;
+void FlushFocusEpoch(bool force=false) {
+    const auto stream = g_stream.load(std::memory_order_acquire);
+    if (!ObserveStream(stream) || (!g_inputWasForeground && !force)) return;
+    const bool clearHeld = mif::ActiveSettings().fixStuckButtons;
+    const ULONG held = g_devices.Held();
+    for (auto& slot : g_accumulators) {
+        SlotLock lock(slot);
+        if (!MatchesStream(stream)) return;
+        ClearState(slot);
+        if (!clearHeld) slot.buttonsDown = held;
+    }
+    if (clearHeld) g_devices.ClearInput();
+    else g_devices.ResetMotion();
+    g_inputWasForeground = false;
+    ++g_focusEpoch;
     legacy::ResetInputState();
     mif::Record(mif::Event::FocusTransition,g_focusEpoch.load(std::memory_order_relaxed));
 }
-void CALLBACK ForegroundEvent(HWINEVENTHOOK,DWORD event,HWND window,LONG,LONG,DWORD,DWORD){
-    if(event!=EVENT_SYSTEM_FOREGROUND)return;
+void CALLBACK ForegroundEvent(HWINEVENTHOOK hook,DWORD event,HWND window,LONG,LONG,DWORD,DWORD) {
+    if (event != EVENT_SYSTEM_FOREGROUND || !hook || hook != g_focusHook ||
+        !g_registrationWindow.load(std::memory_order_acquire) ||
+        g_captureFault.load(std::memory_order_acquire)) return;
     const HWND target=legacy::TargetWindow();
     const HWND root=target?GetAncestor(target,GA_ROOT):nullptr;
     if(target&&window!=(root?root:target))FlushFocusEpoch(true);
@@ -242,8 +302,12 @@ bool CloseNotification(Accumulator& slot) {
     const bool retiredClosed = CloseOwnedHandle(slot.retiredNotification);
     return closed && retiredClosed; // Keep failed handles owned; don't reuse the slot yet.
 }
+bool SlotReceiving(const Accumulator& slot) {
+    return slot.active && slot.receiving && LiveStream(g_stream.load(std::memory_order_acquire)) &&
+           !g_captureFault.load(std::memory_order_acquire);
+}
 void SignalSlot(Accumulator& slot) {
-    if (slot.active && slot.receiving && slot.notificationPending && slot.notification) {
+    if (slot.notificationPending && slot.notification && SlotReceiving(slot)) {
         if (SetEvent(slot.notification)) slot.notificationPending = false;
         else mif::Record(mif::Event::NotificationFailed, GetLastError());
     }
@@ -257,26 +321,39 @@ void SignalNotification() {
     }
 }
 
-void AccumulateMouse(const RAWMOUSE& mouse,HANDLE device=nullptr) {
-    const auto admissionEpoch = g_consumerEpoch.load(std::memory_order_acquire);
-    if (admissionEpoch == kExhaustedEpoch) return;
+void AccumulateMouse(const RAWMOUSE& mouse,HANDLE device=nullptr,AdmissionStamp admission=StampAdmission()) {
+    if (admission.epoch == kExhaustedEpoch || !ObserveStream(admission.stream)) {
+        if (LiveStream(admission.stream)) mif::Record(mif::Event::StreamDiscardedReports);
+        return;
+    }
     mif::InputTimingScope processing(mif::LatencyMetric::CaptureProcessing);
+    const bool foreground = GameIsForeground();
+    // Focus reconciliation can change the registration while processing this report.
+    if (!MatchesStream(admission.stream)) {
+        mif::Record(mif::Event::StreamDiscardedReports);
+        return;
+    }
     static bool firstReport=true; // Capture-thread-owned.
     if(firstReport){firstReport=false;mif::Record(mif::Event::RawReportFirst);}
-    if(!GameIsForeground()){if(mif::ActiveSettings().logInputStatistics)mif::Record(mif::Event::BackgroundReportDiscarded);FlushFocusEpoch();return;}
+    if(!foreground){if(mif::InputStatisticsEnabled())mif::Record(mif::Event::BackgroundReportDiscarded);FlushFocusEpoch();return;}
     g_inputWasForeground=true;
     const bool absolute=(mouse.usFlags&MOUSE_MOVE_ABSOLUTE)!=0,desktop=(mouse.usFlags&MOUSE_VIRTUAL_DESKTOP)!=0;
     const auto report=g_devices.Update(reinterpret_cast<std::uintptr_t>(device),absolute,desktop,
         mouse.lLastX,mouse.lLastY,mouse.usButtonFlags,static_cast<SHORT>(mouse.usButtonData),
         absolute?GetSystemMetrics(desktop?SM_CXVIRTUALSCREEN:SM_CXSCREEN):0,
         absolute?GetSystemMetrics(desktop?SM_CYVIRTUALSCREEN:SM_CYSCREEN):0);
-    if(!report.accepted){mif::Record(mif::Event::InvalidReport);g_captureFault=true;return;}
+    if (!report.accepted) {
+        mif::Record(mif::Event::InvalidReport);
+        FaultStreamIfCurrent(admission.stream);
+        return;
+    }
     const unsigned mask=g_receivingMask.load(std::memory_order_acquire);
     for(int index=0;index<kMaxDevices;++index){
         if(!(mask&(1u<<index)))continue;
         Accumulator& slot=g_accumulators[index];SlotLock lock(slot);
         if(!slot.active||!slot.receiving)continue;
-        if(slot.epoch>admissionEpoch)continue;
+        if(slot.epoch>admission.epoch)continue;
+        if(!MatchesStream(admission.stream)) { mif::Record(mif::Event::StreamDiscardedReports); return; }
         AddCount(slot.x,report.x);AddCount(slot.y,report.y);AddCount(slot.wheel,report.wheel);AddCount(slot.horizontalWheel,report.horizontalWheel);
         slot.buttonsDown=report.held;
         if(report.pressed){slot.deviceLatched[report.device]|=report.pressed;slot.buttonsLatched|=report.pressed;}
@@ -285,15 +362,25 @@ void AccumulateMouse(const RAWMOUSE& mouse,HANDLE device=nullptr) {
             if(processing.Started()){if(!slot.oldestCapture)slot.oldestCapture=processing.Started();slot.newestCapture=processing.Started();if(!slot.oldestPublication)slot.oldestPublication=mif::InputTimestamp();}
         }
     }
-    if(mif::ActiveSettings().logInputStatistics){mif::RecordAggregate(mif::Event::AccumulatedX,Magnitude(report.x));mif::RecordAggregate(mif::Event::AccumulatedY,Magnitude(report.y));mif::Record(mif::Event::InputReports);if(g_intervalReports<(std::numeric_limits<unsigned>::max)())++g_intervalReports;}
+    if (!MatchesStream(admission.stream)) return;
+    if(mif::InputStatisticsEnabled()){mif::RecordAggregate(mif::Event::AccumulatedX,Magnitude(report.x));mif::RecordAggregate(mif::Event::AccumulatedY,Magnitude(report.y));mif::Record(mif::Event::InputReports);if(g_intervalReports<(std::numeric_limits<unsigned>::max)())++g_intervalReports;}
     if(g_legacySuppressed){legacy::TrackCursor();legacy::PostButtons(report.legacyFlags,static_cast<SHORT>(mouse.usButtonData));}
 }
-void RemovePhysicalDevice(HANDLE device){
+void RemovePhysicalDevice(HANDLE device) {
+    const auto stream = g_stream.load(std::memory_order_acquire);
+    if (!ObserveStream(stream)) return;
     std::size_t physical=0;const ULONG before=g_devices.Held();
     if(!g_devices.Remove(reinterpret_cast<std::uintptr_t>(device),physical))return;
     const ULONG held=g_devices.Held();
-    for(auto& slot:g_accumulators){SlotLock lock(slot);if(!slot.active)continue;slot.deviceLatched[physical]=0;slot.buttonsLatched=0;for(auto bits:slot.deviceLatched)slot.buttonsLatched|=bits;slot.buttonsDown=held;slot.notificationPending=true;}
-    if(g_legacySuppressed&&GameIsForeground()){
+    for (auto& slot : g_accumulators) {
+        SlotLock lock(slot);
+        if (!MatchesStream(stream)) return;
+        if (!slot.active || !slot.receiving) continue;
+        slot.deviceLatched[physical]=0;slot.buttonsLatched=0;
+        for(auto bits:slot.deviceLatched)slot.buttonsLatched|=bits;
+        slot.buttonsDown=held;slot.notificationPending=true;
+    }
+    if(g_legacySuppressed&&GameIsForeground()&&MatchesStream(stream)){
         USHORT flags=0;for(unsigned b=0;b<5;++b)if((before&~held)&(1u<<b))flags|=static_cast<USHORT>(2u<<(2*b));legacy::PostButtons(flags,0);
     }
     mif::Record(mif::Event::DeviceRemoved,static_cast<unsigned>(physical+1));
@@ -301,35 +388,42 @@ void RemovePhysicalDevice(HANDLE device){
 
 // Reads one WM_INPUT payload.
 void ReadRawInput(HRAWINPUT handle) {
-    if(mif::ActiveSettings().logInputStatistics)mif::Record(mif::Event::IndividualReads);
+    if(mif::InputStatisticsEnabled())mif::Record(mif::Event::IndividualReads);
     alignas(8) BYTE storage[sizeof(RAWINPUT) + 16] = {};
     UINT size = sizeof(storage);
-    UINT copied = GetRawInputData(handle, RID_INPUT, storage, &size,
-                                  sizeof(RAWINPUTHEADER));
+    const auto admission = StampAdmission();
+    const UINT copied = GetRawInputData(handle, RID_INPUT, storage, &size,
+                                       sizeof(RAWINPUTHEADER));
+    if (!MatchesStream(admission.stream)) {
+        if (LiveStream(admission.stream) && copied != static_cast<UINT>(-1))
+            mif::Record(mif::Event::StreamDiscardedReports);
+        return;
+    }
     if (copied == static_cast<UINT>(-1)) {
-        g_captureFault.store(true,std::memory_order_release);
-        mif::Record(mif::Event::RawReadFailed, GetLastError());
+        const auto error = GetLastError();
+        FaultStreamIfCurrent(admission.stream);
+        mif::Record(mif::Event::RawReadFailed, error);
         return;
     }
     if (copied < sizeof(RAWINPUTHEADER) || copied > sizeof(storage)) {
-        g_captureFault.store(true,std::memory_order_release);
+        FaultStreamIfCurrent(admission.stream);
         mif::Record(mif::Event::RawReadFailed, ERROR_INVALID_DATA);
         return;
     }
     const RAWINPUT* input = reinterpret_cast<const RAWINPUT*>(storage);
     if (input->header.dwSize < sizeof(RAWINPUTHEADER) || input->header.dwSize > copied) {
-        g_captureFault.store(true,std::memory_order_release);
+        FaultStreamIfCurrent(admission.stream);
         mif::Record(mif::Event::RawReadFailed, ERROR_INVALID_DATA);
         return;
     }
     if (input->header.dwType != RIM_TYPEMOUSE) return;
     constexpr UINT mouseBytes = static_cast<UINT>(offsetof(RAWINPUT, data) + sizeof(RAWMOUSE));
     if (copied < mouseBytes || input->header.dwSize < mouseBytes) {
-        g_captureFault.store(true,std::memory_order_release);
+        FaultStreamIfCurrent(admission.stream);
         mif::Record(mif::Event::RawReadFailed, ERROR_INVALID_DATA);
         return;
     }
-    AccumulateMouse(input->data.mouse,input->header.hDevice);
+    AccumulateMouse(input->data.mouse,input->header.hDevice,admission);
 }
 
 // GetRawInputData must precede default processing of foreground WM_INPUT.
@@ -346,16 +440,17 @@ std::size_t g_batchCapacity=sizeof(g_batchStorage);
 mif::DrainBudget g_drainBudget;
 BYTE* BatchStorage(){return g_largeBatch?reinterpret_cast<BYTE*>(g_largeBatch.get()):g_batchStorage;}
 bool g_bufferedActive=false,g_wow64=false;
-void BufferedPacket(const mif::BufferedMouse& packet,void*){
+void BufferedPacket(const mif::BufferedMouse& packet,void* context){
     RAWMOUSE mouse{};mouse.usFlags=packet.flags;mouse.usButtonFlags=packet.buttons;
     mouse.usButtonData=static_cast<USHORT>(packet.wheel);mouse.lLastX=packet.x;mouse.lLastY=packet.y;
-    AccumulateMouse(mouse,reinterpret_cast<HANDLE>(packet.device));
+    AccumulateMouse(mouse,reinterpret_cast<HANDLE>(packet.device),*static_cast<const AdmissionStamp*>(context));
 }
 bool ReadBufferedBatch(){
-    const bool statistics=mif::ActiveSettings().logInputStatistics;
+    const bool statistics=mif::InputStatisticsEnabled();
     LONGLONG started=0;
     if(statistics){inputclock::MicrosSince(0,&started);mif::Record(mif::Event::BufferedReads);}
     UINT bytes=static_cast<UINT>(g_batchCapacity);
+    auto admission=StampAdmission();
     UINT count=GetRawInputBuffer(reinterpret_cast<PRAWINPUT>(BatchStorage()),&bytes,sizeof(RAWINPUTHEADER));
     if(count==static_cast<UINT>(-1) && GetLastError()==ERROR_INSUFFICIENT_BUFFER){
         // Only capacity failures can grow storage. An API failure removes no
@@ -368,6 +463,7 @@ bool ReadBufferedBatch(){
                 mif::Record(mif::Event::BufferGrown,static_cast<unsigned>(capacity));
                 bytes=static_cast<UINT>(capacity);
                 if(statistics)mif::Record(mif::Event::BufferedReads);
+                admission=StampAdmission();
                 count=GetRawInputBuffer(reinterpret_cast<PRAWINPUT>(BatchStorage()),&bytes,sizeof(RAWINPUTHEADER));
             }
         }
@@ -378,13 +474,13 @@ bool ReadBufferedBatch(){
     if(!count)return false;
     mif::BatchResult result;
     { mif::InputTimingScope decode(mif::LatencyMetric::BufferedDecode);
-      result=mif::DecodeRawBuffer(BatchStorage(),g_batchCapacity,count,g_wow64,&BufferedPacket,nullptr); }
-    if(statistics){
+      result=mif::DecodeRawBuffer(BatchStorage(),g_batchCapacity,count,g_wow64,&BufferedPacket,&admission); }
+    if(statistics && mif::InputStatisticsEnabled()){
         mif::RecordAggregate(mif::Event::BufferedReports,static_cast<unsigned>(result.processed));
         mif::RecordAggregate(mif::Event::NonMouseReports,static_cast<unsigned>(result.nonMouse));
         mif::Record(mif::Event::BufferedBatches,count);
-        LONGLONG now=0;const auto micros=inputclock::MicrosSince(started,&now);
-        if(started&&micros>=0){mif::Record(mif::Event::ProcessingSamples);mif::RecordAggregate(mif::Event::ProcessingMicros,static_cast<unsigned>((std::min)(micros,static_cast<LONGLONG>((std::numeric_limits<unsigned>::max)()))));}
+        LONGLONG now=0;const auto micros=started?inputclock::MicrosSince(started,&now):-1;
+        if(micros>=0 && mif::InputStatisticsEnabled()){mif::Record(mif::Event::ProcessingSamples);mif::RecordAggregate(mif::Event::ProcessingMicros,static_cast<unsigned>((std::min)(micros,static_cast<LONGLONG>((std::numeric_limits<unsigned>::max)()))));}
     }
     if(!result.valid){
         // Loss is a fault diagnostic even when performance statistics are off.
@@ -392,7 +488,10 @@ bool ReadBufferedBatch(){
         mif::RecordAggregate(mif::Event::DiscardedReports,count);
         // These records have already left the OS queue. Never replay a prefix
         // or pretend an API fallback can recover an invalid consumed batch.
-        mif::Record(mif::Event::RawBufferFailed,ERROR_INVALID_DATA);g_captureFault=true;g_bufferedActive=false;return false;
+        mif::Record(mif::Event::RawBufferFailed, ERROR_INVALID_DATA);
+        FaultStreamIfCurrent(admission.stream);
+        g_bufferedActive = false;
+        return false;
     }
     // Only mouse TLC packets have the fixed 40/48-byte wire extent. Do not
     // infer queue fullness from arbitrary HID sizes or pcbSize query semantics.
@@ -412,39 +511,65 @@ void DrainBufferedInput(){
         LONGLONG now=0;const auto elapsed=started && batch+1<g_drainBudget.BatchLimit()?
             inputclock::MicrosSince(started,&now):-1;
         if(g_drainBudget.ShouldYield(batch+1,elapsed,mif::ActiveSettings().lowLatencyMode)){
-            if(mif::ActiveSettings().logInputStatistics)mif::Record(mif::Event::BufferBudgetYield);
+            if(mif::InputStatisticsEnabled())mif::Record(mif::Event::BufferBudgetYield);
             break;
         }
     }
     g_drainBudget.Finish(full);
 }
 
-bool RegisterForRawInputLocked(HWND window, bool suppressLegacy) {
-    RAWINPUTDEVICE device = {};
-    // Generic desktop controls, mouse.
-    device.usUsagePage = 0x01;
-    device.usUsage = 0x02;
-    // INPUTSINK is always needed: a message-only window never holds focus, and
-    // delivery is focus-driven without it, so the raw stream would not arrive
-    // at all.
-    device.dwFlags = RIDEV_INPUTSINK | (mif::ActiveSettings().hotPlugSupport?RIDEV_DEVNOTIFY:0u);
-    suppressLegacy=suppressLegacy&&mif::ActiveSettings().fixCursorPosition;
-    if (suppressLegacy) {
-        device.dwFlags |= RIDEV_NOLEGACY;
-    }
-    device.hwndTarget = window;
-    if (!RegisterRawInputDevices(&device, 1, sizeof(device))) {
-        return false;
-    }
-    g_legacySuppressed = suppressLegacy;
-    return true;
+// Win32 exposes the tuple, but no owner identity or conditional write. Check
+// immediately before changing it, and confirm the result of our own writes.
+struct MouseRegistration {
+    RAWINPUTDEVICE device{};
+    bool present = false;
+    bool pageCoversMouse = false;
+};
+RAWINPUTDEVICE g_ownedRegistration{}; // Registration-lock-owned.
+bool g_overlayPaused = false; // Registration-lock-owned.
+
+bool SameRegistration(const RAWINPUTDEVICE& a, const RAWINPUTDEVICE& b) {
+    return a.usUsagePage == b.usUsagePage && a.usUsage == b.usUsage &&
+           a.dwFlags == b.dwFlags && a.hwndTarget == b.hwndTarget;
 }
 
-bool RegisterForRawInput(HWND window, bool suppressLegacy) {
-    RegistrationGuard guard;
-    const bool ok = RegisterForRawInputLocked(window, suppressLegacy);
-    if (ok) g_registrationWindow.store(window, std::memory_order_release);
-    return ok;
+DWORD FindMouseRegistration(MouseRegistration& result) {
+    constexpr UINT stackCapacity = 32;
+    constexpr auto capacityLimit = (std::numeric_limits<std::ptrdiff_t>::max)() / sizeof(RAWINPUTDEVICE);
+    for (unsigned attempt = 0; attempt < 3; ++attempt) {
+        UINT count = 0;
+        if (GetRegisteredRawInputDevices(nullptr, &count, sizeof(RAWINPUTDEVICE)) == static_cast<UINT>(-1))
+            return GetLastError();
+        if (!count) return ERROR_SUCCESS;
+        if (count > capacityLimit) return ERROR_INVALID_DATA;
+        RAWINPUTDEVICE stack[stackCapacity]{};
+        std::unique_ptr<RAWINPUTDEVICE[]> extra;
+        if (count > stackCapacity) {
+            extra.reset(new (std::nothrow) RAWINPUTDEVICE[count]);
+            if (!extra) return ERROR_NOT_ENOUGH_MEMORY;
+        }
+        auto* devices = extra ? extra.get() : stack;
+        UINT capacity = count;
+        const UINT read = GetRegisteredRawInputDevices(devices, &capacity, sizeof(RAWINPUTDEVICE));
+        if (read == static_cast<UINT>(-1)) {
+            const DWORD error = GetLastError();
+            if (error == ERROR_INSUFFICIENT_BUFFER) continue;
+            return error;
+        }
+        if (read > count) return ERROR_INVALID_DATA;
+        for (UINT i = 0; i < read; ++i) {
+            const auto& item = devices[i];
+            if (item.usUsagePage != 1) continue;
+            if (item.usUsage == 0 && (item.dwFlags & RIDEV_PAGEONLY)) result.pageCoversMouse = true;
+            if (item.usUsage == 2) {
+                if (result.present) return ERROR_INVALID_DATA;
+                result.device = item;
+                result.present = true;
+            }
+        }
+        return ERROR_SUCCESS;
+    }
+    return ERROR_INSUFFICIENT_BUFFER;
 }
 
 bool HeldByDriverOverlay(HWND target) {
@@ -456,87 +581,142 @@ bool HeldByDriverOverlay(HWND target) {
     return lstrcmpW(name, kDriverOverlayClassName) == 0;
 }
 
-// Registration belongs to the process, not to each DirectInput object. Never
-// renew a matching registration or steal a foreign owner once capture is live.
-void YieldRegistrationLocked(HWND window) {
-    if (!window || g_receivingMask.load(std::memory_order_acquire)) return;
-    RAWINPUTDEVICE current{}; bool present = false;
-    if (!FindMouseRegistration(&current, &present)) {
-        mif::Record(mif::Event::RegistrationFailed, GetLastError()); return;
-    }
-    if (!present || current.hwndTarget != window) return;
-    RAWINPUTDEVICE remove{}; remove.usUsagePage=1; remove.usUsage=2; remove.dwFlags=RIDEV_REMOVE;
-    if (!RegisterRawInputDevices(&remove, 1, sizeof(remove))) {
-        mif::Record(mif::Event::RegistrationFailed, GetLastError()); return;
-    }
-    g_legacySuppressed.store(false, std::memory_order_release);
-    mif::Record(mif::Event::RegistrationYield);
+void SetOverlayPausedLocked(bool paused) {
+    if (paused == g_overlayPaused) return;
+    g_overlayPaused = paused;
+    mif::Record(mif::Event::RegistrationOverlayPause, paused ? 1u : 0u);
 }
-void EnsureRegistrationLocked(HWND window) {
-    if (!g_receivingMask.load(std::memory_order_acquire)) { YieldRegistrationLocked(window); return; }
-    RAWINPUTDEVICE current{}; bool present=false;
-    if (!FindMouseRegistration(&current, &present)) {
-        mif::Record(mif::Event::RegistrationFailed, GetLastError()); return;
+
+bool IsOwnedRegistration(const MouseRegistration& current) {
+    return g_ownedRegistration.hwndTarget && current.present &&
+           SameRegistration(current.device, g_ownedRegistration);
+}
+
+bool RemoveOwnedRegistrationLocked(mif::Event failure) {
+    if (!g_ownedRegistration.hwndTarget) return true;
+    MouseRegistration current;
+    DWORD error = FindMouseRegistration(current);
+    if (error == ERROR_SUCCESS && IsOwnedRegistration(current)) {
+        const RAWINPUTDEVICE remove{1, 2, RIDEV_REMOVE, nullptr};
+        if (RegisterRawInputDevices(&remove, 1, sizeof(remove))) mif::Record(mif::Event::RegistrationYield);
+        else error = GetLastError();
+    }
+    if (error != ERROR_SUCCESS) {
+        mif::Record(failure, error);
+        return false;
+    }
+    g_ownedRegistration = {};
+    return true;
+}
+
+void YieldRegistrationLocked() {
+    if (g_receivingMask.load(std::memory_order_relaxed)) return;
+    CloseStreamLocked();
+    SetOverlayPausedLocked(false);
+    // A detached worker removes its lease after closing the cursor session.
+    if (g_registrationWindow.load(std::memory_order_acquire))
+        RemoveOwnedRegistrationLocked(mif::Event::RegistrationFailed);
+}
+
+bool FailRegistrationLocked(bool active, mif::Event event, DWORD error = ERROR_SUCCESS) {
+    mif::Record(event, error);
+    if (active) {
+        g_captureFault.store(true, std::memory_order_release);
+        CloseStreamLocked();
+    }
+    return false;
+}
+
+bool EnsureRegistrationLocked(HWND window, bool enabling) {
+    if (!window || window != g_registrationWindow.load(std::memory_order_acquire) ||
+        g_captureFault.load(std::memory_order_acquire)) return false;
+    const bool active = g_receivingMask.load(std::memory_order_relaxed) != 0;
+    if (!active && !enabling) {
+        YieldRegistrationLocked();
+        return false;
+    }
+
+    MouseRegistration current;
+    const DWORD error = FindMouseRegistration(current);
+    if (error != ERROR_SUCCESS) return FailRegistrationLocked(active, mif::Event::RegistrationFailed, error);
+
+    const bool owned = IsOwnedRegistration(current);
+    if (current.pageCoversMouse || (current.present && !owned)) {
+        if (!current.pageCoversMouse && active && mif::ActiveSettings().overlaySupport &&
+            HeldByDriverOverlay(current.device.hwndTarget)) {
+            CloseStreamLocked();
+            SetOverlayPausedLocked(true);
+            return false;
+        }
+        if (!owned) g_ownedRegistration = {};
+        return FailRegistrationLocked(active, mif::Event::RegistrationConflict);
+    }
+    if (!current.present) {
+        g_ownedRegistration = {};
+        CloseStreamLocked();
     }
     const bool suppress = ShouldSuppressLegacy(GetForegroundWindow()) && mif::ActiveSettings().fixCursorPosition;
-    const DWORD desired = RIDEV_INPUTSINK | (mif::ActiveSettings().hotPlugSupport ? RIDEV_DEVNOTIFY : 0u) |
-                          (suppress ? RIDEV_NOLEGACY : 0u);
-    if (present && current.hwndTarget == window && current.dwFlags == desired) {
-        g_legacySuppressed.store(suppress, std::memory_order_release);
-        // A positively identified late ReShade add-on API observer gets one
-        // registration notification, rather than an unconditional 1 Hz renewal.
-        static HMODULE notifiedObserver=nullptr; // Registration-lock-owned.
-        if(mif::ActiveSettings().overlaySupport){
-            HMODULE observer=GetModuleHandleW(L"d3d9.dll");
-            if(!observer)observer=GetModuleHandleW(L"dxgi.dll");
-            if(observer && observer!=notifiedObserver &&
-               GetProcAddress(observer,"ReShadeRegisterAddon") && GetProcAddress(observer,"ReShadeUnregisterAddon")){
-                notifiedObserver=observer;
-                if(!RegisterForRawInputLocked(window,suppress)){
-                    g_captureFault.store(true,std::memory_order_release);
-                    mif::Record(mif::Event::RegistrationFailed,GetLastError());
-                }else mif::Record(mif::Event::OverlayObserverResync);
-            }
-        }
-        return;
+    // INPUTSINK delivers to a message-only window without making it foreground.
+    const RAWINPUTDEVICE desired{1, 2, RIDEV_INPUTSINK |
+        (mif::ActiveSettings().hotPlugSupport ? RIDEV_DEVNOTIFY : 0u) |
+        (suppress ? RIDEV_NOLEGACY : 0u), window};
+
+    // A positively identified late ReShade add-on observer gets one resync.
+    static HMODULE notifiedObserver = nullptr; // Registration-lock-owned.
+    HMODULE observer = nullptr;
+    if (owned && SameRegistration(current.device, desired) && mif::ActiveSettings().overlaySupport) {
+        observer = GetModuleHandleW(L"d3d9.dll");
+        if (!observer) observer = GetModuleHandleW(L"dxgi.dll");
+        if (observer == notifiedObserver || !observer ||
+            !GetProcAddress(observer, "ReShadeRegisterAddon") ||
+            !GetProcAddress(observer, "ReShadeUnregisterAddon")) observer = nullptr;
     }
-    if (present && current.hwndTarget != window) {
-        // Keep the original positive NVIDIA ownership exception. Other foreign
-        // owners trigger one native handover rather than a registration fight.
-        if (mif::ActiveSettings().overlaySupport && HeldByDriverOverlay(current.hwndTarget)) return;
-        if (!g_captureFault.exchange(true, std::memory_order_acq_rel))
-            mif::Record(mif::Event::RegistrationConflict);
-        return;
+    if (!owned || !SameRegistration(current.device, desired) || observer) {
+        if (!RegisterRawInputDevices(&desired, 1, sizeof(desired)))
+            return FailRegistrationLocked(active, mif::Event::RegistrationFailed, GetLastError());
+        g_ownedRegistration = desired;
+        MouseRegistration confirmed;
+        const DWORD verifyError = FindMouseRegistration(confirmed);
+        if (verifyError != ERROR_SUCCESS)
+            return FailRegistrationLocked(active, mif::Event::RegistrationFailed, verifyError);
+        if (!IsOwnedRegistration(confirmed) || confirmed.pageCoversMouse)
+            return FailRegistrationLocked(active, mif::Event::RegistrationConflict);
+        if (observer) {
+            notifiedObserver = observer;
+            mif::Record(mif::Event::OverlayObserverResync);
+        } else mif::Record(mif::Event::RegistrationApplied, desired.dwFlags);
     }
-    if (!RegisterForRawInputLocked(window, suppress)) {
-        g_captureFault.store(true, std::memory_order_release);
-        mif::Record(mif::Event::RegistrationFailed, GetLastError());
-    } else mif::Record(mif::Event::RegistrationApplied, desired);
+    g_legacySuppressed.store(suppress, std::memory_order_release);
+    SetOverlayPausedLocked(false);
+    return true;
 }
 void EnsureRegistration(HWND window) {
     RegistrationGuard guard;
-    EnsureRegistrationLocked(window);
+    if (EnsureRegistrationLocked(window, false)) OpenStreamLocked();
 }
 
 LRESULT CALLBACK RawInputWndProc(HWND window, UINT message, WPARAM wParam,
                                  LPARAM lParam) {
+    if (window != g_registrationWindow.load(std::memory_order_acquire) ||
+        !window || g_captureFault.load(std::memory_order_acquire))
+        return DefWindowProcW(window, message, wParam, lParam);
     switch (message) {
         case WM_INPUT:
             ProcessRawMessage(window, wParam, lParam);
             return 0;
         case WM_INPUT_DEVICE_CHANGE:
             if(wParam==GIDC_REMOVAL) RemovePhysicalDevice(reinterpret_cast<HANDLE>(lParam));
-            else if(wParam==GIDC_ARRIVAL){
+            else if(wParam==GIDC_ARRIVAL && ObserveStream(g_stream.load(std::memory_order_acquire))){
                 bool duplicate=false;
                 if(!g_devices.Arrive(static_cast<std::uintptr_t>(lParam),duplicate)) mif::Record(mif::Event::DeviceCapacity);
                 else mif::Record(duplicate?mif::Event::DuplicateArrival:mif::Event::DeviceArrived);
             }
             SignalNotification();return 0;
         case WM_TIMER:
-            if(wParam==kFocusTimerId){if(mif::ActiveSettings().logInputStatistics)mif::Record(mif::Event::FocusTimerTicks);if(!GameIsForeground())FlushFocusEpoch();mif::RefreshCursorClip();return 0;}
+            if(wParam==kFocusTimerId){if(mif::InputStatisticsEnabled())mif::Record(mif::Event::FocusTimerTicks);if(!GameIsForeground())FlushFocusEpoch();mif::RefreshCursorClip();return 0;}
             if (wParam == kMaintenanceTimerId) {
                 EnsureRegistration(window);
-                if(mif::ActiveSettings().logInputStatistics){unsigned active=0;for(unsigned mask=g_receivingMask.load(std::memory_order_acquire);mask;mask>>=1)active+=mask&1u;mif::Record(mif::Event::ActiveConsumers,active);const auto now=GetTickCount64();const auto elapsed=now-g_rateStart;
+                if(mif::InputStatisticsEnabled()){unsigned active=0;for(unsigned mask=g_receivingMask.load(std::memory_order_acquire);mask;mask>>=1)active+=mask&1u;mif::Record(mif::Event::ActiveConsumers,active);const auto now=GetTickCount64();const auto elapsed=now-g_rateStart;
                     if(g_rateStart&&elapsed){const auto rate=static_cast<ULONGLONG>(g_intervalReports)*1000/elapsed;mif::Record(mif::Event::InputRate,static_cast<unsigned>((std::min)(rate,static_cast<ULONGLONG>((std::numeric_limits<unsigned>::max)()))));}
                     g_intervalReports=0;g_rateStart=now;
                 }
@@ -550,48 +730,31 @@ LRESULT CALLBACK RawInputWndProc(HWND window, UINT message, WPARAM wParam,
     return DefWindowProcW(window, message, wParam, lParam);
 }
 
-bool FindMouseRegistration(RAWINPUTDEVICE* result, bool* present) {
-    *present = false;
-    UINT count = 0;
-    if (GetRegisteredRawInputDevices(nullptr, &count, sizeof(RAWINPUTDEVICE)) == static_cast<UINT>(-1) || count > 32) return false;
-    if (!count) return true;
-    RAWINPUTDEVICE devices[32]{};
-    UINT capacity = count;
-    const UINT read = GetRegisteredRawInputDevices(devices, &capacity, sizeof(RAWINPUTDEVICE));
-    if (read == static_cast<UINT>(-1) || read > count) return false;
-    for (UINT i = 0; i < read; ++i) {
-        if (devices[i].usUsagePage == 1 && devices[i].usUsage == 2) { *result = devices[i]; *present = true; return true; }
-    }
-    return true;
-}
 struct RawWindowLease {
     HINSTANCE instance = nullptr;
-    bool ownClass = false, registered = false, timer = false, focusTimer=false, previousPresent = false;
-    HWINEVENTHOOK focusHook=nullptr;
-    RAWINPUTDEVICE previous{};
+    bool ownClass = false, timer = false, focusTimer = false, clipSession = false;
+
     ~RawWindowLease() {
-        RegistrationGuard registrationGuard;
-        g_registrationWindow.store(nullptr, std::memory_order_release);
         bool clean = true;
-        if(focusHook&&!UnhookWinEvent(focusHook)){mif::Record(mif::Event::CleanupFailed,GetLastError());clean=false;}
-        if(focusTimer&&!KillTimer(g_window,kFocusTimerId)){mif::Record(mif::Event::CleanupFailed,GetLastError());clean=false;}
-        if (timer && !KillTimer(g_window, kMaintenanceTimerId)) { mif::Record(mif::Event::CleanupFailed, GetLastError()); clean = false; }
-        if (registered) {
-            RAWINPUTDEVICE current{}; bool present = false;
-            const DWORD ownFlags = RIDEV_INPUTSINK | (g_legacySuppressed ? RIDEV_NOLEGACY : 0u) | (mif::ActiveSettings().hotPlugSupport?RIDEV_DEVNOTIFY:0u);
-            // Best effort: Win32 provides no compare-and-swap for registration.
-            if (!FindMouseRegistration(&current, &present)) { mif::Record(mif::Event::RegistrationRestoreFailed, GetLastError()); clean = false; }
-            else if (present && current.hwndTarget == g_window && current.dwFlags == ownFlags) {
-                RAWINPUTDEVICE restore = previous;
-                if (!previousPresent || (previous.hwndTarget && !IsWindow(previous.hwndTarget))) {
-                    restore = {}; restore.usUsagePage = 1; restore.usUsage = 2; restore.dwFlags = RIDEV_REMOVE;
-                }
-                if (!RegisterRawInputDevices(&restore, 1, sizeof(restore))) { mif::Record(mif::Event::RegistrationRestoreFailed, GetLastError()); clean = false; }
-            }
+        {
+            RegistrationGuard guard;
+            g_registrationWindow.store(nullptr, std::memory_order_release);
+            CloseStreamLocked();
+            g_startup.BeginStop();
         }
-        if (g_window && !DestroyWindow(g_window)) { mif::Record(mif::Event::CleanupFailed, GetLastError()); clean = false; }
+        if (clipSession) mif::CloseCaptureClipSession();
+        {
+            RegistrationGuard guard;
+            clean = RemoveOwnedRegistrationLocked(mif::Event::RegistrationRestoreFailed);
+        }
+        const auto focusHook = g_focusHook;
+        g_focusHook = nullptr;
+        if (focusHook && !UnhookWinEvent(focusHook)) { mif::Record(mif::Event::CleanupFailed,GetLastError()); clean = false; }
+        if (focusTimer && !KillTimer(g_window,kFocusTimerId)) { mif::Record(mif::Event::CleanupFailed,GetLastError()); clean = false; }
+        if (timer && !KillTimer(g_window,kMaintenanceTimerId)) { mif::Record(mif::Event::CleanupFailed,GetLastError()); clean = false; }
+        if (g_window && !DestroyWindow(g_window)) { mif::Record(mif::Event::CleanupFailed,GetLastError()); clean = false; }
         g_window = nullptr;
-        if (ownClass && !UnregisterClassW(kWindowClassName, instance)) { mif::Record(mif::Event::CleanupFailed, GetLastError()); clean = false; }
+        if (ownClass && !UnregisterClassW(kWindowClassName,instance)) { mif::Record(mif::Event::CleanupFailed,GetLastError()); clean = false; }
         if (!clean) g_startup.BlockRetries(); // Bound resource growth after cleanup failure.
     }
 };
@@ -614,9 +777,6 @@ DWORD WINAPI RawInputThread(LPVOID) {
     }
     g_window = CreateWindowExW(0, kWindowClassName, L"", 0, 0, 0, 0, 0, HWND_MESSAGE, nullptr, lease.instance, nullptr);
     if (!g_window) { const DWORD error = GetLastError(); mif::Record(mif::Event::WindowFailed, error); return error; }
-    if (!FindMouseRegistration(&lease.previous, &lease.previousPresent)) { const DWORD error = GetLastError(); mif::Record(mif::Event::RegistrationFailed, error); return error; }
-    if (!RegisterForRawInput(g_window, ShouldSuppressLegacy(GetForegroundWindow()))) { const DWORD error = GetLastError(); mif::Record(mif::Event::RegistrationFailed, error); return error; }
-    lease.registered = true;
     if (!SetTimer(g_window, kMaintenanceTimerId, kMaintenanceTimerInterval, nullptr)) { const DWORD error = GetLastError(); mif::Record(mif::Event::TimerFailed, error); return error; }
     lease.timer = true;
     if(mif::ActiveSettings().fixAltTab||mif::ActiveSettings().fixCursorClip){
@@ -624,8 +784,8 @@ DWORD WINAPI RawInputThread(LPVOID) {
         lease.focusTimer=true;
     }
     if(mif::ActiveSettings().fixAltTab){
-        lease.focusHook=SetWinEventHook(EVENT_SYSTEM_FOREGROUND,EVENT_SYSTEM_FOREGROUND,nullptr,&ForegroundEvent,0,0,WINEVENT_OUTOFCONTEXT);
-        if(!lease.focusHook){mif::Record(mif::Event::FocusHookFailed,GetLastError());return GetLastError();}
+        g_focusHook=SetWinEventHook(EVENT_SYSTEM_FOREGROUND,EVENT_SYSTEM_FOREGROUND,nullptr,&ForegroundEvent,0,0,WINEVENT_OUTOFCONTEXT);
+        if(!g_focusHook){mif::Record(mif::Event::FocusHookFailed,GetLastError());return GetLastError();}
     }
     g_bufferedActive=mif::ActiveSettings().bufferedInput;
     BOOL wow=FALSE;
@@ -633,6 +793,9 @@ DWORD WINAPI RawInputThread(LPVOID) {
     g_wow64=wow!=FALSE;
     mif::Record(mif::Event::RawMode,g_bufferedActive?(g_wow64?2u:1u):0u);
     g_rateStart=GetTickCount64();g_intervalReports=0;g_drainBudget=mif::DrainBudget{};
+    mif::OpenCaptureClipSession();
+    lease.clipSession = true;
+    g_registrationWindow.store(g_window, std::memory_order_release);
     g_startup.PublishReady();
 
     // The thread runs at normal priority on purpose. It wakes once per packet,
@@ -641,11 +804,14 @@ DWORD WINAPI RawInputThread(LPVOID) {
     // reads the accumulator once per frame.
     MSG message;
     BOOL messageResult = 0;
-    while ((messageResult = GetMessageW(&message, nullptr, 0, 0)) > 0) {
-        if(mif::ActiveSettings().logInputStatistics)mif::Record(mif::Event::RawWakeups);
+    while (!g_captureFault.load(std::memory_order_acquire) &&
+           (messageResult = GetMessageW(&message, nullptr, 0, 0)) > 0) {
+        if (g_captureFault.load(std::memory_order_acquire)) break;
+        if(mif::InputStatisticsEnabled())mif::Record(mif::Event::RawWakeups);
         if (message.message == WM_INPUT) {
             mif::InputTimingScope burst(mif::LatencyMetric::RawBurst);
             ProcessRawMessage(message.hwnd, message.wParam, message.lParam);
+            if (g_captureFault.load(std::memory_order_acquire)) break;
             // The current message has already been removed by GetMessage and
             // is always read individually. Buffered API owns only queued records.
             if(g_bufferedActive)DrainBufferedInput();
@@ -675,7 +841,9 @@ DWORD WINAPI RawInputThread(LPVOID) {
 } // namespace
 
 bool Start() {
-    return g_startup.Start(&RawInputThread);
+    return g_startup.Start(&RawInputThread) &&
+           g_registrationWindow.load(std::memory_order_acquire) &&
+           !g_captureFault.load(std::memory_order_acquire);
 }
 
 int AcquireSlot() {
@@ -684,9 +852,8 @@ int AcquireSlot() {
         SlotLock lock(slot);
         if (!slot.active) {
             if (!CloseNotification(slot)) continue;
-            ClearState(slot);slot.receiving=true;
+            ClearState(slot);slot.receiving=false;
             slot.active = true; // Publish only after initialization, under producer's lock.
-            g_receivingMask.fetch_or(1u<<index,std::memory_order_release);
             return index;
         }
     }
@@ -695,13 +862,22 @@ int AcquireSlot() {
 
 void ReleaseSlot(int index) {
     if (index < 0 || index >= kMaxDevices) return;
-    Accumulator& slot = g_accumulators[index];
-    SlotLock lock(slot);
-    slot.active = false;slot.receiving=false;
-    g_receivingMask.fetch_and(~(1u<<index),std::memory_order_release);
-    g_notificationMask.fetch_and(~(1u<<index),std::memory_order_release);
-    ClearState(slot);
-    CloseNotification(slot);
+    RegistrationGuard guard;
+    {
+        Accumulator& slot = g_accumulators[index];
+        SlotLock lock(slot);
+        if (!slot.active) {
+            CloseNotification(slot);
+            return;
+        }
+        slot.active = false;
+        slot.receiving = false;
+        g_receivingMask.fetch_and(~(1u<<index),std::memory_order_release);
+        g_notificationMask.fetch_and(~(1u<<index),std::memory_order_release);
+        ClearState(slot);
+        CloseNotification(slot);
+    }
+    YieldRegistrationLocked();
 }
 
 void Reset(int index) {
@@ -711,44 +887,77 @@ void Reset(int index) {
     ClearState(slot);
 }
 
-void Take(int index, MouseSample* sample) {
-    if (!sample) return;
+bool Take(int index, MouseSample* sample) {
+    if (!sample) return false;
     *sample = MouseSample{};
-    if (index < 0 || index >= kMaxDevices) return;
+    if (index < 0 || index >= kMaxDevices) return false;
     Accumulator& slot = g_accumulators[index];
-    SlotLock lock(slot);
-    if (!slot.active||!slot.receiving) return;
-    mif::RecordInputDuration(mif::LatencyMetric::OldestInputAge,slot.oldestCapture);
-    mif::RecordInputDuration(mif::LatencyMetric::NewestInputAge,slot.newestCapture);
-    mif::RecordInputDuration(mif::LatencyMetric::OldestPublicationAge,slot.oldestPublication);
-    sample->x = DrainCount(slot.x);
-    sample->y = DrainCount(slot.y);
-    sample->wheel = DrainCount(slot.wheel);sample->horizontalWheel=DrainCount(slot.horizontalWheel);
-    sample->buttons = slot.buttonsDown | (mif::ActiveSettings().buttonLatch?slot.buttonsLatched:0u);
-    if(slot.buttonsLatched){slot.buttonsLatched = 0;for(auto& bits:slot.deviceLatched)bits=0;}
-    if(mif::ActiveSettings().logInputStatistics){mif::RecordAggregate(mif::Event::ConsumedX,Magnitude(sample->x));mif::RecordAggregate(mif::Event::ConsumedY,Magnitude(sample->y));}
-    slot.notificationPending = slot.x != 0 || slot.y != 0 || slot.wheel != 0 || slot.horizontalWheel!=0;
-    if(!slot.notificationPending)slot.oldestCapture=slot.newestCapture=slot.oldestPublication=0;
-    SignalSlot(slot); // Wake event-based consumers for any retained LONG-sized remainder.
+    LONGLONG oldest=0,newest=0,publication=0,end=0;
+    {
+        SlotLock lock(slot);
+        if (!SlotReceiving(slot)) return false;
+        oldest=slot.oldestCapture;newest=slot.newestCapture;publication=slot.oldestPublication;
+        if(oldest||newest||publication)end=mif::InputTimestamp();
+        sample->x = DrainCount(slot.x);
+        sample->y = DrainCount(slot.y);
+        sample->wheel = DrainCount(slot.wheel);sample->horizontalWheel=DrainCount(slot.horizontalWheel);
+        sample->buttons = slot.buttonsDown | (mif::ActiveSettings().buttonLatch?slot.buttonsLatched:0u);
+        if(slot.buttonsLatched){slot.buttonsLatched = 0;for(auto& bits:slot.deviceLatched)bits=0;}
+        slot.notificationPending = slot.x != 0 || slot.y != 0 || slot.wheel != 0 || slot.horizontalWheel!=0;
+        if(!slot.notificationPending)slot.oldestCapture=slot.newestCapture=slot.oldestPublication=0;
+        SignalSlot(slot); // Event lifetime and retained remainder remain protected.
+    }
+    // One coherent consumption endpoint; conversions and histogram atomics
+    // never lengthen the protected input transaction.
+    mif::RecordInputDuration(mif::LatencyMetric::OldestInputAge,oldest,end);
+    mif::RecordInputDuration(mif::LatencyMetric::NewestInputAge,newest,end);
+    mif::RecordInputDuration(mif::LatencyMetric::OldestPublicationAge,publication,end);
+    if(mif::InputStatisticsEnabled()){mif::RecordAggregate(mif::Event::ConsumedX,Magnitude(sample->x));mif::RecordAggregate(mif::Event::ConsumedY,Magnitude(sample->y));}
+    return true;
 }
 
-void SetConsumerEnabled(int index,bool enabled){
-    if(index<0||index>=kMaxDevices)return;
-    RegistrationGuard registrationGuard;
+bool SetConsumerEnabled(int index, bool enabled) {
+    if (index < 0 || index >= kMaxDevices) return false;
+    RegistrationGuard guard;
+    auto& slot = g_accumulators[index];
     {
-        auto& slot=g_accumulators[index];SlotLock lock(slot);if(!slot.active)return;
-        ClearState(slot);slot.receiving=enabled;
-        if(enabled)g_receivingMask.fetch_or(1u<<index,std::memory_order_release);
+        SlotLock lock(slot);
+        if (!slot.active) return false;
+    }
+    const HWND window = g_registrationWindow.load(std::memory_order_acquire);
+    const bool verified = enabled && window && g_startup.State() == mif::InitState::Ready &&
+                          EnsureRegistrationLocked(window, true);
+    {
+        SlotLock lock(slot);
+        ClearState(slot);
+        slot.receiving = verified && !g_captureFault.load(std::memory_order_acquire);
+        if (slot.receiving) g_receivingMask.fetch_or(1u<<index,std::memory_order_release);
         else g_receivingMask.fetch_and(~(1u<<index),std::memory_order_release);
     }
-    const HWND window=g_registrationWindow.load(std::memory_order_acquire);
-    if(window)EnsureRegistrationLocked(window);
+    if (verified && OpenStreamLocked()) return true;
+    if (verified) {
+        SlotLock lock(slot);
+        slot.receiving = false;
+        g_receivingMask.fetch_and(~(1u<<index),std::memory_order_release);
+    }
+    YieldRegistrationLocked();
+    return !enabled;
 }
-void YieldRegistrationIfIdle(){
+void YieldRegistrationIfIdle() {
     RegistrationGuard guard;
-    YieldRegistrationLocked(g_registrationWindow.load(std::memory_order_acquire));
+    YieldRegistrationLocked();
 }
-bool CaptureStopped(){const auto state=g_startup.State();return g_captureFault.load(std::memory_order_acquire)||state==mif::InitState::Failed||state==mif::InitState::Fallback;}
+bool CaptureStopped() {
+    if (g_captureFault.load(std::memory_order_acquire)) return true;
+    const auto state = g_startup.State();
+    return state == mif::InitState::Stopping || state == mif::InitState::Failed || state == mif::InitState::Fallback;
+}
+bool ConsumerActive(int index) {
+    if (index < 0 || index >= kMaxDevices) return false;
+    auto& slot = g_accumulators[index];
+    SlotLock lock(slot);
+    return SlotReceiving(slot);
+}
 unsigned FocusEpoch(){return g_focusEpoch.load(std::memory_order_acquire);}
 
 bool SetNotificationEvent(int index, HANDLE event) {

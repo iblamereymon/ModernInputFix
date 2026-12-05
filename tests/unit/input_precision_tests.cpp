@@ -3,8 +3,18 @@
 #include <cstdlib>
 #include <cstring>
 #include <array>
+#include "raw_capture_fixture.h"
+#include "parked_writer.h"
 #include "../../src/raw_input.cpp"
-namespace inputclock {void Initialize(){} LONGLONG MicrosSince(LONGLONG ticks,LONGLONG* now){*now=100;return ticks?5:100;}}
+BOOL QueryPerformanceFrequency(LARGE_INTEGER* frequency) {
+    frequency->QuadPart = 1000000;
+    return TRUE;
+}
+namespace inputclock {
+LONGLONG MicrosBetween(LONGLONG start,LONGLONG end) noexcept {
+    return start && end && end >= start ? end - start : -1;
+}
+void Initialize(){} LONGLONG MicrosSince(LONGLONG ticks,LONGLONG* now){*now=100;return ticks?5:100;}}
 namespace legacy {HWND TargetWindow(){return reinterpret_cast<HWND>(1);}void TrackCursor(){}void PostButtons(USHORT,LONG){}void RefreshTargetMetrics(){}void ResetInputState(){}}
 static void Check(bool ok){if(!ok)std::abort();}
 static std::array<unsigned,static_cast<unsigned>(mif::Event::Count)> counters{};
@@ -12,7 +22,8 @@ static void Sink(mif::Event event,unsigned n,unsigned,void*) noexcept {counters[
 static RAWMOUSE Report(LONG x,LONG y,USHORT buttons=0){RAWMOUSE m{};m.lLastX=x;m.lLastY=y;m.usButtonFlags=buttons;return m;}
 int main(){
     mif::Settings s;s.logInputStatistics=true;mif::PublishSettings(s);
-    const int slot=rawmouse::AcquireSlot();
+    Check(diagnostics_fixture::StartParkedDiagnostics(s));
+    const int slot=mif_test::AcquireConsumer();
     // Count conservation across different consumer cadences, not camera/FOV proof.
     for(unsigned fps:{30u,60u,120u,144u,240u,8000u}){
         rawmouse::Reset(slot);
