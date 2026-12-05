@@ -1,0 +1,48 @@
+# ModernInputFix — Feature Completion, 0.11.0-dev
+
+Baseline: `371d4e9184c4f2d8c7553a9d300251542466639e`, main 0.10.0-dev. Inventário preservado em `5d4630b`; desenho e plano aprovados em `c59ccb2`. Esta versão continua **dev**. Não há resultado de GTA SA, SA-MP, open.mp, hardware de 8000 Hz ou mouse-to-photon.
+
+## Alterações de produção
+
+| Achado | Prioridade | Causa reproduzida e correção | Evidência de regressão |
+|---|---|---|---|
+| FC-01/03 | P1 | Startup substituía registro alheio e ativação ignorava falha de consulta. Agora Ready prepara a janela; somente consumidor elegível solicita registro verificado. Registros estrangeiros, inclusive target nulo, são preservados; enumeração limitada com retry e falhas propagadas. | `run_feature_completion_raw_tests.py`: startup/idle/foreign/query/apply/resize. |
+| FC-02 | P1 | Held, fontes e baseline absoluto sobreviviam a lacunas sem observação de DEVNOTIFY. Uma geração de continuidade invalida estado físico somente na thread de captura; consumidor contínuo não é limpo por alterações de outro slot. | gap_release/gap_unplug/gap_absolute_reuse/peer; streams até 1M. |
+| FC-04 | P1 | Rollback incompleto podia parecer limpo quando bytes coincidiam com before. Incerteza por palavra/proteção/cache permanece até prova positiva; isolamento por rotina/operando. | flush/partial install/retirement/protection, regressões de transação. |
+| FC-05 | P1 | Seis bytes antigos podiam estar embutidos em instrução estrangeira maior. Retirada redecodifica fronteiras desde entrada validada sob pausa coordenada e preserva bytes estrangeiros. | geometry_update/suspend/vertical_first, detoured_entry. |
+| FC-06/13 | P1 | Ready persistia durante cleanup e clip podia ser reinstalado. BeginStop revoga disponibilidade antes do teardown; sessão de clip fecha sob seu lock e restaura somente retângulo ainda próprio. Ready anterior impede restart terminal. | raw_startup/clip e casos de aquisição concorrente. |
+| FC-07 | P2 | Handover irreversível podia deixar retirada transitória sem nova chamada do proxy. Timer de câmera tenta recuperação limitada por wake, com backoff até 500 ms; ambiguidades permanecem Degraded e células process-pinned. | handover/timer_failure; laboratório nativo handover_busy/unreadable. |
+| FC-08 | P2 | Configurações pedidas eram confundidas com sink ativo. Máscara efetiva é publicada pelo writer; open/header/thread/write/short-write/cap revogam coleta. Latency-only possui saída própria; trace exige Debug e CameraSamples. Eventos normais não são erros. | 32 políticas isoladas, falhas/capacidade e sink interrompido. |
+| FC-09 | P2 | Saturação de bins era invisível e Take media três instantes sob lock. Perda de bins/soma é explícita e invalida estatísticas derivadas; Take usa endpoint comum e publica histogramas após liberar SRW. Conversão pura preserva extremos e evita QPC redundante. | histogram/clock, endpoint-count/release/reverse/remainder e extremos. |
+| FC-10 | P1, contrato ampliado | API podia copiar dados antes do stamp por relatório. Um stamp antecede cada tentativa de cópia Windows e acompanha todo lote. Reuso/reset posterior não torna bytes já copiados atuais. A idade de eventos ainda na fila OS não é certificada. | pre_data_stamp/pre_buffer_stamp/mid_buffer_reset e epochs. |
+| FC-11/13 | P2 | Smokes anteriores não carregavam ASI pelo hook. Novo smoke usa o binário CMake idêntico, factory SDK real, aquisição/leitura Raw, SendInput e fixtures privadas de cinco sites. Proxy escreve layouts de 16/20 bytes por cópia alinhada e qualifica receiver ANSI/retém módulo de destino. | native_asi_pipeline; unaligned buffers; aliases/target lifetime. |
+| FC-12 | P2 | Sensitivity podia permanecer Pending quando Raw estava desabilitado. Dependência e estado desabilitado agora são explícitos. DPI.Mode=Auto continua política única validada, sem schema artificial. | bootstrap/configurações; documentação de dependências. |
+| FC-14 | P2 | source-tests repetia runners já executados por CTest. Removida a duplicação; preservados os quatro jobs. Pacotes passam a incluir esta auditoria, matriz, manual e evidências comparativas. | CTest/workflow/checksums/proveniência. |
+
+Nenhum P0 foi confirmado nas reproduções realizadas. Isso não prova ausência universal de bugs. Não se reclassificam hipóteses como crashes reais nem todos os possíveis conflitos de mods como reproduzidos.
+
+## Contratos e conclusão funcional
+
+O fluxo continua captura → parsing → admissão/publicação → acumulador por consumidor → Take → proxy → sensibilidade/câmera. Mantidos oito consumidores, 64 fontes, épocas monotônicas, pares X/Y coerentes, fallbacks, schema 1/2, ABI Win32/x86, CRT estática e lifetime process-pinned. Não há hot unload, offsets novos, gate global de versão GTA ou dependência nova.
+
+A cobertura de câmera permanece nos cinco contratos conhecidos: AimWeapon, FollowPedWithMouse, M16/sniper, Ped First Person e Rocket. Os ganhos X/Y, referência original, multiplicadores personalizados e validação numérica permanecem no fluxo efetivo de leitura Raw elegível. Sensibilidade temporal/aspecto preserva o deslocamento direto e os gates/FOV/zoom originais: não se aplica deltaTime ou fórmula universal de aspecto. Câmera padrão e veículos já usam caminho balanceado no levantamento existente; espectador, scripts e câmeras de terceiros não recebem hooks especulativos. Ver CAMERA_ENGINE.md e docs/CAMERA_PATHS_0_9_0.md.
+
+Cada conclusão é limitada ao contrato implementado. **IMPLEMENTATION COMPLETE — IN-GAME VALIDATION PENDING** depende também de testes aplicáveis aprovados, conforme FEATURE_COMPLETION_MATRIX.md. Os perfis conservador e de teste continuam distintos; câmera não foi habilitada por padrão. Quatro assinaturas, nomes de opções ou testes isolados não substituem integração real.
+
+## Evidências e limitações
+
+As provas SDK `47430016451` e `47430368438` observaram cinco botões em ambos os formatos; Acquire nativo criou registro flags=256 e Unacquire removeu; interfaces A/W possuíam entradas CreateDevice distintas. Essas execuções **não compilaram esta implementação nem produziram seus pacotes**.
+
+Os testes portáveis exercitam código de produção com fronteiras controladas, incluindo ASan/UBSan, streams até 1M, 126.720 combinações numéricas e 49 sequências temporais/contextuais. Resultados integrados e nativos da versão devem ser consultados no CI do commit entregue. O laboratório nativo de câmera usa páginas privadas e não executa GTA. SendInput é entrada sintética do Windows; se não chegar a Raw nesse desktop, o smoke informa PARTIAL/77 em vez de aprovação integral.
+
+O benchmark before/after fixa a baseline e o candidato em snapshots Git, usa MSVC Release x86/QPC/SRW, aquecimento, rodadas intercaladas, perfis imutáveis e valida CSVs/hashes/integridade antes de aceitar medidas. Resultados adversos são mantidos. Ver docs/BENCHMARK_FEATURE_COMPLETION.md; CPU/thread-time e métricas não medidas estão diferenciadas. Resultados 0.8/0.9/0.10 históricos permanecem em BENCHMARKS.md e validation/, sem comparação direta entre compiladores.
+
+Registro Raw Input é process-wide e não oferece compare-and-swap. Validações locais não podem excluir um writer estrangeiro não cooperante entre query e escrita. Também não há exclusão universal de novas threads/patches concorrentes fora do coordenador. Bytes ambíguos/proteção sem evidência segura permanecem Degraded; não são sobrescritos para aparentar recuperação. Fallback pode ser a saída correta de um contrato incompatível.
+
+## Referências efetivamente consultadas
+
+As referências e commits históricos permanecem em TECHNICAL_REFERENCES.md, docs/REFERENCES_0_9_0.md e planos existentes. Nenhum código de terceiros foi incorporado nesta atualização. Consultado MicrosoftDocs/sdk-api, branch docs, commit `656e9656bfaef34dd29cd7ee9e1146aec17e924c`, documentação CC-BY-4.0: `nf-winuser-registerrawinputdevices.md` (registro único por classe/processo, DEVNOTIFY, REMOVE exige target nulo) e `nf-threadpoolapiset-createthreadpooltimer.md` (falha NULL, callback default e requisito Windows Vista+). O alvo existente `_WIN32_WINNT=0x0601` atende esse requisito. A documentação fundamenta decisões; não foi copiada como implementação.
+
+## Qualificação pendente
+
+Executar docs/MANUAL_SAMP_FEATURE_COMPLETION.md: A/B sem plugin/baseline/final, câmeras/mira/zoom/veículos/espectador/transições, FPS/aspectos, foco/hot-plug, sessões prolongadas e combinações de mods. Nenhuma combinação específica com SilentPatch/WidescreenFix/GInput/ReShade/CLEO/overlays foi certificada por esta execução. Não há estabilidade pública ou compatibilidade in-game comprovada.

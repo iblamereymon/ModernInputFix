@@ -1,4 +1,4 @@
-# ModernInputFix 0.10.0-dev
+# ModernInputFix 0.11.0-dev
 
 Plugin ASI Windows x86 para GTA San Andreas 1.0 US, SA-MP e open.mp. Continuação dos fontes completos 0.7.0 fornecidos, sobre a base MIT HighPollingRateFix v1.0.7 de sonochiwa.
 
@@ -48,3 +48,9 @@ Isolamento de épocas dos consumidores e validação numérica da sensibilidade 
 ## Atualização 0.10.0-dev
 
 [Relatório técnico](docs/REPORT_0_10_0.md), [guia SA-MP](docs/MANUAL_SAMP_0_10_0.md) e [benchmarks](BENCHMARKS.md). No Developer Prompt MSVC x86, execute `python tools/run_010_benchmarks.py --compiler cl --platform native-clock-locks` para comparar as três fontes fixas com /O2 /MT; requer histórico Git completo. QPC/SRW reais não tornam a fila e os dispositivos simulados em testes físicos.
+
+## Feature Completion — 0.11.0-dev
+
+Registro Raw sob demanda preserva terceiros; continuidade e admissão protegem lacunas/cópias; teardown revoga Ready e clip; câmera isola ownership/rollback e recupera handover transitório. Diagnósticos dependem de writer ativo e Take mede um endpoint coerente fora da publicação sob lock. A câmera continua controlada pelo perfil de testes: qualificação GTA/SA-MP/open.mp não executada.
+
+Consulte [auditoria](AUDIT_REPORT.md), [matriz](FEATURE_COMPLETION_MATRIX.md), [metodologia de benchmark](docs/BENCHMARK_FEATURE_COMPLETION.md) e [guia SA-MP](docs/MANUAL_SAMP_FEATURE_COMPLETION.md). Os resultados do pacote são associados ao commit/proveniência de seu CI.
