@@ -247,8 +247,8 @@ void Handover(bool admissionFailure) {
           "busy initial handover leaves owned cells degraded");
     if (admissionFailure) {
         bool diagnosed = false;
-        mif::DrainDiagnostics([](mif::Event event, unsigned, unsigned code, void* context) noexcept {
-            if (event == mif::Event::SensitivityFailure && code == 8) *static_cast<bool*>(context) = true;
+        mif::DrainDiagnostics([](mif::Event event, unsigned, unsigned errorCode, void* context) noexcept {
+            if (event == mif::Event::SensitivityFailure && errorCode == 8) *static_cast<bool*>(context) = true;
         }, &diagnosed);
         Check(diagnosed && schedules == 0, "timer creation failure remains visibly degraded with the OS cause");
         return;

@@ -76,6 +76,13 @@ struct WideFactory : Factory {
 };
 Factory ansiFactory, sharedFactory;
 WideFactory wideFactory;
+// This host header deliberately does not model COM __stdcall. On MSVC x86
+// its C++ virtual methods use thiscall, so their addresses cannot be invoked
+// as free-function trampolines. The fake hook owns this typed boundary; the
+// loaded-ASI smoke separately exercises the actual SDK/MinHook ABI.
+HRESULT STDMETHODCALLTYPE NativeCreateAdapter(void* self,REFGUID guid,void* out,LPUNKNOWN outer) {
+    return static_cast<Factory*>(self)->CreateDevice(guid,static_cast<LPDIRECTINPUTDEVICE8A*>(out),outer);
+}
 struct Hook { LPVOID target; LPVOID detour; bool enabled=false; };
 std::vector<Hook> hooks;
 
@@ -97,7 +104,7 @@ extern "C" MH_STATUS WINAPI MH_CreateHook(LPVOID target,LPVOID detour,LPVOID* or
     if (createStatus!=MH_OK) return createStatus;
     for (const auto& hook:hooks)
         if (hook.target==target) return MH_ERROR_ALREADY_CREATED;
-    *original=target;
+    *original=target==exportedTarget?target:reinterpret_cast<void*>(&NativeCreateAdapter);
     hooks.push_back({target,detour});
     return MH_OK;
 }
