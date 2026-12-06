@@ -23,3 +23,7 @@ AGENTS.md, skills, dependências, licenças e baseline foram comparados ao commi
 ## Revisão SDK e transições finais
 
 Uma revisão independente limitada às correções nativas posteriores encontrou a mudança visível de DEVNOTIFY indevidamente mascarada e a classificação do teste buffered sem estímulo. Regressões foreign_notify_takeover e native_pipeline_policy reproduziram ambos antes da correção. O resultado inicial consultado é preservado exatamente, com tolerância apenas na confirmação da solicitação. A revisão dirigida de RawWindowLease/RecoverRawLoss/WrapMouseDevice/capacidade não encontrou bloqueadores; capture_loss_camera, slots_camera e raw_failure_camera passaram. Windows final ainda é gate, não inferido desses testes host.
+
+## Último delta de ownership Raw
+
+A reprodução `foreign_after_unconfirmed_write` mostrou que uma consulta pós-escrita conflitante deixava uma reivindicação pendente reutilizável pelo cleanup. A correção em `04e588a` a invalida antes da limpeza. O revisor independente confirmou RED no binário anterior, GREEN no normal e ASan/UBSan, além dos controles `idle_removal_failure` e `page_registration`, sem bloqueadores nesse delta. Não houve alteração de épocas, ABI ou da política de retry após query error transitório. Os 25 casos Raw passaram nas duas configurações locais.

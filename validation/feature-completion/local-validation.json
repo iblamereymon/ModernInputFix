@@ -1,4 +1,6 @@
 {
+  "historical_record": true,
+  "current_evidence": "final-validation.json",
   "implementation_commit": "a005d80376df2f914b6e7263ade22f7cd687ec92",
   "platform": "Linux x86_64; Win32 boundaries controlled; not native Windows",
   "ctest": {

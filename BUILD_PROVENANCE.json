@@ -3,20 +3,30 @@
   "version": "0.11.0-dev",
   "base_commit": "371d4e9184c4f2d8c7553a9d300251542466639e",
   "base_version": "0.10.0-dev",
-  "scope": "Repository metadata; per-package BUILD_PROVENANCE.json is generated on the actual native CI runner",
-  "implementation_commit": "03472d2",
-  "status": "Native validation pending; SDK-only probes are not distribution validation",
+  "scope": "Repository evidence index; each native package has independently generated BUILD_PROVENANCE.json, PE_REPORT.json and SHA256SUMS",
+  "implementation_commit": "04e588a4ad04023e5a5368f6a80d364a619997f2",
+  "source_tree": "5c94a079d124d5417686b0b828bd28ed65847e24",
+  "run_id": 47606074525,
+  "run_url": "https://github.com/iblamereymon/ModernInputFix/actions/runs/47606074525",
+  "status": "Full CI passed: 4/4 jobs; packages generated and verified on native Windows runners",
   "release": {
     "filename": "ModernInputFix-0.11.0-dev-Release-x86.zip",
-    "status": "PENDING",
-    "sha256": null
+    "asi_sha256": "a90f79f85d90b10ebcd40557e6d782d73ae53e505738e88500763ce09083fa9f",
+    "sha256": "124303010b416e3fba98b09c1311f162bb0e5f8b8f7dcd6073195737b8c732ac",
+    "status": "VERIFIED ON NATIVE RUNNER",
+    "artifact_id": 15969810261,
+    "artifact_url": "https://github.com/iblamereymon/ModernInputFix/actions/runs/47606074525/artifacts/15969810261"
   },
   "debug": {
     "filename": "ModernInputFix-0.11.0-dev-Debug-x86.zip",
-    "status": "PENDING",
-    "sha256": null
+    "asi_sha256": "be7424b4612729506a6dfe72619f5ca52dcc5a5877c069510bd333ab9a029728",
+    "sha256": "50450e6d0b9ad5730ef2bd770023c6708c004489e506a52b831064748c1ce294",
+    "status": "VERIFIED ON NATIVE RUNNER",
+    "artifact_id": 15968948499,
+    "artifact_url": "https://github.com/iblamereymon/ModernInputFix/actions/runs/47606074525/artifacts/15968948499"
   },
   "game_validation": "NOT RUN",
   "physical_latency": "NOT MEASURED",
+  "artifact_download_in_cloud": "BLOCKED by destination network policy; runner extracted ZIPs and verified every member; no local-download verification claimed",
   "previous_provenance": "docs/history/BUILD_PROVENANCE_0_10_0.json"
 }

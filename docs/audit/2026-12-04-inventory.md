@@ -122,3 +122,7 @@ Nenhuma abordagem arquitetural foi selecionada nesta fase e nenhuma correção f
 - Compilação/PE/distribuição: CMake registra18entradas host e quatro CTests nativos; `.github/workflows/ci.yml`, `tools/verify_pe.py` e `tests/tooling/test_verify_pe.py` registram build/arquitetura e embalagem. Resultados antigos mantêm suas versões/escopos e não certificam cenários novos.
 
 Nenhuma suíte foi reexecutada nesta fase: a main tem CI aprovado e nenhum código mudou. A próxima fase precisa regressões novas para os cenários levantados, não apenas repetir a mesma cobertura.
+
+## Encerramento do inventário
+
+Mantidos 29 componentes e 26 chaves por perfil, sem opções novas nem mudanças de valores. Correções e conclusão atual estão na [matriz](../../FEATURE_COMPLETION_MATRIX.md) e [auditoria](../../AUDIT_REPORT.md). Código 04e588a, CI 47606074525 aprovado 4/4; `validation/feature-completion/preservation.json` registra igualdade de AGENTS/15 skills/dependências/licenças e valores dos dois INIs. O levantamento inicial acima continua histórico, sem reapresentar seus candidatos como bugs ainda abertos.

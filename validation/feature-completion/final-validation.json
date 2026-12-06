@@ -1,0 +1,333 @@
+{
+  "implementation_commit": "04e588a4ad04023e5a5368f6a80d364a619997f2",
+  "source_tree": "5c94a079d124d5417686b0b828bd28ed65847e24",
+  "ci_run": 47606074525,
+  "jobs": [
+    {
+      "name": "source-tests",
+      "conclusion": "success",
+      "databaseId": 145944841780
+    },
+    {
+      "name": "windows (Release)",
+      "conclusion": "success",
+      "databaseId": 145944841926
+    },
+    {
+      "name": "mingw-release",
+      "conclusion": "success",
+      "databaseId": 145944841941
+    },
+    {
+      "name": "windows (Debug)",
+      "conclusion": "success",
+      "databaseId": 145944841954
+    }
+  ],
+  "portable_ctest": {
+    "entries": 22,
+    "result": "PASS",
+    "x87": "PASS; native Linux IA32; cases=1000"
+  },
+  "native_windows": {
+    "Release": {
+      "pipeline_cases": [
+        {
+          "case": "native-format",
+          "exit_code": 0,
+          "asi_sha256": "a90f79f85d90b10ebcd40557e6d782d73ae53e505738e88500763ce09083fa9f",
+          "observations": [
+            "PIPELINE native_format read=0 unacquire=0 native_registry=1 yielded=1"
+          ]
+        },
+        {
+          "case": "capture-stop-no-fallback",
+          "exit_code": 0,
+          "asi_sha256": "a90f79f85d90b10ebcd40557e6d782d73ae53e505738e88500763ce09083fa9f",
+          "observations": [
+            "PIPELINE capture_stop ownership_released=1 camera_restored=1 no_fallback=1 read=-2147024866",
+            "PIPELINE raw_read=1 registry_owned=1 camera_sites=5 raw_report=1 movement=1",
+            "PIPELINE inserted_input=1",
+            "PASS: actual ASI factory, Raw acquisition/read, Windows synthetic report, camera fixture integration"
+          ]
+        },
+        {
+          "case": "capture-stop",
+          "exit_code": 0,
+          "asi_sha256": "a90f79f85d90b10ebcd40557e6d782d73ae53e505738e88500763ce09083fa9f",
+          "observations": [
+            "PIPELINE capture_stop ownership_released=1 camera_restored=1 no_fallback=0 read=0",
+            "PIPELINE raw_read=1 registry_owned=1 camera_sites=5 raw_report=1 movement=1",
+            "PIPELINE inserted_input=1",
+            "PASS: actual ASI factory, Raw acquisition/read, Windows synthetic report, camera fixture integration"
+          ]
+        },
+        {
+          "case": "foreign-owner",
+          "exit_code": 0,
+          "asi_sha256": "a90f79f85d90b10ebcd40557e6d782d73ae53e505738e88500763ce09083fa9f",
+          "observations": [
+            "PIPELINE foreign_hresult=-2147024866 preserved=1 camera_untouched=1"
+          ]
+        },
+        {
+          "case": "extended-buffered",
+          "exit_code": 0,
+          "asi_sha256": "a90f79f85d90b10ebcd40557e6d782d73ae53e505738e88500763ce09083fa9f",
+          "observations": [
+            "PIPELINE raw_read=1 registry_owned=1 camera_sites=5 raw_report=1 movement=1",
+            "PIPELINE buffered_api_reports=1",
+            "PIPELINE inserted_input=3904",
+            "PASS: actual ASI factory, Raw acquisition/read, Windows synthetic report, camera fixture integration"
+          ]
+        },
+        {
+          "case": "extended-individual",
+          "exit_code": 0,
+          "asi_sha256": "a90f79f85d90b10ebcd40557e6d782d73ae53e505738e88500763ce09083fa9f",
+          "observations": [
+            "PIPELINE raw_read=1 registry_owned=1 camera_sites=5 raw_report=1 movement=1",
+            "PIPELINE inserted_input=1",
+            "PASS: actual ASI factory, Raw acquisition/read, Windows synthetic report, camera fixture integration"
+          ]
+        },
+        {
+          "case": "standard-buffered",
+          "exit_code": 0,
+          "asi_sha256": "a90f79f85d90b10ebcd40557e6d782d73ae53e505738e88500763ce09083fa9f",
+          "observations": [
+            "PIPELINE raw_read=1 registry_owned=1 camera_sites=5 raw_report=1 movement=1",
+            "PIPELINE buffered_api_reports=1",
+            "PIPELINE inserted_input=3904",
+            "PASS: actual ASI factory, Raw acquisition/read, Windows synthetic report, camera fixture integration"
+          ]
+        },
+        {
+          "case": "standard-individual",
+          "exit_code": 0,
+          "asi_sha256": "a90f79f85d90b10ebcd40557e6d782d73ae53e505738e88500763ce09083fa9f",
+          "observations": [
+            "PIPELINE raw_read=1 registry_owned=1 camera_sites=5 raw_report=1 movement=1",
+            "PIPELINE inserted_input=1",
+            "PASS: actual ASI factory, Raw acquisition/read, Windows synthetic report, camera fixture integration"
+          ]
+        }
+      ],
+      "camera_cases": [
+        {
+          "case": "unchanged",
+          "exit_code": 0
+        },
+        {
+          "case": "operand",
+          "exit_code": 0
+        },
+        {
+          "case": "opcode",
+          "exit_code": 0
+        },
+        {
+          "case": "flow",
+          "exit_code": 0
+        },
+        {
+          "case": "coefficient",
+          "exit_code": 0
+        },
+        {
+          "case": "target_range",
+          "exit_code": 0
+        },
+        {
+          "case": "read_failure",
+          "exit_code": 0
+        },
+        {
+          "case": "geometry_update",
+          "exit_code": 0
+        },
+        {
+          "case": "geometry_suspend",
+          "exit_code": 0
+        },
+        {
+          "case": "handover_busy",
+          "exit_code": 0
+        },
+        {
+          "case": "handover_unreadable",
+          "exit_code": 0
+        }
+      ],
+      "ctest_entries": 5,
+      "ctest_step": "success",
+      "source_harness_step": "success"
+    },
+    "Debug": {
+      "pipeline_cases": [
+        {
+          "case": "native-format",
+          "exit_code": 0,
+          "asi_sha256": "be7424b4612729506a6dfe72619f5ca52dcc5a5877c069510bd333ab9a029728",
+          "observations": [
+            "PIPELINE native_format read=0 unacquire=0 native_registry=1 yielded=1"
+          ]
+        },
+        {
+          "case": "capture-stop-no-fallback",
+          "exit_code": 0,
+          "asi_sha256": "be7424b4612729506a6dfe72619f5ca52dcc5a5877c069510bd333ab9a029728",
+          "observations": [
+            "PIPELINE capture_stop ownership_released=1 camera_restored=1 no_fallback=1 read=-2147024866",
+            "PIPELINE raw_read=1 registry_owned=1 camera_sites=5 raw_report=1 movement=1",
+            "PIPELINE inserted_input=1",
+            "PASS: actual ASI factory, Raw acquisition/read, Windows synthetic report, camera fixture integration"
+          ]
+        },
+        {
+          "case": "capture-stop",
+          "exit_code": 0,
+          "asi_sha256": "be7424b4612729506a6dfe72619f5ca52dcc5a5877c069510bd333ab9a029728",
+          "observations": [
+            "PIPELINE capture_stop ownership_released=1 camera_restored=1 no_fallback=0 read=0",
+            "PIPELINE raw_read=1 registry_owned=1 camera_sites=5 raw_report=1 movement=1",
+            "PIPELINE inserted_input=1",
+            "PASS: actual ASI factory, Raw acquisition/read, Windows synthetic report, camera fixture integration"
+          ]
+        },
+        {
+          "case": "foreign-owner",
+          "exit_code": 0,
+          "asi_sha256": "be7424b4612729506a6dfe72619f5ca52dcc5a5877c069510bd333ab9a029728",
+          "observations": [
+            "PIPELINE foreign_hresult=-2147024866 preserved=1 camera_untouched=1"
+          ]
+        },
+        {
+          "case": "extended-buffered",
+          "exit_code": 0,
+          "asi_sha256": "be7424b4612729506a6dfe72619f5ca52dcc5a5877c069510bd333ab9a029728",
+          "observations": [
+            "PIPELINE raw_read=1 registry_owned=1 camera_sites=5 raw_report=1 movement=1",
+            "PIPELINE buffered_api_reports=1",
+            "PIPELINE inserted_input=1984",
+            "PASS: actual ASI factory, Raw acquisition/read, Windows synthetic report, camera fixture integration"
+          ]
+        },
+        {
+          "case": "extended-individual",
+          "exit_code": 0,
+          "asi_sha256": "be7424b4612729506a6dfe72619f5ca52dcc5a5877c069510bd333ab9a029728",
+          "observations": [
+            "PIPELINE raw_read=1 registry_owned=1 camera_sites=5 raw_report=1 movement=1",
+            "PIPELINE inserted_input=1",
+            "PASS: actual ASI factory, Raw acquisition/read, Windows synthetic report, camera fixture integration"
+          ]
+        },
+        {
+          "case": "standard-buffered",
+          "exit_code": 0,
+          "asi_sha256": "be7424b4612729506a6dfe72619f5ca52dcc5a5877c069510bd333ab9a029728",
+          "observations": [
+            "PIPELINE raw_read=1 registry_owned=1 camera_sites=5 raw_report=1 movement=1",
+            "PIPELINE buffered_api_reports=1",
+            "PIPELINE inserted_input=2048",
+            "PASS: actual ASI factory, Raw acquisition/read, Windows synthetic report, camera fixture integration"
+          ]
+        },
+        {
+          "case": "standard-individual",
+          "exit_code": 0,
+          "asi_sha256": "be7424b4612729506a6dfe72619f5ca52dcc5a5877c069510bd333ab9a029728",
+          "observations": [
+            "PIPELINE raw_read=1 registry_owned=1 camera_sites=5 raw_report=1 movement=1",
+            "PIPELINE inserted_input=1",
+            "PASS: actual ASI factory, Raw acquisition/read, Windows synthetic report, camera fixture integration"
+          ]
+        }
+      ],
+      "camera_cases": [
+        {
+          "case": "unchanged",
+          "exit_code": 0
+        },
+        {
+          "case": "operand",
+          "exit_code": 0
+        },
+        {
+          "case": "opcode",
+          "exit_code": 0
+        },
+        {
+          "case": "flow",
+          "exit_code": 0
+        },
+        {
+          "case": "coefficient",
+          "exit_code": 0
+        },
+        {
+          "case": "target_range",
+          "exit_code": 0
+        },
+        {
+          "case": "read_failure",
+          "exit_code": 0
+        },
+        {
+          "case": "geometry_update",
+          "exit_code": 0
+        },
+        {
+          "case": "geometry_suspend",
+          "exit_code": 0
+        },
+        {
+          "case": "handover_busy",
+          "exit_code": 0
+        },
+        {
+          "case": "handover_unreadable",
+          "exit_code": 0
+        }
+      ],
+      "ctest_entries": 5,
+      "ctest_step": "success",
+      "source_harness_step": "success"
+    }
+  },
+  "packages": {
+    "release": {
+      "filename": "ModernInputFix-0.11.0-dev-Release-x86.zip",
+      "asi_sha256": "a90f79f85d90b10ebcd40557e6d782d73ae53e505738e88500763ce09083fa9f",
+      "sha256": "124303010b416e3fba98b09c1311f162bb0e5f8b8f7dcd6073195737b8c732ac",
+      "status": "VERIFIED ON NATIVE RUNNER",
+      "artifact_id": 15969810261,
+      "artifact_url": "https://github.com/iblamereymon/ModernInputFix/actions/runs/47606074525/artifacts/15969810261"
+    },
+    "debug": {
+      "filename": "ModernInputFix-0.11.0-dev-Debug-x86.zip",
+      "asi_sha256": "be7424b4612729506a6dfe72619f5ca52dcc5a5877c069510bd333ab9a029728",
+      "sha256": "50450e6d0b9ad5730ef2bd770023c6708c004489e506a52b831064748c1ce294",
+      "status": "VERIFIED ON NATIVE RUNNER",
+      "artifact_id": 15968948499,
+      "artifact_url": "https://github.com/iblamereymon/ModernInputFix/actions/runs/47606074525/artifacts/15968948499"
+    }
+  },
+  "local_supplement": {
+    "raw_cases": 25,
+    "normal": "PASS",
+    "address_undefined": "PASS",
+    "regression": "foreign_after_unconfirmed_write RED before fix, GREEN after fix",
+    "logs_sha256": {
+      "build/feature-completion/unconfirmed-red.log": "dd9873235c434c2027a4fb9484460e2fee5067c893d0a0c5f25bf54e7aba0fd3",
+      "build/feature-completion/unconfirmed-green.log": "b42a81e1f8fc86ab4b2a1c6293f6643a798daf87fb1579a047eed4fb46db0760",
+      "build/feature-completion/unconfirmed-asan.log": "b42a81e1f8fc86ab4b2a1c6293f6643a798daf87fb1579a047eed4fb46db0760"
+    }
+  },
+  "previous_sanitizer_evidence": "local-validation.json; older snapshots kept separate, not relabelled as final native CI",
+  "in_game": "NOT RUN",
+  "physical_hardware": "NOT RUN",
+  "artifact_local_download": "BLOCKED; see BUILD_PROVENANCE.json"
+}
