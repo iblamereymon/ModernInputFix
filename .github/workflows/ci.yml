@@ -5,6 +5,10 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
+      publish_release:
+        description: 'Publish verified 0.11.0-dev artifacts as a prerelease'
+        type: boolean
+        default: false
       probe_only:
         description: 'Observe native SDK contracts without repeating product builds'
         type: boolean
@@ -13,7 +17,7 @@ permissions:
   contents: read
 jobs:
   source-tests:
-    if: github.event.inputs.probe_only != 'true'
+    if: github.event.inputs.probe_only != 'true' && github.event.inputs.publish_release != 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
@@ -45,6 +49,7 @@ jobs:
             build/host/results.xml
             build/host/Testing/Temporary/LastTest.log
   windows:
+    if: github.event.inputs.publish_release != 'true'
     runs-on: windows-2022
     strategy:
       fail-fast: false
@@ -98,17 +103,17 @@ jobs:
         shell: pwsh
         run: python tools/publish_feature_completion_benchmark_evidence.py --section camera
       - name: Verify immutable baseline
-        if: github.event.inputs.probe_only != 'true'
+        if: github.event.inputs.probe_only != 'true' && github.event.inputs.publish_release != 'true'
         run: python tools/verify_baseline.py
       - name: Compile untouched ZIP reference
-        if: github.event.inputs.probe_only != 'true'
+        if: github.event.inputs.probe_only != 'true' && github.event.inputs.publish_release != 'true'
         shell: pwsh
         run: |
           Expand-Archive baseline/upstream-v1.0.7.zip build/reference
           msbuild build/reference/sa-high-polling-rate-fix-main/HighPollingRateFix.sln /t:Rebuild /p:Configuration=${{ matrix.configuration }} /p:Platform=Win32 /bl:build/baseline-${{ matrix.configuration }}.binlog
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Compile development tree and analyze own C++
-        if: github.event.inputs.probe_only != 'true'
+        if: github.event.inputs.probe_only != 'true' && github.event.inputs.publish_release != 'true'
         shell: pwsh
         run: |
           msbuild HighPollingRateFix.sln /t:Rebuild /p:Configuration=${{ matrix.configuration }} /p:Platform=Win32 /p:RunCodeAnalysis=true /bl:build/development-${{ matrix.configuration }}.binlog | Tee-Object build/development-${{ matrix.configuration }}.log
@@ -117,7 +122,7 @@ jobs:
             exit 1
           }
       - name: Build with CMake and inspect PE32
-        if: github.event.inputs.probe_only != 'true'
+        if: github.event.inputs.probe_only != 'true' && github.event.inputs.publish_release != 'true'
         shell: pwsh
         run: |
           cmake -S . -B build/cmake -A Win32 -DMIF_BUILD_NATIVE_TESTS=ON
@@ -129,14 +134,14 @@ jobs:
           python tests/tooling/test_verify_pe.py build/cmake/${{ matrix.configuration }}/ModernInputFix.asi
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Run native CTest with x86 MSVC
-        if: github.event.inputs.probe_only != 'true'
+        if: github.event.inputs.probe_only != 'true' && github.event.inputs.publish_release != 'true'
         shell: cmd
         run: |
           for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\Common7\Tools\VsDevCmd.bat" -arch=x86 -host_arch=x64
           ctest --test-dir build/cmake -C ${{ matrix.configuration }} --output-on-failure --output-junit native-results.xml > build\native-ctest.log 2>&1
           if errorlevel 1 exit /b 1
       - name: Run source harness with x86 MSVC
-        if: github.event.inputs.probe_only != 'true'
+        if: github.event.inputs.probe_only != 'true' && github.event.inputs.publish_release != 'true'
         shell: cmd
         run: |
           for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\Common7\Tools\VsDevCmd.bat" -arch=x86 -host_arch=x64
@@ -193,7 +198,7 @@ jobs:
             Get-Content $_.FullName | Select-String "error [A-Z]+[0-9]+|fatal error" | Select-Object -First 8 | ForEach-Object { Write-Output "::error::$($_.Line)" }
           }
       - name: Package and verify native distribution
-        if: github.event.inputs.probe_only != 'true'
+        if: github.event.inputs.probe_only != 'true' && github.event.inputs.publish_release != 'true'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -275,7 +280,7 @@ jobs:
           $nativeCases = @($nativeResults.SelectNodes('//testcase') | ForEach-Object { @{name=$_.name; status=$_.status; failures=$_.SelectNodes('failure').Count} })
           Write-Output "::notice title=Native CTest::$config $($nativeCases | ConvertTo-Json -Compress)"
       - uses: actions/upload-artifact@v4
-        if: github.event.inputs.probe_only != 'true'
+        if: github.event.inputs.probe_only != 'true' && github.event.inputs.publish_release != 'true'
         with:
           name: ModernInputFix-MSVC-${{ matrix.configuration }}-x86
           if-no-files-found: error
@@ -314,7 +319,7 @@ jobs:
             build/integrity-mutations/results.json
             build/continuation-mutations/results.json
   mingw-release:
-    if: github.event.inputs.probe_only != 'true'
+    if: github.event.inputs.probe_only != 'true' && github.event.inputs.publish_release != 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
@@ -341,3 +346,58 @@ jobs:
             build/mingw/ModernInputFix.asi.sha256
             build/mingw/pe-report.json
             build/mingw/pe-objdump.txt
+
+  publish-release:
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.publish_release == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Verify existing main artifacts and publish prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          cat > publish.py <<'PYTHON'
+          import hashlib,json,pathlib,subprocess,zipfile
+          REPO='iblamereymon/ModernInputFix';RUN='47610912607';COMMIT='4966d4a12ff2ddab73612084c6fae4030a5f1248';TAG='v0.11.0-dev'
+          def gh(*args):return subprocess.check_output(['gh',*args],text=True)
+          run=json.loads(gh('api',f'repos/{REPO}/actions/runs/{RUN}'))
+          assert run['head_sha']==COMMIT and run['conclusion']=='success' and run['event']=='push'
+          jobs=json.loads(gh('api',f'repos/{REPO}/actions/runs/{RUN}/jobs'))['jobs'];assert len(jobs)==4 and all(j['conclusion']=='success' for j in jobs)
+          files=[];hashes={}
+          for config in ('Release','Debug'):
+           job=next(j for j in jobs if j['name']==f'windows ({config})')
+           notes=json.loads(gh('api',f"repos/{REPO}/check-runs/{job['id']}/annotations?per_page=100"))
+           import re
+           msg=next(n['message'] for n in notes if n['title']=='Verified native package')
+           match=re.fullmatch(config+r' PE32 i386 version 0.11.0.0; ASI SHA256 ([a-f0-9]{64}); ZIP SHA256 ([a-f0-9]{64}); all package member hashes matched',msg);assert match
+           out=pathlib.Path('assets')/config;out.mkdir(parents=True)
+           gh('run','download',RUN,'--repo',REPO,'-n',f'ModernInputFix-MSVC-{config}-x86','-D',str(out))
+           name=f'ModernInputFix-0.11.0-dev-{config}-x86.zip';found=list(out.rglob(name));assert len(found)==1
+           archive=found[0];assert hashlib.sha256(archive.read_bytes()).hexdigest()==match[2]
+           with zipfile.ZipFile(archive) as z:
+            members=z.namelist();assert all(not n.startswith('/') and '..' not in pathlib.PurePosixPath(n).parts for n in members)
+            manifest=z.read('SHA256SUMS').decode('utf-8-sig')
+            for line in manifest.splitlines():
+             expected,rel=line.split('  ',1);assert hashlib.sha256(z.read(rel)).hexdigest()==expected.lower(),rel
+            provenance=json.loads(z.read('BUILD_PROVENANCE.json').decode('utf-8-sig'));assert provenance['commit']==COMMIT and str(provenance['run'])==RUN
+            assert hashlib.sha256(z.read('ModernInputFix.asi')).hexdigest()==match[1]
+           checksum=pathlib.Path(str(archive)+'.sha256');assert checksum.exists() and checksum.read_text(encoding='utf-8-sig').split()[0].lower()==match[2]
+           files.extend([str(archive),str(checksum)])
+           hashes.update({str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in (archive,checksum)})
+          notes=pathlib.Path('release-notes.md');notes.write_text('''ModernInputFix 0.11.0-dev — Feature Completion\n\nPré-release de desenvolvimento para Windows x86. Não representa versão estável ou qualificação dentro do GTA SA, SA-MP ou open.mp.\n\nCorrige ownership e registro Raw Input, continuidade/admissão de relatórios, formatos DirectInput SDK, encerramento e restauração seletiva/recuperação da câmera. Preserva os cinco pontos conhecidos, perfis conservadores, ABI x86, épocas e dependências.\n\nCompilado a partir da main4966d4a, CI completo4/4: https://github.com/iblamereymon/ModernInputFix/actions/runs/47610912607\n\nOs ZIPs Release/Debug contêm ASI, perfis INI, licenças, documentação, auditoria, matriz de conclusão, guia SA-MP, proveniência e SHA256SUMS. Instale somente um ASI; use Release normalmente e Debug para diagnóstico. Não instale junto ao HighPollingRateFix original. Reinicie após editar o INI.\n\nLimites: nenhuma validação real no jogo, hardware/polling físico ou combinações de mods. Câmera e buffered mantêm ativação controlada. Benchmark não demonstrou redução geral de custo/input lag e registrou aumentos em cenários normais; métricas e tradeoffs estão nos relatórios.\n\nCódigo/documentação: https://github.com/iblamereymon/ModernInputFix/tree/4966d4a12ff2ddab73612084c6fae4030a5f1248\n''')
+          # Refuse to replace an existing publication.
+          existing=gh('release','list','--repo',REPO,'--limit','100','--json','tagName');assert TAG not in [x['tagName'] for x in json.loads(existing)]
+          gh('release','create',TAG,'--repo',REPO,'--target',COMMIT,'--title','ModernInputFix 0.11.0-dev','--prerelease','--draft','--notes-file',str(notes))
+          gh('release','upload',TAG,*files,'--repo',REPO)
+          verify=pathlib.Path('verify-upload');verify.mkdir()
+          gh('release','download',TAG,'--repo',REPO,'-D',str(verify))
+          for file,expected in hashes.items():assert hashlib.sha256((verify/pathlib.Path(file).name).read_bytes()).hexdigest()==expected
+          gh('release','edit',TAG,'--repo',REPO,'--draft=false','--prerelease')
+          published=json.loads(gh('api',f'repos/{REPO}/releases/tags/{TAG}'));assert not published['draft'] and published['prerelease'] and len(published['assets'])==4
+          print('::notice title=Published verified prerelease::'+published['html_url'])
+          for a in published['assets']:print(a['name'],a.get('digest'),a['browser_download_url'])
+          PYTHON
+          python3 publish.py
