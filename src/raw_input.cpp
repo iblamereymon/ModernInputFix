@@ -8,6 +8,7 @@
 #include "device_manager.h"
 #include "raw_buffer.h"
 #include "buffer_policy.h"
+#include "sensitivity_fix.h"
 #include <memory>
 #include <new>
 #include "cursor_fix.h"
@@ -525,16 +526,32 @@ struct MouseRegistration {
     bool present = false;
     bool pageCoversMouse = false;
 };
-RAWINPUTDEVICE g_ownedRegistration{}; // Registration-lock-owned.
+RAWINPUTDEVICE g_ownedRegistration{}; // Complete successful request; registration-lock-owned.
+RAWINPUTDEVICE g_observedRegistration{}; // Exact confirmed query, not a normalized request.
 bool g_overlayPaused = false; // Registration-lock-owned.
 
 bool SameRegistration(const RAWINPUTDEVICE& a, const RAWINPUTDEVICE& b) {
-    // Native GetRegisteredRawInputDevices omits DEVNOTIFY even when the
-    // successful registration requested it. Compare the observable identity,
-    // while retaining/requesting the complete flags in g_ownedRegistration.
-    constexpr DWORD observable=~static_cast<DWORD>(RIDEV_DEVNOTIFY);
     return a.usUsagePage == b.usUsagePage && a.usUsage == b.usUsage &&
-           (a.dwFlags&observable) == (b.dwFlags&observable) && a.hwndTarget == b.hwndTarget;
+           a.dwFlags == b.dwFlags && a.hwndTarget == b.hwndTarget;
+}
+bool MatchesRequestedRegistration(const RAWINPUTDEVICE& observed,const RAWINPUTDEVICE& requested) {
+    auto normalized=requested;
+    // Tolerate the native omission only when comparing a requested write to
+    // its first successful query. Later observations are compared exactly.
+    if((requested.dwFlags&RIDEV_DEVNOTIFY)&&!(observed.dwFlags&RIDEV_DEVNOTIFY))
+        normalized.dwFlags&=~static_cast<DWORD>(RIDEV_DEVNOTIFY);
+    return SameRegistration(observed,normalized);
+}
+void ClearOwnedRegistration() {
+    g_ownedRegistration={};g_observedRegistration={};
+}
+void ConfirmPendingRegistration(const MouseRegistration& current) {
+    // A successful write can precede a transient query failure. Its first
+    // successful observation establishes the exact identity for future checks.
+    if(g_ownedRegistration.hwndTarget&&!g_observedRegistration.hwndTarget&&
+       current.present&&!current.pageCoversMouse&&
+       MatchesRequestedRegistration(current.device,g_ownedRegistration))
+        g_observedRegistration=current.device;
 }
 
 DWORD FindMouseRegistration(MouseRegistration& result) {
@@ -592,14 +609,15 @@ void SetOverlayPausedLocked(bool paused) {
 }
 
 bool IsOwnedRegistration(const MouseRegistration& current) {
-    return g_ownedRegistration.hwndTarget && current.present &&
-           SameRegistration(current.device, g_ownedRegistration);
+    return g_observedRegistration.hwndTarget && current.present &&
+           SameRegistration(current.device, g_observedRegistration);
 }
 
 bool RemoveOwnedRegistrationLocked(mif::Event failure) {
     if (!g_ownedRegistration.hwndTarget) return true;
     MouseRegistration current;
     DWORD error = FindMouseRegistration(current);
+    if(error==ERROR_SUCCESS)ConfirmPendingRegistration(current);
     if (error == ERROR_SUCCESS && IsOwnedRegistration(current)) {
         const RAWINPUTDEVICE remove{1, 2, RIDEV_REMOVE, nullptr};
         if (RegisterRawInputDevices(&remove, 1, sizeof(remove))) mif::Record(mif::Event::RegistrationYield);
@@ -609,7 +627,7 @@ bool RemoveOwnedRegistrationLocked(mif::Event failure) {
         mif::Record(failure, error);
         return false;
     }
-    g_ownedRegistration = {};
+    ClearOwnedRegistration();
     return true;
 }
 
@@ -643,6 +661,7 @@ bool EnsureRegistrationLocked(HWND window, bool enabling) {
     MouseRegistration current;
     const DWORD error = FindMouseRegistration(current);
     if (error != ERROR_SUCCESS) return FailRegistrationLocked(active, mif::Event::RegistrationFailed, error);
+    ConfirmPendingRegistration(current);
 
     const bool owned = IsOwnedRegistration(current);
     if (current.pageCoversMouse || (current.present && !owned)) {
@@ -652,11 +671,11 @@ bool EnsureRegistrationLocked(HWND window, bool enabling) {
             SetOverlayPausedLocked(true);
             return false;
         }
-        if (!owned) g_ownedRegistration = {};
+        if (!owned) ClearOwnedRegistration();
         return FailRegistrationLocked(active, mif::Event::RegistrationConflict);
     }
     if (!current.present) {
-        g_ownedRegistration = {};
+        ClearOwnedRegistration();
         CloseStreamLocked();
     }
     const bool suppress = ShouldSuppressLegacy(GetForegroundWindow()) && mif::ActiveSettings().fixCursorPosition;
@@ -668,14 +687,14 @@ bool EnsureRegistrationLocked(HWND window, bool enabling) {
     // A positively identified late ReShade add-on observer gets one resync.
     static HMODULE notifiedObserver = nullptr; // Registration-lock-owned.
     HMODULE observer = nullptr;
-    if (owned && SameRegistration(current.device, desired) && mif::ActiveSettings().overlaySupport) {
+    if (owned && SameRegistration(g_ownedRegistration, desired) && mif::ActiveSettings().overlaySupport) {
         observer = GetModuleHandleW(L"d3d9.dll");
         if (!observer) observer = GetModuleHandleW(L"dxgi.dll");
         if (observer == notifiedObserver || !observer ||
             !GetProcAddress(observer, "ReShadeRegisterAddon") ||
             !GetProcAddress(observer, "ReShadeUnregisterAddon")) observer = nullptr;
     }
-    if (!owned || !SameRegistration(current.device, desired) || observer) {
+    if (!owned || !SameRegistration(g_ownedRegistration, desired) || observer) {
         // Foreground/overlay preparation may run arbitrary third-party code.
         // Recheck the exact observed precondition at the write boundary. Win32
         // has no atomic compare-and-register; do not widen that unavoidable gap.
@@ -689,10 +708,12 @@ bool EnsureRegistrationLocked(HWND window, bool enabling) {
         if (!RegisterRawInputDevices(&desired, 1, sizeof(desired)))
             return FailRegistrationLocked(active, mif::Event::RegistrationFailed, GetLastError());
         g_ownedRegistration = desired;
+        g_observedRegistration={};
         MouseRegistration confirmed;
         const DWORD verifyError = FindMouseRegistration(confirmed);
         if (verifyError != ERROR_SUCCESS)
             return FailRegistrationLocked(active, mif::Event::RegistrationFailed, verifyError);
+        ConfirmPendingRegistration(confirmed);
         if (!IsOwnedRegistration(confirmed) || confirmed.pageCoversMouse)
             return FailRegistrationLocked(active, mif::Event::RegistrationConflict);
         if (observer) {
@@ -756,7 +777,12 @@ struct RawWindowLease {
             CloseStreamLocked();
             g_startup.BeginStop();
         }
-        if (clipSession) mif::CloseCaptureClipSession();
+        if (clipSession) {
+            mif::CloseCaptureClipSession();
+            // A Ready generation cannot restart. Retire camera ownership even
+            // when no proxy is called again or native fallback is disabled.
+            mif::SuspendDynamicSensitivity();
+        }
         {
             RegistrationGuard guard;
             clean = RemoveOwnedRegistrationLocked(mif::Event::RegistrationRestoreFailed);

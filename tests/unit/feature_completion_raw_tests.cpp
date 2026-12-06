@@ -319,11 +319,11 @@ int main(int argc, char** argv) {
         Check(fake::rawRegisterCalls==writes&&rawmouse::ConsumerActive(slot),"maintenance recognizes its observable tuple without a repeated registration");
         rawmouse::ReleaseSlot(slot);
         Check(!fake::rawOwner,"yield recognizes and removes only its observable lease");
-    } else if (!std::strcmp(name, "foreign_takeover")) {
+    } else if (!std::strcmp(name, "foreign_takeover") || !std::strcmp(name,"foreign_notify_takeover")) {
         const int slot = Acquire();
         const HWND sameTarget = fake::rawOwner;
         const auto calls = fake::rawRegisterCalls;
-        fake::rawFlags ^= RIDEV_NOLEGACY;
+        fake::rawFlags ^= !std::strcmp(name,"foreign_notify_takeover")?RIDEV_DEVNOTIFY:RIDEV_NOLEGACY;
         const auto changedFlags = fake::rawFlags;
         rawmouse::SetConsumerEnabled(slot, false);
         rawmouse::ReleaseSlot(slot);

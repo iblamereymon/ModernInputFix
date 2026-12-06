@@ -102,7 +102,7 @@ RawMouseDevice::RawMouseDevice(IDirectInputDevice8A* inner, bool unicode) : m_in
     (void)unicode; // Unicode creations are retained natively by WrapMouseDevice.
     m_slot = rawmouse::AcquireSlot();
     if (m_slot == rawmouse::kInvalidSlot)
-        m_passthrough = true;
+        EnterPassthrough(6); // A known native mouse has escaped the Raw capacity.
 }
 
 RawMouseDevice::~RawMouseDevice() {
@@ -198,6 +198,7 @@ bool RawMouseDevice::RecoverRawLoss() {
     // acquisition so the next verified Raw generation can resume it.
     if (!rawmouse::CaptureStopped())
         return false;
+    mif::SuspendDynamicSensitivity(); // Dependency loss is independent of fallback policy.
     if (!mif::ActiveSettings().safeFallback) {
         DropRawAcquisition();
         return false;

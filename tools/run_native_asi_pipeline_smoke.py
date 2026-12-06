@@ -49,7 +49,7 @@ def main():
         blocked = False
         cases=[(fmt+("-buffered" if buffered else "-individual"),buffered)
                for fmt in ("standard","extended") for buffered in (0,1)]
-        cases.extend([(name,0) for name in ("foreign-owner","capture-stop","native-format")])
+        cases.extend([(name,0) for name in ("foreign-owner","capture-stop","capture-stop-no-fallback","native-format")])
         for name,buffered in cases:
             case_dir = out / name
             case_dir.mkdir(exist_ok=True)
@@ -62,7 +62,7 @@ def main():
                 "[General]\nSchemaVersion=2\nEnabled=1\n[RawInput]\nEnabled=1\n"
                 f"BufferedInput={buffered}\n[Sensitivity]\nEnabled=1\n"
                 "FixAxisImbalance=1\nSensitivityX=1\nSensitivityY=1\n"
-                f"[Compatibility]\nSafeFallback={0 if name=='foreign-owner' else 1}\n"
+                f"[Compatibility]\nSafeFallback={0 if name in ('foreign-owner','capture-stop-no-fallback') else 1}\n"
                 "[Debug]\nEnabled=1\nLogErrors=1\nLogInputStatistics=1\n", encoding="ascii")
             env = dict(os.environ, MIF_TEST_ASI=str(asi), MIF_TEST_LOG=str(log))
             process = subprocess.run([str(executable), name], cwd=case_dir,

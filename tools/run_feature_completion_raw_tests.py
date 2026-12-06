@@ -8,7 +8,7 @@ import sys
 
 CASES = [
     'startup_preserves_foreign', 'startup_preserves_null_target',
-    'idle_preserves_owner', 'foreign_takeover', 'query_failure',
+    'idle_preserves_owner', 'foreign_takeover', 'foreign_notify_takeover', 'query_failure',
     'apply_failure', 'active_query_failure', 'large_table', 'growing_table',
     'page_registration', 'overlay_pause', 'idle_removal_failure',
     'active_registration_absent', 'gap_release', 'gap_unplug', 'gap_absolute_reuse',

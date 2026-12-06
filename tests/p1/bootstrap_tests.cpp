@@ -130,6 +130,7 @@ int main(int argc,char** argv){if(argc!=2)return 2;const char* t=argv[1];fake::e
  else if(std::strcmp(t,"bootstrap_thread_failure")==0){fake::threadFailure=true;TestDllMain(reinterpret_cast<HINSTANCE>(1),DLL_PROCESS_ATTACH,nullptr);check(mif::GetInitializationState()==mif::InitState::Fallback&&creates==0&&fake::beginThreadCalls==1,"CRT thread failure fallback");}
  else {
   if(std::strcmp(t,"disabled")==0){fake::fileExists=true;fake::fileData="[General]\nEnabled=0\n";fake::fileLength=20;}
+  else if(!std::strcmp(t,"raw_failure_camera")){fake::fileExists=true;fake::fileData="[Sensitivity]\nEnabled=1\n";fake::fileLength=static_cast<DWORD>(std::strlen(fake::fileData));}
   else if(std::strcmp(t,"load_failure")==0)fake::loadFailure=true;
   else if(std::strcmp(t,"export_failure")==0)fake::exportFailure=true;
   else if(std::strcmp(t,"enable_failure")==0)enableStatus=MH_ERROR_MEMORY_PROTECT;
@@ -140,11 +141,12 @@ int main(int argc,char** argv){if(argc!=2)return 2;const char* t=argv[1];fake::e
   else if(std::strcmp(t,"export_failure")==0)check(creates==0&&fake::freeCalls==1&&mif::GetInitializationState()==mif::InitState::Fallback,"export failure releases reference");
   else if(std::strcmp(t,"enable_failure")==0)check(removes==0&&fake::freeCalls==0&&g_exportHook.trampoline.load()!=nullptr&&mif::GetInitializationState()==mif::InitState::Fallback,"enable failure retains trampoline/module");
   else if(std::strcmp(t,"freeze_timeout")==0)check(creates==0&&enables==0&&mif::GetInitializationState()==mif::InitState::Fallback,"no patch after timeout");
-  else if(std::strcmp(t,"late_creation_failure")==0||std::strcmp(t,"raw_failure_preserves_real_device")==0){
+  else if(std::strcmp(t,"late_creation_failure")==0||std::strcmp(t,"raw_failure_preserves_real_device")==0||!std::strcmp(t,"raw_failure_camera")){
    check(mif::GetInitializationState()==mif::InitState::Ready,"export ready");if(std::strcmp(t,"late_creation_failure")==0)createStatus=MH_ERROR_UNSUPPORTED_FUNCTION;
    LPVOID input=nullptr;check(HookedDirectInput8Create(nullptr,0,IID_IDirectInput8A,&input,nullptr)==S_OK&&input==&ansiFactory,"real DI object preserved");LPDIRECTINPUTDEVICE8A device=nullptr;
    if(std::strcmp(t,"late_creation_failure")==0)check(g_createHookA.state.load()!=mif::HookState::Enabled,"failed lazy hook remains fallback");
    else check(CallCreate(static_cast<Factory*>(input),&device)==S_OK&&device==reinterpret_cast<LPDIRECTINPUTDEVICE8A>(kNativeDevice)&&rawStarts==1,"failed RawStart preserves original mouse");
+   if(!std::strcmp(t,"raw_failure_camera"))check(mif::CurrentSensitivityState()==mif::SensitivityState::Suspended,"unwrapped native mouse after Raw startup failure suspends the camera");
   }else if(std::strcmp(t,"unverified_factory_image")==0||std::strcmp(t,"retained_factory_image")==0){
    const bool verify=std::strcmp(t,"retained_factory_image")==0;
    if(verify)enableStatus=MH_ERROR_MEMORY_PROTECT;

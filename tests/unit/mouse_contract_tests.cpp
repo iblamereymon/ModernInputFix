@@ -32,6 +32,11 @@ static void check(bool b, const char *m) {
 int main(int argc, char **argv) {
     if (argc != 2)
         return 2;
+    const char *mode = argv[1];
+    if(!std::strcmp(mode,"capture_loss_camera")||!std::strcmp(mode,"slots_camera")){
+        mif::Settings settings;settings.sensitivity=true;settings.safeFallback=false;
+        mif::PublishSettings(settings);mif::ConfigureSensitivity(settings);
+    }
     mif_test::EnsureRawCapture();
     TestDirectInput inner;
     auto *device = new RawMouseDevice(&inner, false);
@@ -39,7 +44,6 @@ int main(int argc, char **argv) {
     rawmouse::g_foreground = true;
     fake::foregroundProcessId = 1;
     rawmouse::g_lastForegroundCheckTicks = 1;
-    const char *mode = argv[1];
     if (std::strcmp(mode, "identity") == 0) {
         void *id = nullptr;
         check(device->QueryInterface(IID_IUnknown, &id) == DI_OK && id == &inner,
@@ -270,7 +274,13 @@ int main(int argc, char **argv) {
         fixture.objects[0].dwOfs = 4;
         check(device->SetDataFormat(&fixture.format) == DIERR_UNSUPPORTED,
               "safe fallback toggle rejects unsupported custom layout");
-    } else if (std::strcmp(mode, "slots") == 0) {
+    } else if (!std::strcmp(mode,"capture_loss_camera")) {
+        check(device->SetDataFormat(&fixture.format)==DI_OK&&device->Acquire()==DI_OK,"acquire before terminal capture failure");
+        rawmouse::g_captureFault=true;
+        DIMOUSESTATE sample{};
+        check(device->GetDeviceState(sizeof(sample),&sample)==DIERR_INPUTLOST,"disabled native fallback preserves input-lost HRESULT");
+        check(mif::CurrentSensitivityState()==mif::SensitivityState::Suspended,"terminal Raw loss suspends camera independently of native fallback policy");
+    } else if (std::strcmp(mode, "slots") == 0 || !std::strcmp(mode,"slots_camera")) {
         std::vector<RawMouseDevice *> devices;
         for (int i = 0; i < 12; ++i)
             devices.push_back(new RawMouseDevice(&inner, false));
@@ -280,6 +290,8 @@ int main(int argc, char **argv) {
             d->Release();
         }
         check(inner.acquireCalls >= 5, "slot exhaustion uses original device");
+        if(!std::strcmp(mode,"slots_camera"))check(mif::CurrentSensitivityState()==mif::SensitivityState::Suspended,
+            "capacity fallback announces the known native path to the camera owner");
     } else if (std::strcmp(mode, "proxy_threads") == 0) {
         device->SetDataFormat(&fixture.format);
         device->Acquire();

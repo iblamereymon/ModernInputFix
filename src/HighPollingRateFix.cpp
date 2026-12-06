@@ -87,12 +87,17 @@ bool MayRetainTrampoline(const mif::HookSlot& hook) {
 // DirectInput device and the game behaves exactly as it would without the
 // plugin.
 IDirectInputDevice8A* WrapMouseDevice(IDirectInputDevice8A* device) {
-    if (!g_settings.enabled || !g_settings.rawInput || !rawmouse::Start()) {
+    if (!g_settings.enabled || !g_settings.rawInput) {
+        return device;
+    }
+    if(!rawmouse::Start()){
+        mif::SuspendDynamicSensitivity();
         return device;
     }
 
     auto* proxy = new (std::nothrow) RawMouseDevice(device, false);
     if (!proxy) {
+        mif::SuspendDynamicSensitivity();
         return device;
     }
 

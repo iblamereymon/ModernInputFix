@@ -10,6 +10,7 @@
 #include <string>
 #include <vector>
 #include "windows_camera_fixture.h"
+#include "native_pipeline_policy.h"
 
 namespace {
 void Pump() {
@@ -72,8 +73,10 @@ int main(int argc, char **argv) {
     if (argc != 4 || std::strcmp(argv[1], "--fixture-child")) return 1;
     const bool extended = std::strstr(argv[2], "extended") != nullptr;
     const bool foreign=std::strcmp(argv[2],"foreign-owner")==0;
-    const bool stop=std::strcmp(argv[2],"capture-stop")==0;
+    const bool noFallback=std::strcmp(argv[2],"capture-stop-no-fallback")==0;
+    const bool stop=std::strcmp(argv[2],"capture-stop")==0||noFallback;
     const bool unsupported=std::strcmp(argv[2],"native-format")==0;
+    const bool buffered=std::strstr(argv[2],"buffered")!=nullptr;
     // Mapping lifetime matches the process-pinned plugin; do not free cells
     // while retained callbacks/patches can still address them at process exit.
     auto *lab = new cameraFixture::Lab(std::strtoull(argv[3], nullptr, 16));
@@ -112,15 +115,17 @@ int main(int argc, char **argv) {
     if (FAILED(hr)) return 1;
     hr = mouse->SetCooperativeLevel(window, DISCL_FOREGROUND | DISCL_NONEXCLUSIVE);
     if (FAILED(hr)) return 1;
+    HWND foreignTarget=nullptr;DWORD foreignFlags=0;
     if(foreign){
         RAWINPUTDEVICE lease{1,2,RIDEV_INPUTSINK|RIDEV_DEVNOTIFY,window};
         if(!RegisterRawInputDevices(&lease,1,sizeof(lease)))return 1;
+        if(!MouseTuple(foreignTarget,foreignFlags)||foreignTarget!=window)return 1;
     }
     hr = mouse->Acquire();
     std::printf("INFO: hooked Acquire HRESULT=%ld\n", hr);
     if(foreign){
         HWND target=nullptr;DWORD flags=0;
-        const bool preserved=MouseTuple(target,flags)&&target==window&&flags==RIDEV_INPUTSINK;
+        const bool preserved=MouseTuple(target,flags)&&target==foreignTarget&&flags==foreignFlags;
         bool untouched=true;
         for(unsigned i=0;i<5;++i)untouched=untouched&&lab->Word(mif::cameraRoutines[i].verticalOperand)==original[i];
         std::printf("PIPELINE foreign_hresult=%ld preserved=%u camera_untouched=%u\n",hr,preserved?1u:0u,untouched?1u:0u);
@@ -144,19 +149,22 @@ int main(int argc, char **argv) {
         return SUCCEEDED(read)&&SUCCEEDED(released)&&native&&yielded&&!cameraFixture::failures?0:1;
     }
     bool moved = false;
+    unsigned inserted=0;
     for (unsigned attempt = 0; attempt < 100; ++attempt) {
-        INPUT event{};
-        event.type = INPUT_MOUSE;
-        event.mi.dx = attempt % 2 ? -3 : 3;
-        event.mi.dy = attempt % 2 ? 2 : -2;
-        event.mi.dwFlags = MOUSEEVENTF_MOVE;
-        SendInput(1, &event, sizeof(event)); // Synthetic Windows input; not physical polling.
+        std::array<INPUT,64> events{};
+        const UINT count=buffered?static_cast<UINT>(events.size()):1u;
+        for(UINT i=0;i<count;++i){
+            events[i].type=INPUT_MOUSE;
+            events[i].mi.dx=3;events[i].mi.dy=-2;
+            events[i].mi.dwFlags=MOUSEEVENTF_MOVE|(buffered?MOUSEEVENTF_MOVE_NOCOALESCE:0u);
+        }
+        inserted+=SendInput(count,events.data(),sizeof(INPUT)); // Synthetic Windows input; not physical polling.
         Pump(); Sleep(10);
         DIMOUSESTATE2 state{};
         hr = mouse->GetDeviceState(extended ? sizeof(state) : sizeof(DIMOUSESTATE), &state);
         if (FAILED(hr)) { std::printf("FAIL: read HRESULT=%ld\n", hr); return 1; }
         moved = moved || state.lX != 0 || state.lY != 0;
-        if (moved) break;
+        if (moved && (!buffered || ReadLog(log).find("event=raw.buffered_reports")!=std::string::npos)) break;
     }
     const bool rawRead = WaitForLog(log, "consumer.first_raw_read", 5000);
     const bool ownRegistry = RegistryOwned();
@@ -165,6 +173,7 @@ int main(int argc, char **argv) {
         if (lab->Word(mif::cameraRoutines[i].verticalOperand) != original[i]) ++patched;
     const bool received = WaitForLog(log, "raw.first_report_received", 3000);
     const bool delivered = WaitForLog(log, "consumer.first_movement_returned", 3000);
+    const bool batch= !buffered || WaitForLog(log,"event=raw.buffered_reports",5000);
     bool recovered=true;
     if(stop){
         HWND capture=nullptr;DWORD flags=0;
@@ -176,12 +185,14 @@ int main(int argc, char **argv) {
         do{
             Pump();Sleep(20);
             DIMOUSESTATE state{};
-            hr=mouse->GetDeviceState(sizeof(state),&state);
+            if(!noFallback)hr=mouse->GetDeviceState(sizeof(state),&state);
             native=!RegistryOwned();originals=true;
             for(unsigned i=0;i<5;++i)originals=originals&&lab->Word(mif::cameraRoutines[i].verticalOperand)==original[i];
         }while((!native||!originals)&&GetTickCount64()<until);
-        recovered=recovered&&native&&originals&&SUCCEEDED(hr);
-        std::printf("PIPELINE capture_stop native=%u camera_restored=%u read=%ld\n",native?1u:0u,originals?1u:0u,hr);
+        if(noFallback){DIMOUSESTATE terminal{};hr=mouse->GetDeviceState(sizeof(terminal),&terminal);}
+        recovered=recovered&&native&&originals&&(noFallback?hr==DIERR_INPUTLOST:SUCCEEDED(hr));
+        std::printf("PIPELINE capture_stop ownership_released=%u camera_restored=%u no_fallback=%u read=%ld\n",
+                    native?1u:0u,originals?1u:0u,noFallback?1u:0u,hr);
     }
     const HRESULT released=mouse->Unacquire();
     HWND after=nullptr;DWORD afterFlags=0;
@@ -190,9 +201,13 @@ int main(int argc, char **argv) {
     std::printf("PIPELINE raw_read=%u registry_owned=%u camera_sites=%u raw_report=%u movement=%u\n",
         rawRead ? 1u : 0u, ownRegistry ? 1u : 0u, patched, received ? 1u : 0u,
         delivered && moved ? 1u : 0u);
-    if (!rawRead || !ownRegistry || patched != 5 || cameraFixture::failures ||
-        !recovered || FAILED(released) || !yielded) return 1;
-    if (!received || !delivered || !moved) {
+    if(buffered)std::printf("PIPELINE buffered_api_reports=%u\n",batch?1u:0u);
+    std::printf("PIPELINE inserted_input=%u\n",inserted);
+    const bool structural=rawRead&&ownRegistry&&patched==5&&!cameraFixture::failures&&
+                          recovered&&SUCCEEDED(released)&&yielded;
+    const int verdict=NativePipelineExit(structural,buffered,batch,inserted,received,delivered&&moved);
+    if(verdict==1)return 1;
+    if(verdict==77){
         std::puts("BLOCKED: Windows SendInput did not complete Raw movement on this desktop");
         return 77;
     }
