@@ -23,6 +23,33 @@ inline bool CameraInstructionBoundary(const unsigned char* code,std::size_t byte
     }
     return false;
 }
+inline bool CameraEntryTransfer(const hde32s& instruction)noexcept {
+    switch(instruction.opcode){
+    case 0xE9:case 0xEB:case 0xEA: // direct jumps
+    case 0xC3:case 0xC2:case 0xCB:case 0xCA: // returns
+    case 0xCC:case 0xCD: // traps
+        return true;
+    case 0xFF:
+        return instruction.modrm_reg==4||instruction.modrm_reg==5; // indirect jumps
+    default:
+        return instruction.opcode==0x0F&&instruction.opcode2==0x0B; // UD2
+    }
+}
+inline bool CameraRetirementEntry(const unsigned char* code,std::size_t bytes)noexcept {
+    unsigned char scratch[32]{};
+    std::memcpy(scratch,code,bytes<sizeof(scratch)?bytes:sizeof(scratch));
+    hde32s entry{};
+    const auto length=hde32_disasm(scratch,&entry);
+    if(!length||length>bytes||(entry.flags&F_ERROR)||CameraEntryTransfer(entry))return false;
+    // Reject immediate-target trampolines such as PUSH imm; RET and MOV reg,
+    // imm; JMP reg. After the entry, retirement uses only bounded local decode.
+    const bool loadsImmediate=entry.opcode==0x68||entry.opcode==0x6A||
+        (entry.opcode>=0xB8&&entry.opcode<=0xBF);
+    if(!loadsImmediate||length==bytes)return true;
+    hde32s next{};
+    const auto nextLength=hde32_disasm(scratch+length,&next);
+    return nextLength&&nextLength<=bytes-length&&!(next.flags&F_ERROR)&&!CameraEntryTransfer(next);
+}
 // Pure planning. No process writes, no allocation, no executable-version test.
 // Instruction boundaries and unique scalar references only. Angular certification
 // belongs to the ordered, per-routine data-flow contracts, never nearby constants.
@@ -31,8 +58,7 @@ inline bool AnalyzeCameraOperands(const unsigned char* code,std::size_t bytes,st
     CameraFloatRead read,void* context,CameraOperandPlan& output)noexcept {
     CameraOperandPlan plan;
     if(!code || !read || bytes<6 || entry>(std::numeric_limits<std::uintptr_t>::max)()-bytes ||
-       target<entry || target-entry>bytes-6 || code[0]==0xE9 || code[0]==0xEB || code[0]==0xCC ||
-       code[0]==0xC3 || code[0]==0xC2 || (code[0]==0xFF && (code[1]&0x38)==0x20))return false;
+       target<entry || target-entry>bytes-6 || !CameraRetirementEntry(code,bytes))return false;
     for(std::size_t offset=0;offset<bytes;){
         // HDE reads ahead internally. Bound that read independently of the source mapping.
         unsigned char scratch[32]{};const auto remaining=bytes-offset;

@@ -1,16 +1,21 @@
 // Actual capture and consumption source + source-derived angular formula.
 // This is a host integration fixture, not execution of GTA's camera machine code.
+#include "raw_capture_fixture.h"
 #include "../../src/raw_input.cpp"
 #include "camera_sensitivity.h"
 #include <cstdio>
 #include <cstdlib>
 #include <cmath>
-namespace inputclock {void Initialize(){} LONGLONG MicrosSince(LONGLONG before,LONGLONG* now){*now=100;return before?0:100;}}
+namespace inputclock {
+LONGLONG MicrosBetween(LONGLONG start,LONGLONG end) noexcept {
+    return start && end && end >= start ? end - start : -1;
+}
+void Initialize(){} LONGLONG MicrosSince(LONGLONG before,LONGLONG* now){*now=100;return before?0:100;}}
 namespace legacy {HWND TargetWindow(){return reinterpret_cast<HWND>(1);}void TrackCursor(){}void PostButtons(USHORT,LONG){}void RefreshTargetMetrics(){}void ResetInputState(){}}
 static void Check(bool v){if(!v)std::abort();}
 int main(){
  mif::Settings settings;settings.sensitivity=true;mif::PublishSettings(settings);
- const int first=rawmouse::AcquireSlot(),second=rawmouse::AcquireSlot();unsigned cases=0;
+ const int first=mif_test::AcquireConsumer(),second=mif_test::AcquireConsumer();unsigned cases=0;
  for(unsigned hz:{125u,250u,500u,1000u,2000u,4000u,8000u})for(unsigned fps:{25u,30u,60u,75u,90u,120u,144u,165u,240u,360u,500u}){
   rawmouse::Reset(first);rawmouse::Reset(second);unsigned emitted=0;std::int64_t totalX=0,totalY=0,auxX=0,auxY=0;
   double yaw=0,pitch=0; mif::SensitivityTargets t;

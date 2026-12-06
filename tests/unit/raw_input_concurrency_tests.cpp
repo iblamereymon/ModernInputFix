@@ -10,8 +10,13 @@
 #ifndef MIF_RAW_SOURCE_PATH
 #define MIF_RAW_SOURCE_PATH "../../src/raw_input.cpp"
 #endif
+#include "raw_capture_fixture.h"
 #include MIF_RAW_SOURCE_PATH
-namespace inputclock { void Initialize() {} LONGLONG MicrosSince(LONGLONG,LONGLONG* now){*now=1;return 0;} }
+namespace inputclock {
+LONGLONG MicrosBetween(LONGLONG start,LONGLONG end) noexcept {
+    return start && end && end >= start ? end - start : -1;
+}
+ void Initialize() {} LONGLONG MicrosSince(LONGLONG,LONGLONG* now){*now=1;return 0;} }
 namespace legacy { HWND TargetWindow(){return nullptr;} void TrackCursor(){} void PostButtons(USHORT,LONG){} void RefreshTargetMetrics(){} void ResetInputState(){} }
 static void require(bool ok,const char* why){if(!ok){std::fprintf(stderr,"FAIL: %s\n",why);std::exit(1);}}
 static void emit(){RAWMOUSE m{};m.lLastX=1;m.lLastY=1;rawmouse::AccumulateMouse(m);}
@@ -27,11 +32,12 @@ void HoldProducer(SRWLOCK* lock) {
 static void WaitForProducer() {
  const auto deadline=std::chrono::steady_clock::now()+std::chrono::seconds(3);
  while(!entered.load()&&std::chrono::steady_clock::now()<deadline)std::this_thread::yield();
+ if (!entered) allowCommit=true; // Let fixture teardown take the watched lock on failure.
  require(entered,"producer reached controlled lock boundary");
 }
 static void InFlightEpoch(const char* transition,bool pauseEarlierSlot=false) {
- const int earlier=pauseEarlierSlot?rawmouse::AcquireSlot():rawmouse::kInvalidSlot;
- const int slot=rawmouse::AcquireSlot();
+ const int earlier=pauseEarlierSlot?mif_test::AcquireConsumer():rawmouse::kInvalidSlot;
+ const int slot=mif_test::AcquireConsumer();
  require(slot!=rawmouse::kInvalidSlot,"epoch test slot acquired");
  watched=&rawmouse::g_accumulators[pauseEarlierSlot?earlier:slot].lock;
  entered=false;allowCommit=false;firstLock=true;
@@ -45,7 +51,7 @@ static void InFlightEpoch(const char* transition,bool pauseEarlierSlot=false) {
  WaitForProducer(); // Report is decoded and has selected the old slot, without owning it.
  if(std::strcmp(transition,"reuse")==0){
   rawmouse::ReleaseSlot(slot);
-  require(rawmouse::AcquireSlot()==slot,"replacement uses released slot");
+  require(mif_test::AcquireConsumer()==slot,"replacement uses released slot");
  }else if(std::strcmp(transition,"reenable")==0){
   rawmouse::SetConsumerEnabled(slot,false);rawmouse::SetConsumerEnabled(slot,true);
  }else if(std::strcmp(transition,"same-state")==0)rawmouse::SetConsumerEnabled(slot,true);
@@ -79,7 +85,7 @@ static void InFlightEpoch(const char* transition,bool pauseEarlierSlot=false) {
  std::printf("PASS: pre-lock %s (%s slot) isolates report data and notification\n",transition,pauseEarlierSlot?"earlier":"target");
 }
 static void AdmissionBeforeDecode() {
- const int slot=rawmouse::AcquireSlot();
+ const int slot=mif_test::AcquireConsumer();
  // A real foreground registration check occurs before decoding and the mask.
  // Pause at its existing Win32 lock boundary, so a late admission load is caught.
  rawmouse::g_window=reinterpret_cast<HWND>(1);rawmouse::g_legacySuppressed=true;
@@ -92,12 +98,12 @@ static void AdmissionBeforeDecode() {
  require(sample.x==0&&sample.y==0,"report admission must precede decoding and mask selection");
  emit();rawmouse::Take(slot,&sample);
  require(sample.x==1&&sample.y==1,"post-reset admission still delivers after registration check");
- rawmouse::ReleaseSlot(slot);rawmouse::g_window=nullptr;
+ rawmouse::ReleaseSlot(slot);
  std::puts("PASS: report admission precedes foreground check, decoding and mask");
 }
 static void EpochExhaustion() {
  require(!rawmouse::CaptureStopped(),"capture remains healthy before epoch exhaustion");
- const int slot=rawmouse::AcquireSlot();
+ const int slot=mif_test::AcquireConsumer();
  // Seed only the clock, then exercise real lifecycle/admission/fallback APIs.
  rawmouse::g_consumerEpoch.store(rawmouse::kExhaustedEpoch-1);
  rawmouse::Reset(slot);
@@ -123,7 +129,7 @@ int main(int argc,char** argv){
 #define MIF_REPORT_COUNT 40000
 #endif
  constexpr unsigned reports=MIF_REPORT_COUNT,consumers=4;
- int slots[consumers];for(auto& slot:slots)slot=rawmouse::AcquireSlot();
+ int slots[consumers];for(auto& slot:slots)slot=mif_test::AcquireConsumer();
  std::atomic<bool> start{false},done{false};
  std::atomic<unsigned> inconsistencies{0};
  LONGLONG totalsX[consumers]{},totalsY[consumers]{};
@@ -139,12 +145,12 @@ int main(int argc,char** argv){
  for(unsigned c=0;c<consumers;++c)require(totalsX[c]==reports&&totalsY[c]==reports,"concurrent consumers retain all movement exactly once");
  for(int slot:slots)rawmouse::ReleaseSlot(slot);
  entered=false;allowCommit=false;firstLock=true;
- int slot=rawmouse::AcquireSlot();watched=&rawmouse::g_accumulators[slot].lock;
+ int slot=mif_test::AcquireConsumer();watched=&rawmouse::g_accumulators[slot].lock;
  fake::afterSrwLock=&HoldProducer;
  std::thread inFlight(emit);
  WaitForProducer();
  std::atomic<bool> releaseStarted{false};
- auto reclaimer=std::async(std::launch::async,[&]{releaseStarted=true;rawmouse::ReleaseSlot(slot);return rawmouse::AcquireSlot();});
+ auto reclaimer=std::async(std::launch::async,[&]{releaseStarted=true;rawmouse::ReleaseSlot(slot);return mif_test::AcquireConsumer();});
  while(!releaseStarted.load())std::this_thread::yield();
  require(reclaimer.wait_for(std::chrono::milliseconds(20))==std::future_status::timeout,"slot cannot be reclaimed while a report still owns it");
  allowCommit=true;inFlight.join();

@@ -62,3 +62,13 @@ No external telemetry exists.
 AimWeapon and the legacy FollowPedWithMouse path use TargetY=H*0.625; first-person ped/rocket use H*0.75; M16/sniper uses H. Each factor requires its ordered local instruction contract. H/V globals are sampled and never overwritten. LinkAxes chooses the Y multiplier from X; it does not apply normalization twice. Custom multipliers cover the five redirected sites, not every camera mode. Default FollowPed_SA and vehicle mouse look are already angularly balanced and remain unpatched.
 
 No FrameIndependentSensitivity/AspectRatioFix INI keys exist: the inspected direct formulas already have those invariants at equivalent FOV/context, so there is no artificial mechanism to toggle. See CAMERA_ENGINE.md for transitions, zoom, clipping, scalar-only degradation and external mods.
+
+## Effective diagnostics and dependencies — 0.11
+
+The 26 recognized keys and schema 1/2 remain compatible. Requested values are immutable; an unavailable dependency does not silently rewrite the INI. Sensitivity requires General.Enabled, RawInput.Enabled and Sensitivity.Enabled; without its Raw processing path the effective state is Disabled, not a perpetual Pending.
+
+The live writer publishes effective categories: verbose = Debug.Enabled or LogInputStatistics; errors = LogErrors; input counters = LogInputStatistics; latency histograms = LogInputStatistics or LogLatencyStatistics; camera samples = Debug.Enabled and LogCameraSamples. Latency-only starts a writer without enabling unrelated verbose/counter output. CameraSamples alone does not activate a probe or faster writer cadence. File/header/thread/write/short-write/capacity failure revokes optional collection; requested and effective state remain distinguishable in startup metadata. Existing bounded always-on fault counters do not perform producer disk I/O.
+
+Histogram bin saturation and sum saturation are separate loss states. Derived mean/percentiles are unavailable when their required observations were lost. Take uses one endpoint for oldest/newest/publication ages, with conversion and histogram updates after the slot lock is released. These intervals begin at software capture/publication, not the physical mouse.
+
+Loss of a terminal Ready capture suspends camera ownership even with SafeFallback=0 and without further proxy calls. Bootstrap/allocation/capacity failures which return a known native mouse also suspend camera transformations; the original DirectInput device remains valid. SafeFallback controls representable proxy activation/contracts and does not force an unavailable bootstrap or allocation to manufacture a Raw device.

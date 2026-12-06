@@ -5,7 +5,8 @@
 #include <windows.h>
 #include "camera_flow_contract.h"
 #include "sensitivity_fix.h"
-#include "../unit/camera_010_fixtures.h"
+#include "thread_freeze.h"
+#include "windows_camera_fixture.h"
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
@@ -13,181 +14,98 @@
 #include <cwchar>
 #include <limits>
 namespace {
-unsigned failures=0;
-void Check(bool ok,const char* text){if(!ok){++failures;std::fprintf(stderr,"FAIL: %s (Windows error %lu)\n",text,GetLastError());}}
-struct FixtureRegion {
-    const char* name;
-    std::uintptr_t address;
-    SIZE_T bytes;
-};
-constexpr std::array<FixtureRegion,3> fixtureRegions{{
-    {"code",0x500000,0x30000},
-    {"constants",0x850000,0x20000},
-    {"references",0xB60000,0x20000}
-}};
-struct FixtureMagic {
-    std::uint64_t signature=0;
-    std::uint32_t address=0,bytes=0,childPid=0;
-    std::uint64_t nonce=0;
-};
-constexpr std::uint64_t fixtureSignature=0x4D494643414D3031ULL;
-void DescribeMapping(HANDLE process,const FixtureRegion& region,const char* phase){
-    MEMORY_BASIC_INFORMATION memory{};
-    const SIZE_T queried=VirtualQueryEx(process,reinterpret_cast<void*>(region.address),&memory,sizeof(memory));
-    const DWORD error=queried?ERROR_SUCCESS:GetLastError();
-    std::fprintf(stderr,
-        "INFO: fixture mapping phase=%s region=%s requested=%p bytes=%lu query_bytes=%lu error=%lu base=%p allocation_base=%p region_bytes=%lu state=0x%lx protection=0x%lx allocation_protection=0x%lx type=0x%lx; mapping owner unresolved\n",
-        phase,region.name,reinterpret_cast<void*>(region.address),static_cast<unsigned long>(region.bytes),
-        static_cast<unsigned long>(queried),error,memory.BaseAddress,memory.AllocationBase,
-        static_cast<unsigned long>(memory.RegionSize),memory.State,memory.Protect,memory.AllocationProtect,memory.Type);
-}
-bool ProbeParentLayout(){
-    // Diagnose the ordinary initialized process first. A MEM_PRIVATE collision
-    // alone does not prove whether the owner is a heap, stack or another mapping.
-    std::array<void*,3> allocations{};
-    for(std::size_t i=0;i<fixtureRegions.size();++i){
-        const auto& region=fixtureRegions[i];
-        allocations[i]=VirtualAlloc(reinterpret_cast<void*>(region.address),region.bytes,
-                                     MEM_RESERVE|MEM_COMMIT,PAGE_READWRITE);
-        const DWORD error=allocations[i]?ERROR_SUCCESS:GetLastError();
-        std::fprintf(stderr,"INFO: parent allocation probe region=%s requested=%p bytes=%lu result=%p error=%lu\n",
-                     region.name,reinterpret_cast<void*>(region.address),static_cast<unsigned long>(region.bytes),allocations[i],error);
-        DescribeMapping(GetCurrentProcess(),region,"parent-before-cleanup");
-    }
-    bool cleaned=true;
-    for(auto* allocation:allocations)if(allocation&&!VirtualFree(allocation,0,MEM_RELEASE)){
-        Check(false,"parent diagnostic allocation cleanup");cleaned=false;
-    }
-    return cleaned;
-}
-void* AdoptRegion(const FixtureRegion& region,std::uint64_t nonce){
-    MEMORY_BASIC_INFORMATION memory{};
-    const auto requested=reinterpret_cast<void*>(region.address);
-    FixtureMagic magic{};SIZE_T copied=0;
-    const bool mapped=VirtualQuery(requested,&memory,sizeof(memory))!=0&&
-        memory.BaseAddress==requested&&memory.AllocationBase==requested&&memory.RegionSize==region.bytes&&
-        memory.State==MEM_COMMIT&&memory.Type==MEM_PRIVATE&&memory.Protect==PAGE_READWRITE;
-    const bool owned=mapped&&ReadProcessMemory(GetCurrentProcess(),requested,&magic,sizeof(magic),&copied)!=FALSE&&
-        copied==sizeof(magic)&&magic.signature==fixtureSignature&&magic.address==region.address&&
-        magic.bytes==region.bytes&&magic.childPid==GetCurrentProcessId()&&magic.nonce==nonce;
-    DescribeMapping(GetCurrentProcess(),region,owned?"child-owned":"child-adoption-failed");
-    if(!owned){
-        std::fprintf(stderr,"FAIL: fixture child cannot adopt region=%s mapped=%u signature_match=%u nonce_match=%u pid_match=%u\n",
-                     region.name,mapped?1u:0u,magic.signature==fixtureSignature?1u:0u,
-                     magic.nonce==nonce?1u:0u,magic.childPid==GetCurrentProcessId()?1u:0u);
-        return nullptr;
-    }
-    return requested;
-}
-struct ChildProcess {
-    PROCESS_INFORMATION info{};
-    bool finished=false;
-    bool CloseHandles(){
-        bool closed=true;
-        if(info.hThread&&!CloseHandle(info.hThread)){Check(false,"close fixture child thread handle");closed=false;}
-        if(info.hProcess&&!CloseHandle(info.hProcess)){Check(false,"close fixture child process handle");closed=false;}
-        info.hThread=nullptr;info.hProcess=nullptr;
-        return closed;
-    }
-    ~ChildProcess(){
-        if(info.hProcess&&!finished){
-            if(!TerminateProcess(info.hProcess,1))Check(false,"terminate failed fixture bootstrap child");
-            if(WaitForSingleObject(info.hProcess,5000)!=WAIT_OBJECT_0)Check(false,"wait for terminated fixture bootstrap child");
-        }
-        CloseHandles();
-    }
-};
+using namespace cameraFixture;
 bool KnownCase(const char* name){
-    for(const auto* test:{"unchanged","operand","opcode","flow","coefficient","target_range","read_failure"})
+    for(const auto* test:{"unchanged","operand","opcode","flow","coefficient","target_range","read_failure",
+                         "geometry_update","geometry_suspend","handover_busy","handover_unreadable"})
         if(std::strcmp(name,test)==0)return true;
     return false;
 }
-int BootstrapChild(const char* caseName){
-    if(!ProbeParentLayout())return 1;
-    std::array<wchar_t,32768> image{},command{};
-    const DWORD imageLength=GetModuleFileNameW(nullptr,image.data(),static_cast<DWORD>(image.size()));
-    if(!imageLength||imageLength>=image.size()){Check(false,"resolve native fixture executable path");return 1;}
-    LARGE_INTEGER tick{};QueryPerformanceCounter(&tick);
-    const std::uint64_t nonce=static_cast<std::uint64_t>(tick.QuadPart)^GetTickCount64()^
-                              (static_cast<std::uint64_t>(GetCurrentProcessId())<<32);
-    if(swprintf_s(command.data(),command.size(),L"\"%ls\" --fixture-child %hs %llx",image.data(),
-                  caseName,static_cast<unsigned long long>(nonce))<0){
-        Check(false,"format native fixture child command");return 1;
-    }
-    STARTUPINFOW startup{};startup.cb=sizeof(startup);
-    startup.dwFlags=STARTF_USESTDHANDLES;startup.hStdInput=GetStdHandle(STD_INPUT_HANDLE);
-    startup.hStdOutput=GetStdHandle(STD_OUTPUT_HANDLE);startup.hStdError=GetStdHandle(STD_ERROR_HANDLE);
-    ChildProcess child;
-    if(!CreateProcessW(image.data(),command.data(),nullptr,nullptr,TRUE,CREATE_SUSPENDED,nullptr,nullptr,&startup,&child.info)){
-        Check(false,"create suspended native fixture child");return 1;
-    }
-    for(const auto& region:fixtureRegions){
-        const auto requested=reinterpret_cast<void*>(region.address);
-        void* allocation=VirtualAllocEx(child.info.hProcess,requested,region.bytes,
-                                        MEM_RESERVE|MEM_COMMIT,PAGE_READWRITE);
-        const DWORD error=allocation?ERROR_SUCCESS:GetLastError();
-        std::fprintf(stderr,"INFO: suspended child allocation region=%s requested=%p bytes=%lu result=%p error=%lu pid=%lu\n",
-                     region.name,requested,static_cast<unsigned long>(region.bytes),allocation,error,child.info.dwProcessId);
-        DescribeMapping(child.info.hProcess,region,"suspended-child-before-resume");
-        if(allocation!=requested){
-            std::fprintf(stderr,"FAIL: suspended fixture allocation region=%s Windows error=%lu\n",region.name,error);return 1;
-        }
-        FixtureMagic magic{};magic.signature=fixtureSignature;
-        magic.address=static_cast<std::uint32_t>(region.address);magic.bytes=static_cast<std::uint32_t>(region.bytes);
-        magic.childPid=child.info.dwProcessId;magic.nonce=nonce;
-        SIZE_T written=0;
-        if(!WriteProcessMemory(child.info.hProcess,allocation,&magic,sizeof(magic),&written)||written!=sizeof(magic)){
-            Check(false,"write fixture ownership marker into suspended child");return 1;
-        }
-    }
-    if(ResumeThread(child.info.hThread)==static_cast<DWORD>(-1)){
-        Check(false,"resume prepared native fixture child");return 1;
-    }
-    const DWORD wait=WaitForSingleObject(child.info.hProcess,60000);
-    if(wait!=WAIT_OBJECT_0){
-        const DWORD error=wait==WAIT_FAILED?GetLastError():ERROR_TIMEOUT;
-        std::fprintf(stderr,"FAIL: native fixture child wait result=%lu error=%lu; terminating child\n",wait,error);return 1;
-    }
-    child.finished=true;DWORD exitCode=1;
-    if(!GetExitCodeProcess(child.info.hProcess,&exitCode)){Check(false,"read native fixture child exit code");return 1;}
-    if(exitCode)std::fprintf(stderr,"FAIL: native fixture child case=%s pid=%lu exit_code=0x%lx\n",caseName,child.info.dwProcessId,exitCode);
-    if(!child.CloseHandles())return 1;
-    return static_cast<int>(exitCode);
-}
-struct Lab {
-    void* code=nullptr;void* constants=nullptr;void* references=nullptr;
-    explicit Lab(std::uint64_t nonce){
-        // Only the suspended-process bootstrap may create these mappings. The
-        // running child adopts exact private regions carrying its PID and nonce.
-        code=AdoptRegion(fixtureRegions[0],nonce);
-        constants=AdoptRegion(fixtureRegions[1],nonce);
-        references=AdoptRegion(fixtureRegions[2],nonce);
-        if(!code||!constants||!references)return;
-        for(unsigned i=0;i<5;++i){
-            const auto fixture=camera010::Fixture(i);const auto& routine=mif::cameraRoutines[i];
-            const auto bytes=routine.verticalOperand-2-routine.entry+512;
-            std::memcpy(reinterpret_cast<void*>(routine.entry),fixture.data(),bytes);
-        }
-        StoreFloat(0x859024,-3);StoreFloat(0x858B90,4);StoreFloat(0x85A5C4,.0125f);
-        StoreFloat(0x8631B0,-2.5f);StoreFloat(0x858B3C,3);StoreFloat(0x858B50,0);
-        StoreFloat(0xB6EC1C,.0025f);StoreFloat(0xB6EC18,.0015f);
-        DWORD previous=0;
-        Check(VirtualProtect(code,0x30000,PAGE_EXECUTE_READ,&previous)!=FALSE,"fixture becomes executable/read-only");
-        Check(FlushInstructionCache(GetCurrentProcess(),code,0x30000)!=FALSE,"fixture cache synchronized");
-    }
-    ~Lab(){if(code)VirtualFree(code,0,MEM_RELEASE);if(constants)VirtualFree(constants,0,MEM_RELEASE);if(references)VirtualFree(references,0,MEM_RELEASE);}
-    bool Valid()const{return code&&constants&&references;}
-    static void StoreFloat(std::uintptr_t address,float value){std::memcpy(reinterpret_cast<void*>(address),&value,4);}
-    static std::uint32_t Word(std::uintptr_t address){std::uint32_t value=0;std::memcpy(&value,reinterpret_cast<void*>(address),4);return value;}
-    static void Edit(std::uintptr_t address,const void* value,std::size_t bytes){
-        DWORD previous=0;Check(VirtualProtect(reinterpret_cast<void*>(address),bytes,PAGE_EXECUTE_READWRITE,&previous)!=FALSE,"foreign edit writable");
-        std::memcpy(reinterpret_cast<void*>(address),value,bytes);DWORD ignored=0;
-        Check(VirtualProtect(reinterpret_cast<void*>(address),bytes,previous,&ignored)!=FALSE,"foreign edit protection restored");
-        Check(FlushInstructionCache(GetCurrentProcess(),reinterpret_cast<void*>(address),bytes)!=FALSE,"foreign edit cache synchronized");
-    }
-};
 bool Active(unsigned index){return (mif::CurrentCameraCoverage(index)&mif::CameraAngularNormalized)!=0;}
 void HealthyExcept(unsigned except){for(unsigned i=0;i<5;++i)if(i!=except)Check(Active(i),"unaffected routine remains active");}
+void Geometry(std::uintptr_t horizontal,std::uintptr_t vertical,bool direct){
+    constexpr unsigned changed=2;
+    std::array<unsigned char,6> signature{};
+    std::memcpy(signature.data(),reinterpret_cast<const void*>(horizontal-2),signature.size());
+    // MOV EAX,imm32 now consumes the old D8. OR EAX,imm32 starts at the
+    // remaining 0D and consumes the prior DWORD. Both preserve the sibling boundary.
+    const auto start=horizontal-6;
+    const unsigned char mov=0xB8;
+    Lab::Edit(start,&mov,1);
+    Check(std::memcmp(signature.data(),reinterpret_cast<const void*>(horizontal-2),signature.size())==0,
+          "foreign edit preserves the original six-byte scalar signature");
+    std::array<unsigned char,10> foreign{};
+    std::memcpy(foreign.data(),reinterpret_cast<const void*>(start),foreign.size());
+    if(direct)mif::SuspendDynamicSensitivity();
+    else mif::UpdateSensitivity();
+    Check(mif::CurrentCameraCoverage(changed)==mif::CameraDegraded,
+          "embedded possible cell reference remains degraded");
+    Check(std::memcmp(foreign.data(),reinterpret_cast<const void*>(start),foreign.size())==0,
+          "retirement preserves the foreign instruction and embedded DWORD");
+    Check(Lab::Word(vertical)==0xB6EC18,"independently valid sibling is restored");
+    if(direct)Check(mif::CurrentCameraCoverage(0)==mif::CameraSuspended,"healthy routine is suspended");
+    else HealthyExcept(changed);
+    const unsigned char fld=0xD9;
+    Lab::Edit(start,&fld,1);
+    mif::SuspendDynamicSensitivity();
+}
+struct FreezeHolder {
+    HANDLE ready=CreateEventW(nullptr,TRUE,FALSE,nullptr);
+    HANDLE release=CreateEventW(nullptr,TRUE,FALSE,nullptr);
+    HANDLE worker=nullptr;
+    bool ownsFreeze=false;
+    static DWORD WINAPI Hold(void* context){
+        auto& holder=*static_cast<FreezeHolder*>(context);
+        ThreadFreezeLock freeze(0);
+        holder.ownsFreeze=freeze.owns_lock();
+        if(!SetEvent(holder.ready))return 1;
+        return WaitForSingleObject(holder.release,5000)==WAIT_OBJECT_0?0u:1u;
+    }
+    bool Start(){
+        if(!ready||!release)return false;
+        worker=CreateThread(nullptr,0,Hold,this,0,nullptr);
+        return worker&&WaitForSingleObject(ready,3000)==WAIT_OBJECT_0&&ownsFreeze;
+    }
+    bool Release(){
+        if(!worker)return false;
+        if(!SetEvent(release)||WaitForSingleObject(worker,6000)!=WAIT_OBJECT_0)return false;
+        DWORD result=1;
+        const bool ok=GetExitCodeThread(worker,&result)!=FALSE&&result==0;
+        const bool closed=CloseHandle(worker)!=FALSE;
+        worker=nullptr;
+        return ok&&closed;
+    }
+    ~FreezeHolder(){
+        if(worker&&!Release())ExitProcess(1);
+        if(ready)CloseHandle(ready);
+        if(release)CloseHandle(release);
+    }
+};
+void AutonomousHandover(bool busy,unsigned changed,std::uintptr_t horizontal,std::uint32_t installed){
+    FreezeHolder holder;
+    const auto page=reinterpret_cast<void*>(0x510000);
+    DWORD previous=0;
+    const bool blocked=busy?holder.Start():VirtualProtect(page,4096,PAGE_NOACCESS,&previous)!=FALSE;
+    Check(blocked,"hold cooperative freeze or make code inaccessible for initial handover");
+    if(!blocked)return;
+    mif::SuspendDynamicSensitivity();
+    Check(mif::CurrentSensitivityState()==mif::SensitivityState::Degraded&&
+          mif::CurrentCameraCoverage(changed)==mif::CameraDegraded,"initial handover reports degraded ownership");
+    mif::UpdateSensitivity();
+    Check(mif::CurrentSensitivityState()==mif::SensitivityState::Degraded&&!Active(changed),
+          "a raw update cannot override the pending native handover");
+    if(busy)Check(Lab::Word(horizontal)==installed,"busy first handover preserves pinned operands");
+    DWORD ignored=0;
+    Check(busy?holder.Release():VirtualProtect(page,4096,previous,&ignored)!=FALSE,
+          "release the external transient condition");
+    // No camera mutator or proxy call from here. Wait only on read-only state;
+    // the acquire load of Suspended follows the callback's operand withdrawal.
+    const auto started=GetTickCount64();
+    while(mif::CurrentSensitivityState()!=mif::SensitivityState::Suspended&&GetTickCount64()-started<5000)
+        Sleep(10);
+    Check(mif::CurrentSensitivityState()==mif::SensitivityState::Suspended,
+          "camera-owned maintenance recovers within the deadline without another proxy call");
+}
 void MeasureUnchangedUpdate(){
     LARGE_INTEGER frequency{};
     const bool clockValid=QueryPerformanceFrequency(&frequency)!=FALSE&&frequency.QuadPart>0;
@@ -241,43 +159,52 @@ int main(int argc,char** argv){
     }
     constexpr unsigned changed=2;
     const auto vertical=mif::cameraRoutines[changed].verticalOperand;
-    bool inaccessible=false;
-    if(std::strcmp(argv[1],"operand")==0){const std::uint32_t foreign=0xB6EC1C;Lab::Edit(vertical,&foreign,4);}
-    else if(std::strcmp(argv[1],"opcode")==0){const unsigned char foreign=0xCC;Lab::Edit(horizontal[changed]-2,&foreign,1);}
-    else if(std::strcmp(argv[1],"flow")==0){const unsigned char foreign=0x90;Lab::Edit(mif::cameraRoutines[changed].flow,&foreign,1);}
-    else if(std::strcmp(argv[1],"coefficient")==0){Lab::StoreFloat(0x858B3C,2);}
-    else if(targetCase){const float value=(std::numeric_limits<float>::max)()*.6f;Lab::StoreFloat(0xB6EC1C,value);Lab::StoreFloat(0xB6EC18,value);}
-    else if(std::strcmp(argv[1],"read_failure")==0){DWORD previous=0;Check(VirtualProtect(reinterpret_cast<void*>(0x510000),4096,PAGE_NOACCESS,&previous)!=FALSE,"deny access to one site page");inaccessible=true;}
-    else if(std::strcmp(argv[1],"unchanged")!=0){std::fputs("unknown case\n",stderr);return 2;}
-    // With unchanged references, ownership/math must still be revalidated before
-    // the production cache returns. Only target_range changes those references.
-    mif::UpdateSensitivity();
-    if(std::strcmp(argv[1],"unchanged")==0){
-        Check(mif::CurrentSensitivityState()==mif::SensitivityState::Active,"unchanged healthy reference retains activation");
-        for(unsigned i=0;i<5;++i)Check(Lab::Word(horizontal[i])==horizontalCells[i]&&Lab::Word(mif::cameraRoutines[i].verticalOperand)==verticalCells[i],"cache cannot feed targets back into operands");
-        MeasureUnchangedUpdate();
-    }else{
-        Check(!Active(changed),"edited/invalid routine loses active coverage before cache");HealthyExcept(changed);
-        Check(mif::CurrentSensitivityState()==mif::SensitivityState::Degraded,"healthy and rejected sites report partial coverage");
-        if(inaccessible){
-            Check(mif::CurrentCameraCoverage(changed)==mif::CameraDegraded,"unreadable residual remains explicitly degraded");
-            DWORD previous=0;Check(VirtualProtect(reinterpret_cast<void*>(0x510000),4096,PAGE_EXECUTE_READ,&previous)!=FALSE,"restore page for cleanup retry");
-        }else if(std::strcmp(argv[1],"opcode")==0){
-            Check(mif::CurrentCameraCoverage(changed)==mif::CameraDegraded,"unknown opcode with residual cell remains degraded");
-            Check(Lab::Word(horizontal[changed])==horizontalCells[changed]&&
-                  *reinterpret_cast<unsigned char*>(horizontal[changed]-2)==0xCC,"unknown foreign instruction and cell operand remain untouched");
-            float retained=0;std::memcpy(&retained,reinterpret_cast<void*>(horizontalCells[changed]),4);
-            Check(retained==.0025f,"residual cell remains alive at its last safe value");
-            // The lab removes only its own injected opcode so handover can retry
-            // under the original proven instruction geometry.
-            const unsigned char original=0xD8;Lab::Edit(horizontal[changed]-2,&original,1);
+    const bool geometryUpdate=std::strcmp(argv[1],"geometry_update")==0;
+    const bool geometrySuspend=std::strcmp(argv[1],"geometry_suspend")==0;
+    const bool handoverBusy=std::strcmp(argv[1],"handover_busy")==0;
+    const bool handoverUnreadable=std::strcmp(argv[1],"handover_unreadable")==0;
+    if(geometryUpdate||geometrySuspend)Geometry(horizontal[changed],vertical,geometrySuspend);
+    else if(handoverBusy||handoverUnreadable)
+        AutonomousHandover(handoverBusy,changed,horizontal[changed],horizontalCells[changed]);
+    else {
+        bool inaccessible=false;
+        if(std::strcmp(argv[1],"operand")==0){const std::uint32_t foreign=0xB6EC1C;Lab::Edit(vertical,&foreign,4);}
+        else if(std::strcmp(argv[1],"opcode")==0){const unsigned char foreign=0xCC;Lab::Edit(horizontal[changed]-2,&foreign,1);}
+        else if(std::strcmp(argv[1],"flow")==0){const unsigned char foreign=0x90;Lab::Edit(mif::cameraRoutines[changed].flow,&foreign,1);}
+        else if(std::strcmp(argv[1],"coefficient")==0){Lab::StoreFloat(0x858B3C,2);}
+        else if(targetCase){const float value=(std::numeric_limits<float>::max)()*.6f;Lab::StoreFloat(0xB6EC1C,value);Lab::StoreFloat(0xB6EC18,value);}
+        else if(std::strcmp(argv[1],"read_failure")==0){DWORD previous=0;Check(VirtualProtect(reinterpret_cast<void*>(0x510000),4096,PAGE_NOACCESS,&previous)!=FALSE,"deny access to one site page");inaccessible=true;}
+        else if(std::strcmp(argv[1],"unchanged")!=0){std::fputs("unknown case\n",stderr);return 2;}
+        // With unchanged references, ownership/math must still be revalidated before
+        // the production cache returns. Only target_range changes those references.
+        mif::UpdateSensitivity();
+        if(std::strcmp(argv[1],"unchanged")==0){
+            Check(mif::CurrentSensitivityState()==mif::SensitivityState::Active,"unchanged healthy reference retains activation");
+            for(unsigned i=0;i<5;++i)Check(Lab::Word(horizontal[i])==horizontalCells[i]&&Lab::Word(mif::cameraRoutines[i].verticalOperand)==verticalCells[i],"cache cannot feed targets back into operands");
+            MeasureUnchangedUpdate();
         }else{
-            Check(mif::CurrentCameraCoverage(changed)==mif::CameraConflict,"clean foreign/invalid site is conflict, no false residual");
-            Check(Lab::Word(horizontal[changed])==0xB6EC1C,"owned horizontal operand restored");
-            Check(Lab::Word(vertical)==(std::strcmp(argv[1],"operand")==0?0xB6EC1Cu:0xB6EC18u),"foreign vertical edit preserved; owned word removed");
+            Check(!Active(changed),"edited/invalid routine loses active coverage before cache");HealthyExcept(changed);
+            Check(mif::CurrentSensitivityState()==mif::SensitivityState::Degraded,"healthy and rejected sites report partial coverage");
+            if(inaccessible){
+                Check(mif::CurrentCameraCoverage(changed)==mif::CameraDegraded,"unreadable residual remains explicitly degraded");
+                DWORD previous=0;Check(VirtualProtect(reinterpret_cast<void*>(0x510000),4096,PAGE_EXECUTE_READ,&previous)!=FALSE,"restore page for cleanup retry");
+            }else if(std::strcmp(argv[1],"opcode")==0){
+                Check(mif::CurrentCameraCoverage(changed)==mif::CameraDegraded,"unknown opcode with residual cell remains degraded");
+                Check(Lab::Word(horizontal[changed])==horizontalCells[changed]&&
+                      *reinterpret_cast<unsigned char*>(horizontal[changed]-2)==0xCC,"unknown foreign instruction and cell operand remain untouched");
+                float retained=0;std::memcpy(&retained,reinterpret_cast<void*>(horizontalCells[changed]),4);
+                Check(retained==.0025f,"residual cell remains alive at its last safe value");
+                // The lab removes only its own injected opcode so handover can retry
+                // under the original proven instruction geometry.
+                const unsigned char original=0xD8;Lab::Edit(horizontal[changed]-2,&original,1);
+            }else{
+                Check(mif::CurrentCameraCoverage(changed)==mif::CameraConflict,"clean foreign/invalid site is conflict, no false residual");
+                Check(Lab::Word(horizontal[changed])==0xB6EC1C,"owned horizontal operand restored");
+                Check(Lab::Word(vertical)==(std::strcmp(argv[1],"operand")==0?0xB6EC1Cu:0xB6EC18u),"foreign vertical edit preserved; owned word removed");
+            }
         }
+        mif::SuspendDynamicSensitivity();
     }
-    mif::SuspendDynamicSensitivity();
     Check(mif::CurrentSensitivityState()==mif::SensitivityState::Suspended,"production handover restores healthy/residual words");
     for(unsigned i=0;i<5;++i){
         Check(!Active(i)&&Lab::Word(horizontal[i])==0xB6EC1C,"handover leaves no active owned horizontal word");

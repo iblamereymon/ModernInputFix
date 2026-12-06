@@ -2,8 +2,10 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <thread>
 #include "directinput_device_stub.h"
 #include "mouse_format_fixture.h"
+#include "raw_capture_fixture.h"
 #include "../../src/raw_input.cpp"
 #ifndef MIF_MOUSE_SOURCE_PATH
 #define MIF_MOUSE_SOURCE_PATH "../../src/mouse_device.cpp"
@@ -20,6 +22,7 @@ LONGLONG MicrosSince(LONGLONG, LONGLONG* now) {
     *now = ++tick;
     return 3000;
 }
+LONGLONG MicrosBetween(LONGLONG start, LONGLONG end) noexcept { return (end-start)*3000; }
 } // namespace inputclock
 static void check(bool ok, const char* why) {
     if (!ok) {
@@ -44,6 +47,70 @@ static void Prepare(RawMouseDevice* device) {
           "cooperative window");
     check(device->Acquire() == DI_OK, "initial acquisition");
 }
+
+namespace {
+SRWLOCK* cursorLock=nullptr;
+std::mutex acquirePause;
+std::condition_variable acquireChanged;
+bool aboutToRequest=false, resumeAcquire=false;
+thread_local bool identifyCursorLock=false, pauseAtCursorLock=false;
+
+void PauseDuringAcquire(SRWLOCK* lock) {
+    if (identifyCursorLock) cursorLock=lock;
+    if (!pauseAtCursorLock || lock!=cursorLock) return;
+    std::unique_lock<std::mutex> wait(acquirePause);
+    aboutToRequest=true;
+    acquireChanged.notify_all();
+    acquireChanged.wait(wait, [] { return resumeAcquire; });
+}
+}
+
+static void StopBeforeCursorRequest() {
+    auto& capture=mif_test::EnsureRawCapture();
+    mif::Settings settings;
+    settings.safeFallback=false;
+    mif::PublishSettings(settings);
+    TestDirectInput inner;
+    auto* device=new RawMouseDevice(&inner, false);
+    MouseFormatFixture format;
+    check(device->SetDataFormat(&format.format)==DI_OK &&
+          device->SetCooperativeLevel(reinterpret_cast<HWND>(1), DISCL_FOREGROUND|DISCL_EXCLUSIVE)==DI_OK,
+          "exclusive candidate is ready for Raw Acquire");
+
+    fake::beforeSrwLock=PauseDuringAcquire;
+    identifyCursorLock=true;
+    mif::RefreshCursorClip();
+    identifyCursorLock=false;
+    HRESULT acquisition=DIERR_INPUTLOST;
+    std::thread acquiring([&] {
+        pauseAtCursorLock=true;
+        acquisition=device->Acquire();
+    });
+    {
+        std::unique_lock<std::mutex> wait(acquirePause);
+        acquireChanged.wait(wait, [] { return aboutToRequest; });
+    }
+    const bool admitted=rawmouse::g_receivingMask.load()!=0;
+    capture.Stop();
+    {
+        std::lock_guard<std::mutex> wait(acquirePause);
+        resumeAcquire=true;
+    }
+    acquireChanged.notify_all();
+    acquiring.join();
+    fake::beforeSrwLock=nullptr;
+
+    RECT clip{};
+    check(admitted && acquisition==DI_OK && inner.acquireCalls==0,
+          "exclusive Acquire published Raw admission before the stop");
+    check(GetClipCursor(&clip) && clip.left==-1920 && clip.right==1920,
+          "Acquire waiting at cursor admission cannot restore confinement after worker exit");
+    DIMOUSESTATE output{};
+    check(device->GetDeviceState(sizeof(output), &output)==DIERR_INPUTLOST && inner.stateCalls==0,
+          "post-stop state read reports loss with fallback disabled");
+    device->Release();
+}
+
 int main(int argc, char** argv) {
     if (argc != 2)
         return 2;
@@ -101,7 +168,10 @@ int main(int argc, char** argv) {
         legacy::PostButtons(RI_MOUSE_LEFT_BUTTON_DOWN, 0);
         check(boundary::posts.size() == 1 && boundary::posts[0].message == WM_LBUTTONDOWN,
               "undelivered down must not seed a fabricated double-click");
+    } else if (std::strcmp(mode, "stop_before_clip_request") == 0) {
+        StopBeforeCursorRequest();
     } else {
+        mif_test::EnsureRawCapture();
         TestDirectInput inner;
         auto* device = new RawMouseDevice(&inner, false);
         Prepare(device);
@@ -129,6 +199,24 @@ int main(int argc, char** argv) {
             rawmouse::g_captureFault = true;
             check(device->Acquire() == DI_OK && inner.acquireCalls == 1,
                   "Acquire cannot hide capture failure or acquire native twice");
+        } else if (std::strcmp(mode, "overlay_pause") == 0) {
+            fake::ntdllAvailable = true;
+            boundary::driverOverlay = true;
+            fake::rawOwner = reinterpret_cast<HWND>(90);
+            rawmouse::EnsureRegistration(rawmouse::g_window);
+            DIMOUSESTATE sample{};
+            sample.lX = 123;
+            check(device->Poll() == DIERR_INPUTLOST && device->Acquire() == DIERR_INPUTLOST &&
+                  device->GetDeviceState(sizeof(sample), &sample) == DIERR_INPUTLOST,
+                  "overlay ownership suspends Raw acquisition, polling and reads");
+            check(inner.acquireCalls == 0 && inner.stateCalls == 0 && sample.lX == 123,
+                  "recognized overlay pause preserves native state and caller storage");
+            fake::rawOwner = nullptr;
+            boundary::driverOverlay = false;
+            rawmouse::EnsureRegistration(rawmouse::g_window);
+            check(device->Poll() == DI_NOEFFECT && device->Acquire() == S_FALSE &&
+                  device->GetDeviceState(sizeof(sample), &sample) == DI_OK && sample.lX == 0,
+                  "verified Raw registration resumes an acquired device with a fresh stream");
         } else if (std::strcmp(mode, "native_target") == 0 ||
                    std::strcmp(mode, "inactive_target") == 0) {
             check(legacy::TargetWindow() == reinterpret_cast<HWND>(1), "game target established");

@@ -1,17 +1,22 @@
 // Runs the production capture/consumer pipeline under deterministic variable
 // schedules. Angular checks use production targets; this is not a GTA run.
+#include "raw_capture_fixture.h"
 #include "../../src/raw_input.cpp"
 #include "camera_sensitivity.h"
 #include <cstdio>
 #include <cstdlib>
 #include <cmath>
 #include <array>
-namespace inputclock {void Initialize(){} LONGLONG MicrosSince(LONGLONG b,LONGLONG* n){*n=100;return b?0:100;}}
+namespace inputclock {
+LONGLONG MicrosBetween(LONGLONG start,LONGLONG end) noexcept {
+    return start && end && end >= start ? end - start : -1;
+}
+void Initialize(){} LONGLONG MicrosSince(LONGLONG b,LONGLONG* n){*n=100;return b?0:100;}}
 namespace legacy {HWND TargetWindow(){return reinterpret_cast<HWND>(1);}void TrackCursor(){}void PostButtons(USHORT,LONG){}void RefreshTargetMetrics(){}void ResetInputState(){}}
 static void Check(bool v,const char* why){if(!v){std::fprintf(stderr,"FAIL: %s\n",why);std::exit(1);}}
 int main(){
  mif::Settings settings;mif::PublishSettings(settings);unsigned scenarios=0;
- const int game=rawmouse::AcquireSlot(),other=rawmouse::AcquireSlot();
+ const int game=mif_test::AcquireConsumer(),other=mif_test::AcquireConsumer();
  const std::array<mif::CameraPath,5> paths{{mif::CameraPath::FirstPersonPed,mif::CameraPath::FollowPed,mif::CameraPath::M16,mif::CameraPath::Rocket,mif::CameraPath::AimWeapon}};
  for(auto path:paths)for(unsigned rate:{125u,250u,500u,1000u,2000u,4000u,8000u})for(unsigned scenario=0;scenario<7;++scenario){
   rawmouse::Reset(game);rawmouse::Reset(other);std::uint64_t now=0;unsigned emitted=0,frames=0,rng=12345;

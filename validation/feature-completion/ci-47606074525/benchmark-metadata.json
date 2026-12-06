@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "mode": "msvc-release-x86",
+  "compiler_identity": "usage: cl [ option... ] filename... [ /link linkoption... ]\n\nMicrosoft (R) C/C++ Optimizing Compiler Version 19.44.35230 for x86\nCopyright (C) Microsoft Corporation.  All rights reserved.",
+  "flags": [
+    "/nologo",
+    "/std:c++17",
+    "/EHsc",
+    "/O2",
+    "/MT",
+    "/DNDEBUG",
+    "/W4",
+    "/WX"
+  ],
+  "environment": {
+    "platform": "Windows-2022Server-10.0.20348-SP0",
+    "machine": "AMD64",
+    "logical_cpus": 2,
+    "processor": "AMD64 Family 25 Model 17 Stepping 1, AuthenticAMD",
+    "runner_os": "Windows",
+    "image_os": "win22",
+    "image_version": "20261129.381.1",
+    "github_run": "47606074525",
+    "github_sha": "04e588a4ad04023e5a5368f6a80d364a619997f2"
+  },
+  "rounds": 5,
+  "samples_per_raw_workload": 101,
+  "seed": 11371,
+  "runner_sha256": "5fc3a19ef81d63da85b2f77a6b63a217bba8892801a45cd5b94a6e9c697438eb",
+  "raw_scope": "unpaced synthetic reports; modeled Win32 window/focus/Raw Input API queue/device; one coalesced notification per burst/consumer or per report in the event lane; contended reads are cued every 32 publications while the producer proceeds, with a mid-burst progress checkpoint and synchronized final notification",
+  "diagnostics_scope": "one immutable profile per process, real per-tree StartDiagnostics and sink bootstrap; file calls modeled and scheduled writer parked; legacy latency-only and open-failed policy differs",
+  "camera_scope": "private mapped x86 instructions and formal pointer/coverage checks; real Win32 memory/protection APIs",
+  "cpu_scope": "GetProcessTimes kernel + user around each repeated raw workload including resets and conservation checks; zero resolves to NA",
+  "wall_scope": "raw packet publication, Take, movement checks, notification waits; queued and concurrent workloads include fixture scheduling",
+  "comparisons": "nearest-rank burst-average ns/operation percentiles per round; medians across rounds; one camera retirement and handover observation per round, with per-round tail percentiles NA",
+  "variance": "shared VM scheduling without fixed affinity, power control, or background-load isolation",
+  "na": [
+    "native ETW/stage attribution",
+    "allocations",
+    "hardware polling",
+    "physical input latency",
+    "physical queue residence",
+    "mouse-to-photon",
+    "camera CPU",
+    "game timing",
+    "FPS"
+  ],
+  "adverse_comparisons": 735,
+  "sources": {
+    "baseline": {
+      "commit": "371d4e9184c4f2d8c7553a9d300251542466639e",
+      "plugin_version": "0.10.0-dev",
+      "tree_sha256": "bd29e5a2a4e320665709a4f79d96a00a04d995f80c5b10e36d5318c1ab8001b7"
+    },
+    "candidate": {
+      "commit": "04e588a4ad04023e5a5368f6a80d364a619997f2",
+      "plugin_version": "0.11.0-dev",
+      "tree_sha256": "9461edfa027189dcdc805c5b8b5142fb3cb0310f6e9a581ef8a5f226e9c02e79"
+    }
+  },
+  "evidence_sha256": {
+    "camera-samples.csv": "6daf06c69a1fb9ca72e30d67c7c19c584bcabc35d122393e26a87de2488ab293",
+    "comparison.csv": "d34357ab44aecbdd6423de33d482c9c089451625532f0f3f4ae4d0cfd9e6ac06",
+    "raw-diagnostics-cpu.csv": "96276787ed63418bc50adf6f10d206707e6b7019abaeb00295adc2ba6a909814",
+    "raw-samples.csv": "334f77f5a45b5adc8938925a9fc46af913d78d9f41cba92e9e4fe2fa96c72930",
+    "round-results.csv": "08bd1208af6305a0546a153fffb3567e17280cea3c733257fe8dffe0e753c9b8",
+    "scope.json": "5f824d1de43349f283fcca82d671e3f5b88d47a55f61358c6859b8c5ab714b5c",
+    "summary.csv": "18313144f2f4b07fcaa2206c620057303b938a263a5a70a70c70b36f99a8e1f9"
+  },
+  "manifest_sha256": "90b6a0a43527c7277a6f039b596f6b16736238d749562e2ed726b531604e54d3"
+}

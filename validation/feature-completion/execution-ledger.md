@@ -1,0 +1,38 @@
+# SDD ledger — plan: docs/superpowers/plans/2026-12-04-feature-completion-plan.md
+Baseline371d4e9/main0.10.0-dev; inventory5d4630b; user explicit approval2026-12-04 includes architecture/implementation/versioning and4reviewers instead of missing skill. Preserve prior work.
+Understanding gate: confirmed explicitly by user. Architecture: local owners vs global coordinator reviewed by4 independent specialists; conditional acceptance consolidated in design. User delegated in-scope technical decisions and execution, so no repeated routine approval prompt.
+Preflight: T1 produces boolSetConsumerEnabled/disabledslots/Readyfixture; T3 consumes it and produces RawStartup.BeginStop+clip gates; T1 consumes those. Implement independent sourceparts first, integrate once both ready. T4 publishesdiagnostichelpers/MicrosBetween; T1/3 producers consume; Take/bootstrap/stub migration stagedsequentially. T2 camera autonomous recovery avoids dependency on proxy calls.
+Ruling: complete existing owners, not globalcoordinator — fewer migrating correctpaths, tests carry crosscontracts — failurecost is missedtransition, covered by targetedregressions/nativeproof.
+Ruling: workerReady means preparedendpoint, verified registration belongs to acquiredconsumer transition — no startup theft — native tuple/caps probe must disprove assumptions before Raw activationclaims.
+Ruling: autonomous camera recovery is required after nativealias escapes; callerpoll-only retry insufficient — no extra steady-stateproducerwork — resourcecreation failure remains visibledegraded, neverclean.
+Ruling:0.11.0-dev/PE0.11.0.0 for acquisition/recovery/diagnosticprotocol changes, not stabilitypromotion.
+Task1 pending implementation/TDD.
+Task2 pending implementation/TDD.
+Task3 pending implementation/TDD.
+Task4 pending implementation/TDD.
+Task5 integration/nativeprobe pending.
+Task6 comparativebenchmark pending final stable source.
+Task7 finalreview/evidence/package/PR pending.
+
+Task2 implementation committed:12 production Win32-path double cases normal+ASan/UBSan; baseline RED logs camera-red/detour-red;010/090/080 suites green. Native11cases pending CI. Ambiguous bytes/protection uncertainty remain visibly Degraded, not declared recoverable.
+Task5 native SDK observations47430016451 and47430368438 passed;caps5bothformats;Acquire creates flags256 tuple;Unacquire removes;A/W CreateDevice entry differs. Root mis-assumption of inner Acquire on eligible Raw was rejected after reading real proxy: no speculative handshake added.
+Task5 source prepared: actual unchanged built ASI pipeline smoke(4formats/buffering cases) loads pinned module, realSDKfactory/Acquire/GetState, optionalSendInput; privatecamera fixtures reused. Raw/camera requirementfailure is failure; unavailableSyntheticOSmovement returns77/PARTIAL, notfullPASS. PublicINIs onlyversioncomments changed;conservative defaults preserved.
+Task3 code committed:25P1/61features/3integrity/4targetedUBSan green;RED lifecycleRED. Readinessrevokedbeforeteardown;clipgate;one nativeAcquire result;unaligned16/20 layouts;proven ANSI identity/module retention. Nativepipelinepending.
+Task4 Take substep RED5QPC+underlockhistogram reproduced, GREEN57invocations(9Take/126720numericcells+49schedules);exactendpoint3QPC incl2lockticksandconversionafterrelease.
+Final review independently reproduced2P1+statusP2+nativecoverageP2. All3productionRED reproducedlocally. Fixes exactregistryrecheck beforewrite, shareddecodedentryguard install+revalidation, effectiverawdependency;targetedGREEN15camera/22raw/58diagnostics. BuiltASI nativecases addedforeignSafe0/workerstop/nativecustomformat + checkedUnacquire/registryyield.
+Final: Ruling: uncooperativeforeignwriterbetweenfinalWin32callscannotbeexcluded—APIhasnoCAS;minimizegapandpreserveobservedchanges—costisunknownthirdpartyraceduringlastcallinterval. Physical/gamequalification remains externalandnotclaimed. NativeCI/package pendingnotdeclineddelivery.
+Native integration findings: FC15 SDK DEVNOTIFY hidden in enumeration caused strict-own check failure; fixed d1bb1a4, raw23 normal+ASan,TSan3,features61 green. FC16 realSDKanonymousbuttonGUIDs caused standardformatsnativefallback; fixedac8cd54,features64normal/63ASan. Run47524029276 proved all5nativeCTest/7ASIcasesbothconfigs passed then exposed MSVCfakeCOM thiscall mismatch+testshadowwarning; fixed736db80. Run47524743714 Debug/fullsource/mingw green andDebugZIPverified; Releasepassednative/harnesses butbenchmarkLNK2019 DiagnosticsSleep missing. HostO0 RED sameundefined; fixturedefinitionabortifunparked+O0startup regression added. Benchmark movedbeforeReleasebuild forfastnativefeedback, same source/flags/measurement policy. No productionchangeafterac8cd54. PR6draft.
+
+## Final execution record — 2026-12-06
+Earlier pending lines above are chronological history, superseded below. No reset/new checkout and no reinstall performed. User explicitly requires preserving progress; this workspace is retained and its ledger is archived in Git.
+Task 1: complete — 6413075/f6bd25b/9e899f2/04e588a; Raw25 normal + ASan/UBSan GREEN after reproduced RED; full integrated MSVC/host CI47606074525 PASS.
+Task 2: complete — 7fa354d/f6bd25b/9e899f2; camera ownership/entry/geometry/uncertainty/autonomous recovery; 15 portable regressions and 11 native cases per configuration PASS. No invented paths or offsets.
+Task 3: complete — 72e72ad/ac8cd54/9e899f2; lifecycle/clip/SDK layouts/terminal-camera transitions; native pipeline8 cases/configuration and source harnesses PASS.
+Task 4: complete — 88d774c; effective diagnostics, endpoint/conversion after lock, saturation/numeric oracle.58 diagnostic invocations and inherited numerical/stream suites passed. No global time/aspect formula introduced.
+Task 5: complete — SDK observations separated from product CI; CI47606074525 four jobs PASS on04e588a, MSVC Debug/Release + MinGW + source-tests;5nativeCTest entries/configuration; PE32/i386 and extracted-member/ZIP SHA verification. x87 PASS in CI Linux IA32,1000 fragments; local Cloud SKIP remains distinct.
+Task 6: complete — b6c6975/77b9073 tooling; final MSVC /O2 /MT x86 benchmark snapshots371d4e9 versus04e588a;258 summary rows recovered exactly with SHA18313144f2f4b07fcaa2206c620057303b938a263a5a70a70c70b36f99a8e1f9; raw data in Release artifact. FC18 measured overhead tradeoff explicit, no general speedup/physical-latency claim.
+Task 7: complete — independent whole-diff review and scoped SDK/terminal/last-claim checks archived; reproduced findings corrected RED→GREEN. Final matrix29/config26, final validation/provenance/benchmarks/manual reviewed; AGENTS/15skills/deps/licenses/default values unchanged. PR6 OPEN and ready for review; no merge/release. Final publication is documentation/evidence only; exact tested source tree5c94a079d124d5417686b0b828bd28ed65847e24.
+Final: fixed pending ownership after observed replacement — foreign_after_unconfirmed_write RED→GREEN,25 Raw normal/ASan and final full CI.
+Final: Ruling: retain64bit admission/stream tokens and safety checks despite measured overhead — isolated load microprobe does not attribute production cost or justify weaker contracts — normal workloads may cost more than baseline; FC18/P2 and fine profiling/game impact remain disclosed.
+Final: hardware/game compatibility NOT RUN; package download in Cloud BLOCKED by destination network policy. Runner extraction/member hashes PASS; public annotations verified, not claimed as local artifact download.
+Final: no deferred cosmetic minor changes; measured performance P2 remains specifically recorded rather than relabelled as a cosmetic minor or a speedup.

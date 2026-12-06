@@ -17,6 +17,7 @@
 
 #include <new>
 #include <memory>
+#include <cstring>
 #ifdef MIF_HOST_TESTING
 #include <thread_crt_stub.h>
 #else
@@ -31,32 +32,72 @@ constexpr int kVtableCreateDevice = 3;
 using DirectInput8CreateFn = HRESULT(WINAPI*)(HINSTANCE instance,
                                               DWORD version, REFIID riid,
                                               LPVOID* out, LPUNKNOWN outer);
-using CreateDeviceAFn = HRESULT(STDMETHODCALLTYPE*)(
-    IDirectInput8A* self, REFGUID guid, LPDIRECTINPUTDEVICE8A* device,
-    LPUNKNOWN outer);
-using CreateDeviceWFn = HRESULT(STDMETHODCALLTYPE*)(
-    IDirectInput8W* self, REFGUID guid, LPDIRECTINPUTDEVICE8W* device,
-    LPUNKNOWN outer);
+// The native Win32 entry has the same stack signature for ANSI and Unicode.
+// Only a positively identified ANSI receiver can give the output a C++ type.
+using CreateDeviceFn = HRESULT(STDMETHODCALLTYPE*)(void* self, REFGUID guid,
+                                                   void* device, LPUNKNOWN outer);
 
-mif::HookSlot g_exportHook, g_createHookA, g_createHookW;
+mif::HookSlot g_exportHook, g_createHookA;
+SRWLOCK g_createHookLock=SRWLOCK_INIT;
 std::atomic<mif::InitState> g_initialization{mif::InitState::Dormant};
-HMODULE g_dinput8Lifetime=nullptr; // One process-lifetime reference owned by retained hooks/trampolines.
+HMODULE g_dinput8Lifetime=nullptr;
+HMODULE g_exportImageLifetime=nullptr, g_createImageLifetime=nullptr;
 mif::Settings g_settings; // Immutable before release-publishing the first trampoline.
+
+class CreateHookLock {
+public:
+    CreateHookLock() { AcquireSRWLockExclusive(&g_createHookLock); }
+    ~CreateHookLock() { ReleaseSRWLockExclusive(&g_createHookLock); }
+};
+
+void ReleaseImage(HMODULE module) {
+    if (module && !FreeLibrary(module))
+        mif::Record(mif::Event::CleanupFailed, GetLastError());
+}
+
+HMODULE RetainExecutableImage(void* target) {
+    HMODULE image=nullptr;
+    if (!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS,
+                           reinterpret_cast<LPCWSTR>(target), &image)) {
+        mif::Record(mif::Event::HookCreateFailed, GetLastError());
+        return nullptr;
+    }
+    MEMORY_BASIC_INFORMATION memory{};
+    if (VirtualQuery(target, &memory, sizeof(memory)) &&
+        memory.State == MEM_COMMIT && memory.Type == MEM_IMAGE && memory.AllocationBase == image &&
+        !(memory.Protect & PAGE_GUARD)) {
+        const DWORD access = memory.Protect & 0xffu;
+        if (access == PAGE_EXECUTE || access == PAGE_EXECUTE_READ ||
+            access == PAGE_EXECUTE_READWRITE || access == PAGE_EXECUTE_WRITECOPY)
+            return image;
+    }
+    mif::Record(mif::Event::HookCreateFailed, ERROR_INVALID_DATA);
+    ReleaseImage(image);
+    return nullptr;
+}
+
+bool MayRetainTrampoline(const mif::HookSlot& hook) {
+    const auto state=hook.state.load(std::memory_order_acquire);
+    return state == mif::HookState::Created || state == mif::HookState::Enabled;
+}
 
 // Wraps a freshly created system mouse device. The real device is kept alive
 // inside the proxy, so the reference the caller was given is transferred, not
 // released. If anything is unavailable the caller keeps the unmodified
 // DirectInput device and the game behaves exactly as it would without the
 // plugin.
-void* WrapMouseDevice(void* device, bool unicode) {
-    // Unicode devices retain their native interface and full encoding contract.
-    if (unicode || !g_settings.enabled || !g_settings.rawInput || !rawmouse::Start()) {
+IDirectInputDevice8A* WrapMouseDevice(IDirectInputDevice8A* device) {
+    if (!g_settings.enabled || !g_settings.rawInput) {
+        return device;
+    }
+    if(!rawmouse::Start()){
+        mif::SuspendDynamicSensitivity();
         return device;
     }
 
-    auto* inner = static_cast<IDirectInputDevice8A*>(device);
-    auto* proxy = new (std::nothrow) RawMouseDevice(inner, unicode);
+    auto* proxy = new (std::nothrow) RawMouseDevice(device, false);
     if (!proxy) {
+        mif::SuspendDynamicSensitivity();
         return device;
     }
 
@@ -70,49 +111,60 @@ bool ShouldWrap(REFGUID guid, LPUNKNOWN outer) {
     return outer == nullptr && IsEqualGUID(guid, GUID_SysMouse);
 }
 
-HRESULT STDMETHODCALLTYPE HookedCreateDeviceA(IDirectInput8A* self,
-                                              REFGUID guid,
-                                              LPDIRECTINPUTDEVICE8A* device,
-                                              LPUNKNOWN outer) {
-    const auto original = reinterpret_cast<CreateDeviceAFn>(g_createHookA.trampoline.load(std::memory_order_acquire));
-    if (!original) return DIERR_NOTINITIALIZED;
-    HRESULT result = original(self, guid, device, outer);
-    if (FAILED(result) || !device || !*device || !ShouldWrap(guid, outer)) {
-        return result;
-    }
-
-    *device =
-        static_cast<LPDIRECTINPUTDEVICE8A>(WrapMouseDevice(*device, false));
-    return result;
-}
-
-HRESULT STDMETHODCALLTYPE HookedCreateDeviceW(IDirectInput8W* self,
-                                              REFGUID guid,
-                                              LPDIRECTINPUTDEVICE8W* device,
-                                              LPUNKNOWN outer) {
-    const auto original = reinterpret_cast<CreateDeviceWFn>(g_createHookW.trampoline.load(std::memory_order_acquire));
-    if (!original) return DIERR_NOTINITIALIZED;
-    HRESULT result = original(self, guid, device, outer);
-    if (FAILED(result) || !device || !*device || !ShouldWrap(guid, outer)) {
-        return result;
-    }
-
-    *device =
-        static_cast<LPDIRECTINPUTDEVICE8W>(WrapMouseDevice(*device, true));
-    return result;
-}
-
 void* VtableEntry(void* object, int index) {
-    void** vtable = *reinterpret_cast<void***>(object);
+    void* const* vtable=nullptr;
+    std::memcpy(&vtable, object, sizeof(vtable));
     return vtable[index];
 }
 
-void HookCreateDevice(void* object, bool unicode) {
-    void* target = VtableEntry(object, kVtableCreateDevice);
-    void* detour = unicode ? reinterpret_cast<void*>(&HookedCreateDeviceW) : reinterpret_cast<void*>(&HookedCreateDeviceA);
-    // On failure the caller keeps the valid, original DirectInput object.
-    if(mif::InstallHook(unicode ? g_createHookW : g_createHookA, target, detour))
-        mif::Record(unicode?mif::Event::HookCreateWReady:mif::Event::HookCreateAReady);
+void* UnambiguousAnsiTarget(void* receiver) {
+    auto* factory=static_cast<IUnknown*>(receiver);
+    void* ansi=nullptr;
+    if (FAILED(factory->QueryInterface(IID_IDirectInput8A, &ansi)) || !ansi)
+        return nullptr;
+    const bool isAnsi=ansi == receiver;
+    static_cast<IUnknown*>(ansi)->Release();
+    if (!isAnsi)
+        return nullptr;
+
+    void* wide=nullptr;
+    if (FAILED(factory->QueryInterface(IID_IDirectInput8W, &wide)) || !wide)
+        return nullptr;
+    void* target=VtableEntry(receiver, kVtableCreateDevice);
+    const bool shared=wide == receiver || VtableEntry(wide, kVtableCreateDevice) == target;
+    static_cast<IUnknown*>(wide)->Release();
+    return shared ? nullptr : target;
+}
+
+HRESULT STDMETHODCALLTYPE HookedCreateDeviceA(void* self, REFGUID guid, void* output,
+                                               LPUNKNOWN outer) {
+    const auto original = reinterpret_cast<CreateDeviceFn>(g_createHookA.trampoline.load(std::memory_order_acquire));
+    if (!original) return DIERR_NOTINITIALIZED;
+    const HRESULT result = original(self, guid, output, outer);
+    if (!FAILED(result) && output && ShouldWrap(guid, outer) &&
+        UnambiguousAnsiTarget(self) == g_createHookA.target) {
+        auto* device=static_cast<LPDIRECTINPUTDEVICE8A*>(output);
+        if (*device)
+            *device=WrapMouseDevice(*device);
+    }
+    return result;
+}
+
+void HookCreateDevice(void* object) {
+    void* target=UnambiguousAnsiTarget(object);
+    if (!target) return;
+    CreateHookLock lock;
+    HMODULE image=nullptr;
+    if (!g_createImageLifetime) {
+        image=RetainExecutableImage(target);
+        if (!image) return;
+    }
+    if (mif::InstallHook(g_createHookA, target, reinterpret_cast<void*>(&HookedCreateDeviceA)))
+        mif::Record(mif::Event::HookCreateAReady);
+    if (image && MayRetainTrampoline(g_createHookA))
+        g_createImageLifetime=image;
+    else
+        ReleaseImage(image);
 }
 
 HRESULT WINAPI HookedDirectInput8Create(HINSTANCE instance, DWORD version,
@@ -126,11 +178,8 @@ HRESULT WINAPI HookedDirectInput8Create(HINSTANCE instance, DWORD version,
         return result;
     }
 
-    if (IsEqualIID(riid, IID_IDirectInput8A)) {
-        HookCreateDevice(*out, false);
-    } else if (IsEqualIID(riid, IID_IDirectInput8W)) {
-        HookCreateDevice(*out, true);
-    }
+    if (!outer && IsEqualIID(riid, IID_IDirectInput8A))
+        HookCreateDevice(*out);
 
     return result;
 }
@@ -155,7 +204,7 @@ unsigned WINAPI Initialize(LPVOID context) {
     if(g_settings.enabled) mif::InitializeDpi(g_settings.dpi);
     const bool logPathKnown = mif::SiblingPath(module, L"ModernInputFix.log", logPath, capacity);
     if (g_settings.issues) mif::Record(mif::Event::ConfigIssues, g_settings.issues);
-    if (!mif::StartDiagnostics(logPathKnown ? logPath : nullptr, g_settings.debug||g_settings.logInputStatistics, g_settings.logErrors)) OutputDebugStringA("ModernInputFix: continuing without file diagnostics\n");
+    if (!mif::StartDiagnostics(logPathKnown ? logPath : nullptr, g_settings)) OutputDebugStringA("ModernInputFix: continuing without file diagnostics\n");
     mif::Record(mif::Event::Startup);
     if (!g_settings.enabled || !g_settings.rawInput) {
         mif::Record(mif::Event::Disabled);
@@ -181,14 +230,26 @@ unsigned WINAPI Initialize(LPVOID context) {
         g_initialization.store(mif::InitState::Fallback, std::memory_order_release);
         return 0;
     }
+    HMODULE exportImage=RetainExecutableImage(create);
+    if (!exportImage) {
+        ReleaseImage(dinput8);
+        g_initialization.store(mif::InitState::Fallback, std::memory_order_release);
+        return 0;
+    }
     if (!mif::InstallHook(g_exportHook, create, reinterpret_cast<void*>(&HookedDirectInput8Create))) {
         // Retain the module when failed activation may leave trampoline readers.
-        if (g_exportHook.state.load(std::memory_order_acquire)==mif::HookState::Created) g_dinput8Lifetime=dinput8;
-        else if(!FreeLibrary(dinput8)){g_dinput8Lifetime=dinput8;mif::Record(mif::Event::CleanupFailed,GetLastError());}
+        if (MayRetainTrampoline(g_exportHook)) {
+            g_dinput8Lifetime=dinput8;
+            g_exportImageLifetime=exportImage;
+        } else {
+            ReleaseImage(exportImage);
+            ReleaseImage(dinput8);
+        }
         g_initialization.store(mif::InitState::Fallback, std::memory_order_release);
         return 0;
     }
     g_dinput8Lifetime=dinput8;
+    g_exportImageLifetime=exportImage;
     mif::Record(mif::Event::HookExportReady);
     // Export ready; per-device hooks and capture publish their own states.
     g_initialization.store(mif::InitState::Ready, std::memory_order_release);

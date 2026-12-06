@@ -35,7 +35,8 @@ struct CameraSiteLifecycle {
     std::size_t count=0,index=0;
     alignas(4) std::atomic<float> horizontal{0},vertical{0};
     CameraPath path=CameraPath::ScalarOnly;
-    bool externalScalar=false,active=false,degraded=false,protectionFailed=false;
+    bool externalScalar=false,active=false,degraded=false,protectionFailed=false,retryable=false;
+    unsigned rollbackUncertain=0;
     CameraValidationCache validation{};
 };
 using CameraMemoryRead=bool(*)(void*,std::uintptr_t,void*,std::size_t,bool);
@@ -137,14 +138,20 @@ inline bool AnalyzeCameraSite(std::size_t index,const CameraSiteLifecycle* insta
     }
     return true;
 }
+inline void RememberCameraRollback(CameraSiteLifecycle& site,const PatchResult& result)noexcept {
+    site.protectionFailed=site.protectionFailed||!result.protectionRestored;
+    if(!site.protectionFailed&&result.flushVerified)
+        site.rollbackUncertain&=~result.originalWords;
+    site.rollbackUncertain|=result.rollbackUncertain;
+    site.degraded=site.protectionFailed||site.rollbackUncertain!=0||!result.CleanlyRestored();
+}
 inline bool RetireCameraSite(CameraSiteLifecycle& site,CameraCommit commit,void* context)noexcept {
     // Active coverage is revoked even when removal fails. Stable cells stay alive.
     site.active=false;site.validation.valid=false;
     PatchResult result;
     if(site.count)result=commit(context,site,true);
     else {result.committed=true;result.residualOwned=false;}
-    site.protectionFailed=site.protectionFailed||!result.protectionRestored;
-    site.degraded=site.protectionFailed||!result.CleanlyRestored();
+    RememberCameraRollback(site,result);
     return !site.degraded;
 }
 inline bool RevalidateCameraSite(CameraSiteLifecycle& site,CameraMemoryRead read,void* memory,

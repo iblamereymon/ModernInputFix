@@ -14,16 +14,27 @@ struct Lock {
     Lock() { AcquireSRWLockExclusive(&mutex); }
     ~Lock() { ReleaseSRWLockExclusive(&mutex); }
 };
-bool owned = false, contested = false;
+bool sessionOpen = false, owned = false, contested = false;
 RECT ownedRect{};
 HWND ownedWindow = nullptr, lastForeground = nullptr;
+HANDLE ownedContext = nullptr;
 bool Same(const RECT &a, const RECT &b) {
     return a.left == b.left && a.top == b.top && a.right == b.right && a.bottom == b.bottom;
+}
+bool SameClipContext(HANDLE current) {
+    const auto& api = SystemDpiApi();
+    return !api.threadContext || (current && ownedContext &&
+           (current == ownedContext || (api.equal && api.equal(current, ownedContext))));
 }
 bool ReleaseOwned() {
     if (!owned)
         return true;
     DpiScope context(ownedWindow);
+    const auto threadContext = SystemDpiApi().threadContext;
+    if (threadContext && !SameClipContext(threadContext())) {
+        Record(Event::CursorFailure, ERROR_INVALID_DATA);
+        return false;
+    }
     RECT current{};
     if (!GetClipCursor(&current)) {
         Record(Event::CursorFailure, GetLastError());
@@ -35,9 +46,12 @@ bool ReleaseOwned() {
     }
     owned = false;
     ownedWindow = nullptr;
+    ownedContext = nullptr;
     return true;
 }
 void RefreshLocked() {
+    if (!sessionOpen)
+        return;
     const HWND foreground = GetForegroundWindow();
     if (foreground != lastForeground) {
         contested = false;
@@ -58,6 +72,14 @@ void RefreshLocked() {
         return;
     }
     DpiScope context(target);
+    const auto threadContext = SystemDpiApi().threadContext;
+    const HANDLE currentContext = threadContext ? threadContext() : nullptr;
+    if (threadContext && !currentContext) {
+        Record(Event::CursorFailure, ERROR_INVALID_DATA);
+        return;
+    }
+    if (owned && !SameClipContext(currentContext) && !ReleaseOwned())
+        return;
     RECT current{};
     if (!GetClipCursor(&current)) {
         Record(Event::CursorFailure, GetLastError());
@@ -65,6 +87,8 @@ void RefreshLocked() {
     }
     if (owned && !Same(current, ownedRect)) {
         owned = false;
+        ownedWindow = nullptr;
+        ownedContext = nullptr;
         contested = true;
     }
     if (contested)
@@ -94,14 +118,34 @@ void RefreshLocked() {
         owned = true;
         ownedRect = desired;
         ownedWindow = target;
+        ownedContext = currentContext;
     } else
         Record(Event::CursorFailure, GetLastError());
 }
 } // namespace
+void OpenCaptureClipSession() noexcept {
+    Lock lock;
+    // Unresolved confinement retains its ownership record until rechecked.
+    if (!owned)
+        sessionOpen = true;
+}
+void CloseCaptureClipSession() noexcept {
+    Lock lock;
+    sessionOpen = false;
+    for (auto& request : requests)
+        request = {};
+    contested = false;
+    lastForeground = nullptr;
+    // A second fresh comparison can recover a transient query or clear error.
+    if (!ReleaseOwned() && !ReleaseOwned())
+        Record(Event::CleanupFailed);
+}
 void SetCursorRequest(int owner, HWND window, bool enabled) noexcept {
     if (owner < 0 || owner >= 8)
         return;
     Lock lock;
+    if (!sessionOpen)
+        return;
     const bool changed = requests[owner].window != window || requests[owner].enabled != enabled;
     requests[owner] = {window, enabled};
     if (changed)

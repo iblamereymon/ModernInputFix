@@ -1,8 +1,18 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include "raw_capture_fixture.h"
+#include "parked_writer.h"
 #include "../../src/raw_input.cpp"
+BOOL QueryPerformanceFrequency(LARGE_INTEGER* frequency) {
+    frequency->QuadPart = 1000000;
+    return TRUE;
+}
 namespace inputclock {
+LONGLONG MicrosBetween(LONGLONG start,LONGLONG end) noexcept {
+    return start && end && end >= start ? end - start : -1;
+}
+
 static LONGLONG ticks=100;
 void Initialize() {}
 LONGLONG MicrosSince(LONGLONG before,LONGLONG* now) { *now=++ticks;return before?*now-before:0; }
@@ -32,8 +42,9 @@ int main(int argc,char** argv) {
     mif::Settings settings;
     if(!std::strcmp(argv[1],"telemetry_release")) {
         mif::PublishSettings(settings);
-        const int slot=rawmouse::AcquireSlot();
-        settings.logLatencyStatistics=true;mif::PublishSettings(settings);
+        const int slot=mif_test::AcquireConsumer();
+        settings.logLatencyStatistics=true;
+        Check(diagnostics_fixture::StartParkedDiagnostics(settings),"effective latency-only diagnostics");
         watched=&rawmouse::g_accumulators[slot].lock;
         initialSamples=mif::InputLatency(mif::LatencyMetric::AccumulatorLockWait).Snapshot().count;
         fake::beforeSrwRelease=&ObserveRelease;
@@ -44,24 +55,22 @@ int main(int argc,char** argv) {
         rawmouse::ReleaseSlot(slot);
     } else if(!std::strcmp(argv[1],"cursor_disabled")) {
         settings.fixCursorPosition=false;mif::PublishSettings(settings);
-        const int slot=rawmouse::AcquireSlot();
-        rawmouse::g_window=reinterpret_cast<HWND>(77);
-        rawmouse::g_legacySuppressed=false;
+        const int slot=mif_test::AcquireConsumer();
         fake::beforeSrwLock=&CountRegistration;
         Check(rawmouse::GameIsForeground()&&rawmouse::GameIsForeground(),"foreground unchanged with cursor correction disabled");
         Check(registrationLocks==0,"cursor-disabled policy must not renegotiate registration each report");
-        fake::beforeSrwLock=nullptr;rawmouse::g_window=nullptr;rawmouse::ReleaseSlot(slot);
+        fake::beforeSrwLock=nullptr;rawmouse::ReleaseSlot(slot);
     } else if(!std::strcmp(argv[1],"window_queries")) {
-        mif::PublishSettings(settings);const int slot=rawmouse::AcquireSlot();
-        rawmouse::g_window=reinterpret_cast<HWND>(77);rawmouse::g_legacySuppressed=true;
+        mif::PublishSettings(settings);const int slot=mif_test::AcquireConsumer();
+        Check(rawmouse::GameIsForeground(),"initial foreground registration");
         boundary::windowQueries=boundary::ancestorQueries=0;
         Check(rawmouse::GameIsForeground(),"foreground target recognized");
         Check(boundary::windowQueries==1&&boundary::ancestorQueries==1,"one target/root observation per report");
-        fake::foregroundWindow=reinterpret_cast<HWND>(2);rawmouse::g_legacySuppressed=false;
+        fake::foregroundWindow=reinterpret_cast<HWND>(2);
         Check(!rawmouse::GameIsForeground(),"focus excursion observed immediately without cached result");
-        fake::foregroundWindow=reinterpret_cast<HWND>(1);rawmouse::g_legacySuppressed=true;
+        fake::foregroundWindow=reinterpret_cast<HWND>(1);
         Check(rawmouse::GameIsForeground(),"focus recovery observed immediately");
-        rawmouse::g_window=nullptr;rawmouse::ReleaseSlot(slot);
+        rawmouse::ReleaseSlot(slot);
     } else return 2;
     std::printf("PASS: %s\n",argv[1]);
 }

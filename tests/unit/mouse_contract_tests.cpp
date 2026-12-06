@@ -4,6 +4,7 @@
 #include <vector>
 #include "directinput_device_stub.h"
 #include "mouse_format_fixture.h"
+#include "raw_capture_fixture.h"
 #include "../../src/raw_input.cpp"
 #include "../../src/mouse_device.cpp"
 namespace inputclock {
@@ -12,6 +13,7 @@ LONGLONG MicrosSince(LONGLONG, LONGLONG *now) {
     *now = 1;
     return 0;
 }
+LONGLONG MicrosBetween(LONGLONG start, LONGLONG end) noexcept { return end-start; }
 } // namespace inputclock
 namespace legacy {
 HWND TargetWindow() { return nullptr; }
@@ -30,13 +32,18 @@ static void check(bool b, const char *m) {
 int main(int argc, char **argv) {
     if (argc != 2)
         return 2;
+    const char *mode = argv[1];
+    if(!std::strcmp(mode,"capture_loss_camera")||!std::strcmp(mode,"slots_camera")){
+        mif::Settings settings;settings.sensitivity=true;settings.safeFallback=false;
+        mif::PublishSettings(settings);mif::ConfigureSensitivity(settings);
+    }
+    mif_test::EnsureRawCapture();
     TestDirectInput inner;
     auto *device = new RawMouseDevice(&inner, false);
     MouseFormatFixture fixture;
     rawmouse::g_foreground = true;
     fake::foregroundProcessId = 1;
     rawmouse::g_lastForegroundCheckTicks = 1;
-    const char *mode = argv[1];
     if (std::strcmp(mode, "identity") == 0) {
         void *id = nullptr;
         check(device->QueryInterface(IID_IUnknown, &id) == DI_OK && id == &inner,
@@ -52,6 +59,16 @@ int main(int argc, char **argv) {
         check(device->QueryInterface(IID_IDirectInputDevice8W, &wide) == DI_OK && wide == &inner,
               "Unicode must be original typed interface, never ANSI proxy pointer");
         static_cast<IDirectInputDevice8A *>(wide)->Release();
+    } else if (std::strcmp(mode,"sdk_buttons")==0 || std::strcmp(mode,"wildcard_button_order")==0 || std::strcmp(mode,"named_buttons")==0) {
+        const bool reordered=std::strcmp(mode,"wildcard_button_order")==0;
+        for(unsigned i=3;i<7;++i){fixture.objects[i].pguid=reordered||std::strcmp(mode,"named_buttons")==0?&GUID_Button:nullptr;fixture.objects[i].dwType=DIDFT_BUTTON|DIDFT_ANYINSTANCE;}
+        if(reordered)std::swap(fixture.objects[3],fixture.objects[4]);
+        check(device->SetDataFormat(&fixture.format)==DI_OK,"SDK-compatible or native custom format accepted");
+        check(device->Acquire()==DI_OK,"SDK descriptor acquisition");
+        DIMOUSESTATE state{};
+        check(device->GetDeviceState(sizeof(state),&state)==DI_OK,"SDK descriptor read");
+        check(inner.stateCalls==(reordered?1u:0u),reordered?
+              "ambiguous wildcard enumeration order remains native":"standard anonymous button descriptors must participate in the Raw path");
     } else if (std::strcmp(mode, "format") == 0) {
         fixture.objects[0].dwOfs = 4;
         device->SetDataFormat(&fixture.format);
@@ -167,8 +184,8 @@ int main(int argc, char **argv) {
               "raw foreground acquisition cannot succeed on another window");
     } else if (std::strcmp(mode, "focus_epoch") == 0) {
         device->SetDataFormat(&fixture.format);
-        device->Acquire();
-        rawmouse::g_inputWasForeground = true;
+        check(device->Acquire() == DI_OK, "initial Raw acquisition");
+        rawmouse::AccumulateMouse(RAWMOUSE{});
         rawmouse::FlushFocusEpoch();
         DIMOUSESTATE sample{};
         check(device->GetDeviceState(sizeof(sample), &sample) == DIERR_INPUTLOST,
@@ -206,6 +223,50 @@ int main(int argc, char **argv) {
         DIMOUSESTATE2 sample{};
         device->GetDeviceState(sizeof(sample), &sample);
         check(inner.stateCalls == 1, "unsupported physical buttons use native device");
+    } else if (std::strcmp(mode, "unaligned_mouse") == 0 ||
+               std::strcmp(mode, "unaligned_mouse2") == 0) {
+        const bool extended = std::strcmp(mode, "unaligned_mouse2") == 0;
+        const MouseFormatFixture format(extended);
+        check(device->SetDataFormat(&format.format) == DI_OK && device->Acquire() == DI_OK,
+              "standard format acquires Raw Input");
+        RAWMOUSE report{};
+        report.lLastX = 7;
+        report.lLastY = -9;
+        report.usButtonFlags = RI_MOUSE_WHEEL | RI_MOUSE_LEFT_BUTTON_DOWN |
+                               RI_MOUSE_BUTTON_5_DOWN;
+        report.usButtonData = 120;
+        rawmouse::AccumulateMouse(report);
+        alignas(DIMOUSESTATE2) BYTE output[sizeof(DIMOUSESTATE2) + 2];
+        std::memset(output, 0x5a, sizeof(output));
+        const DWORD size = extended ? 20u : 16u;
+        check(device->GetDeviceState(size, output + 1) == DI_OK && inner.stateCalls == 0,
+              "Raw read accepts byte-aligned storage for the requested format");
+        const BYTE expected[] = {7, 0, 0, 0, 0xf7, 0xff, 0xff, 0xff, 120, 0, 0, 0,
+                                 0x80, 0, 0, 0, 0x80, 0, 0, 0};
+        check(std::memcmp(output + 1, expected, size) == 0,
+              "exact axis and button bytes in DirectInput state");
+        check(output[0] == 0x5a && output[size+1] == 0x5a,
+              "unaligned read preserves both guard bytes");
+    } else if (std::strcmp(mode, "refused_registration") == 0 ||
+               std::strcmp(mode, "refused_registration_no_fallback") == 0) {
+        const bool fallback = std::strcmp(mode, "refused_registration") == 0;
+        mif::Settings settings;
+        settings.safeFallback = fallback;
+        mif::PublishSettings(settings);
+        check(device->SetDataFormat(&fixture.format) == DI_OK, "standard format accepted");
+        fake::rawQueryFailure = true;
+        inner.acquireResult = DIERR_OTHERAPPHASPRIO;
+        check(device->Acquire() == (fallback ? DIERR_OTHERAPPHASPRIO : DIERR_INPUTLOST),
+              "unverified registration cannot report successful Raw acquisition");
+        check(inner.acquireCalls == (fallback ? 1u : 0u),
+              "fallback returns one native Acquire result and is controlled by SafeFallback");
+        check(rawmouse::g_receivingMask.load() == 0,
+              "unverified registration leaves no Raw receiving slot");
+        fake::rawQueryFailure = false;
+        if (!fallback) {
+            check(device->Acquire() == DI_OK && inner.acquireCalls == 0,
+                  "a fresh verified registration recovers an inactive candidate");
+        }
     } else if (std::strcmp(mode, "fallback_disabled") == 0) {
         mif::Settings settings;
         settings.safeFallback = false;
@@ -213,7 +274,13 @@ int main(int argc, char **argv) {
         fixture.objects[0].dwOfs = 4;
         check(device->SetDataFormat(&fixture.format) == DIERR_UNSUPPORTED,
               "safe fallback toggle rejects unsupported custom layout");
-    } else if (std::strcmp(mode, "slots") == 0) {
+    } else if (!std::strcmp(mode,"capture_loss_camera")) {
+        check(device->SetDataFormat(&fixture.format)==DI_OK&&device->Acquire()==DI_OK,"acquire before terminal capture failure");
+        rawmouse::g_captureFault=true;
+        DIMOUSESTATE sample{};
+        check(device->GetDeviceState(sizeof(sample),&sample)==DIERR_INPUTLOST,"disabled native fallback preserves input-lost HRESULT");
+        check(mif::CurrentSensitivityState()==mif::SensitivityState::Suspended,"terminal Raw loss suspends camera independently of native fallback policy");
+    } else if (std::strcmp(mode, "slots") == 0 || !std::strcmp(mode,"slots_camera")) {
         std::vector<RawMouseDevice *> devices;
         for (int i = 0; i < 12; ++i)
             devices.push_back(new RawMouseDevice(&inner, false));
@@ -223,6 +290,8 @@ int main(int argc, char **argv) {
             d->Release();
         }
         check(inner.acquireCalls >= 5, "slot exhaustion uses original device");
+        if(!std::strcmp(mode,"slots_camera"))check(mif::CurrentSensitivityState()==mif::SensitivityState::Suspended,
+            "capacity fallback announces the known native path to the camera owner");
     } else if (std::strcmp(mode, "proxy_threads") == 0) {
         device->SetDataFormat(&fixture.format);
         device->Acquire();

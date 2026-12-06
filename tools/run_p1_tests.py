@@ -11,7 +11,7 @@ programs={
 'logger':(['tests/p1/logger_tests.cpp','src/logger.cpp'],[None]),
 'logger_sink':(['tests/p1/logger_sink_tests.cpp','src/logger.cpp','src/logger_windows.cpp','src/sensitivity_fix.cpp',*common],['disabled','unwritable','thread_failure','version_export','missing_version_export']),
 'runtime':(['tests/p1/runtime_tests.cpp','src/config.cpp','src/runtime.cpp',*common],[None]),
-'bootstrap':(['tests/p1/bootstrap_tests.cpp','tests/p1/proxy_boundary_stub.cpp','src/hooks.cpp','src/thread_freeze.cpp','src/config.cpp','src/runtime.cpp','src/logger.cpp','src/dpi_awareness.cpp','src/sensitivity_fix.cpp',*common],['pin_failure','bootstrap_thread_failure','disabled','load_failure','export_failure','enable_failure','freeze_timeout','late_creation_failure','raw_failure_preserves_real_device'])}
+'bootstrap':(['tests/p1/bootstrap_tests.cpp','tests/p1/proxy_boundary_stub.cpp','src/hooks.cpp','src/thread_freeze.cpp','src/config.cpp','src/runtime.cpp','src/logger.cpp','src/dpi_awareness.cpp','src/sensitivity_fix.cpp',*common],['pin_failure','bootstrap_thread_failure','disabled','load_failure','export_failure','enable_failure','freeze_timeout','late_creation_failure','raw_failure_preserves_real_device','raw_failure_camera','shared_target_ansi_first','shared_target_wide_first','same_factory_identity','shared_target_other_receiver','unverified_factory_image','retained_factory_image'])}
 results=[]
 for name,(sources,cases) in programs.items():
  out=base/name;out.mkdir(exist_ok=True);exe=out/(name+'.exe' if a.compiler=='cl' else name)

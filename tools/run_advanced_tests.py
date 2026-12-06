@@ -2,7 +2,7 @@
 import pathlib,subprocess,sys,json
 r=pathlib.Path(__file__).resolve().parents[1];o=r/'build/advanced-tests';o.mkdir(parents=True,exist_ok=True)
 common=['src/raw_startup.cpp','src/logger.cpp','tests/support/windows_sync.cpp','src/device_manager.cpp','src/raw_buffer.cpp','src/cursor_fix.cpp','src/dpi_awareness.cpp','src/sensitivity_fix.cpp']
-b=subprocess.run(['g++','-DMIF_HOST_TESTING=1','-std=c++17','-O2','-Wall','-Wextra','-Wpedantic','-Werror','-pthread','-Isrc','-Itests/support','tests/unit/advanced_input_tests.cpp',*common,'-o',str(o/'advanced')],cwd=r,capture_output=True,text=True);print(b.stdout+b.stderr,end='');b.check_returncode()
+b=subprocess.run(['g++','-DMIF_HOST_TESTING=1','-std=c++17','-O2','-Wall','-Wextra','-Wpedantic','-Werror','-pthread','-Isrc','-Itests/support/parked_writer','-Itests/support','tests/unit/advanced_input_tests.cpp','src/logger_windows.cpp',*common,'-o',str(o/'advanced')],cwd=r,capture_output=True,text=True);print(b.stdout+b.stderr,end='');b.check_returncode()
 subprocess.run(['g++','-DMIF_HOST_TESTING=1','-std=c++17','-O2','-Wall','-Wextra','-Wpedantic','-Werror','-pthread','-Isrc','-Itests/support','tests/unit/camera_probe_tests.cpp','src/config.cpp','src/logger.cpp','tests/support/windows_sync.cpp','-o',str(o/'camera-probe')],cwd=r,check=True)
 subprocess.run([str(o/'camera-probe')],cwd=r,check=True)
 subprocess.run(['g++','-std=c++17','-O2','-Wall','-Wextra','-Wpedantic','-Werror','-pthread','-Isrc','-Itests/support','tests/unit/clock_timing_tests.cpp','src/clock.cpp','-o',str(o/'clock-timing')],cwd=r,check=True)

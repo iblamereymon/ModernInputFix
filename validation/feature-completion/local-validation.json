@@ -1,0 +1,73 @@
+{
+  "historical_record": true,
+  "current_evidence": "final-validation.json",
+  "implementation_commit": "a005d80376df2f914b6e7263ade22f7cd687ec92",
+  "platform": "Linux x86_64; Win32 boundaries controlled; not native Windows",
+  "ctest": {
+    "tests": "22",
+    "failures": "0",
+    "skipped": "1",
+    "command": "ctest --test-dir build/host --output-on-failure --output-junit results.xml"
+  },
+  "sanitizers": {
+    "address_undefined": {
+      "camera_cases": 15,
+      "raw_cases": 22,
+      "diagnostic_invocations": 58,
+      "result": "PASS"
+    },
+    "thread": {
+      "programs": [
+        "raw_input_notification",
+        "raw_input_concurrency",
+        "mouse_notification"
+      ],
+      "result": "PASS",
+      "command": "python3 tools/run_integrity_tests.py --sanitize thread"
+    }
+  },
+  "x87": {
+    "status": "SKIP",
+    "reason": "ELF32 execution ENOEXEC; no QEMU in local host",
+    "generated_cases": 1000,
+    "not_windows_validation": true
+  },
+  "preservation": {
+    "skills": 15,
+    "unchanged_from_baseline": [
+      "AGENTS.md",
+      ".agents",
+      "vendor",
+      "baseline",
+      "licenses",
+      "LICENSE",
+      "CREDITS.md",
+      "THIRD_PARTY_NOTICES.md"
+    ]
+  },
+  "logs_sha256": {
+    "build/feature-completion/final-ctest.log": "8755317d5e37c1e10d8b2e1052028674baf13be5c96379f3f0530edb08ec24c3",
+    "build/feature-completion/review-camera-asan.log": "1fe63c231e4133dad833d81d98e08507bb55109d7d6d18808296bbeaacf57a72",
+    "build/feature-completion/review-raw-asan.log": "824d9a35df74d982594ddce43298583adbbd749b9e9cc1f0f5f890cf1e05fb63",
+    "build/feature-completion/review-diagnostics-asan.log": "cafc256e2f37c5e83949d88ccd03451ba19a4d244c5b57fbd8a574cbad1fab82",
+    "build/feature-completion/tsan.log": "60759da1d487f5494e4342da6fbf9e5b4275f20dfc649ada26c560388969a436",
+    "build/feature-completion/review-camera-red.log": "61204d675c31c96cbd29a4539b17bbeffa2046627899a89c8a8f6fbf815ea92c",
+    "build/feature-completion/review-raw-red.log": "9dd29cb9677a0e69785fbf5149b3da736656bd69ec35ed6d69ba845e15ad67c6",
+    "build/feature-completion/review-state-host-red.log": "9822775877cc3bbbe1f5d2ca49075d116c83acb4972f641f73b137d4d68413df"
+  },
+  "native_ci": {
+    "run_id": 47521574000,
+    "status_at_recording": "IN PROGRESS; see final CI report"
+  },
+  "additional_native_diagnosis": {
+    "sdk_run": 47522287475,
+    "finding": "DEVNOTIFY accepted but omitted in query; INPUTSINK HWND identity visible",
+    "fix_commit": "d1bb1a4",
+    "targeted_raw_normal_and_asan_ubsan_cases": 23,
+    "thread_sanitizer_programs": 3,
+    "feature_scenarios": 61,
+    "result": "PASS",
+    "full_ci_run": 47522679296,
+    "full_ci_status_at_recording": "IN PROGRESS"
+  }
+}

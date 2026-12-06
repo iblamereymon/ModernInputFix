@@ -2,15 +2,21 @@
 #include <cstdlib>
 #include "directinput_device_stub.h"
 #include "mouse_format_fixture.h"
+#include "raw_capture_fixture.h"
 #include "../../src/raw_input.cpp"
 #ifndef MIF_MOUSE_SOURCE_PATH
 #define MIF_MOUSE_SOURCE_PATH "../../src/mouse_device.cpp"
 #endif
 #include MIF_MOUSE_SOURCE_PATH
-namespace inputclock { void Initialize() {} LONGLONG MicrosSince(LONGLONG,LONGLONG* now){*now=1;return 0;} }
+namespace inputclock {
+void Initialize() {}
+LONGLONG MicrosSince(LONGLONG,LONGLONG* now) { *now=1;return 0; }
+LONGLONG MicrosBetween(LONGLONG start,LONGLONG end) noexcept { return end-start; }
+}
 namespace legacy { HWND TargetWindow(){return nullptr;} void SetTargetWindow(HWND){} void TrackCursor(){} void PostButtons(USHORT,LONG){} void RefreshTargetMetrics(){} void ResetInputState(){} }
 static void require(bool ok,const char* why){if(!ok){std::fprintf(stderr,"FAIL: %s\n",why);std::exit(1);}}
 int main(){
+ mif_test::EnsureRawCapture();
  rawmouse::g_foreground=true;fake::foregroundProcessId=1;rawmouse::g_lastForegroundCheckTicks=1;
  TestDirectInput inner;auto* proxy=new RawMouseDevice(&inner,false);
  HANDLE event=CreateEventW(nullptr,TRUE,FALSE,nullptr);

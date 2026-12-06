@@ -25,7 +25,7 @@ ULONGLONG FractionMicros(ULONGLONG remainder,ULONGLONG frequency) {
     }
     return quotient;
 }
-LONGLONG DurationMicros(LONGLONG start,LONGLONG end,LONGLONG frequency) {
+LONGLONG DurationMicros(LONGLONG start,LONGLONG end,LONGLONG frequency) noexcept {
     const bool negative=end<start;
     // Unsigned subtraction also represents differences exceeding LLONG_MAX.
     const auto elapsed=negative?static_cast<ULONGLONG>(start)-static_cast<ULONGLONG>(end):
@@ -68,6 +68,12 @@ LONGLONG MicrosSince(LONGLONG ticks, LONGLONG* now) {
     // Acquisition does not convert the system uptime to a discarded duration.
     if(!ticks)return 0;
     return DurationMicros(ticks,counter.QuadPart,frequency);
+}
+
+LONGLONG MicrosBetween(LONGLONG start,LONGLONG end) noexcept {
+    if(!start||!end||end<start)return -1;
+    const auto frequency=g_ticksPerSecond.load(std::memory_order_acquire);
+    return frequency>0?DurationMicros(start,end,frequency):-1;
 }
 
 } // namespace inputclock

@@ -4,10 +4,16 @@ on:
     branches: ['**']
   pull_request:
   workflow_dispatch:
+    inputs:
+      probe_only:
+        description: 'Observe native SDK contracts without repeating product builds'
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
   source-tests:
+    if: github.event.inputs.probe_only != 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
@@ -15,29 +21,15 @@ jobs:
         run: cmake -S . -B build/host -DMIF_BUILD_ASI=OFF -DMIF_BUILD_HOST_TESTS=ON
       - name: Execute portable CTest suites
         run: ctest --test-dir build/host --output-on-failure --output-junit results.xml
-      - run: python3 tools/run_tests.py
-      - run: python3 tools/run_p1_tests.py
-      - run: python3 tools/run_feature_tests.py
-      - run: python3 tools/run_critical_tests.py
-      - run: python3 tools/run_performance_tests.py
-      - run: python3 tools/run_advanced_tests.py
-      - run: python3 tools/run_070_tests.py
-      - run: python3 tools/run_080_tests.py
-      - name: Execute x87 fragments or record unsupported host
+      - name: Record x87 execution from CTest
         run: |
-          x87_status=0
-          python3 tools/run_x87_tests.py || x87_status=$?
-          if [ "$x87_status" -ne 0 ] && [ "$x87_status" -ne 77 ]; then exit "$x87_status"; fi
           python3 -c 'import json; d=json.load(open("build/x87-execution/results.json")); print("::notice title=x87 execution::"+d["status"]+"; "+d["execution"]+"; cases="+str(d["cases"]))'
-      - run: python3 tools/run_integrity_tests.py
-      - run: python3 tools/verify_integrity_mutations.py
-      - run: python3 tools/verify_p1_regressions.py
-      - run: python3 tools/verify_continuation_regressions.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: synthetic-results
           path: |
+            build/feature-completion/**/results.json
             build/010/**/results.json
             build/090/camera/results.json
             build/streams090/results.json
@@ -57,21 +49,66 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        configuration: [Debug, Release]
+        configuration: ${{ github.event.inputs.probe_only == 'true' && fromJSON('["Release"]') || fromJSON('["Debug","Release"]') }}
     steps:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0 # immutable 0.8/0.9 benchmark sources
       - uses: microsoft/setup-msbuild@v2
+      - name: Observe native SDK contracts
+        shell: cmd
+        run: |
+          for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\Common7\Tools\VsDevCmd.bat" -arch=x86 -host_arch=x64
+          python tools\run_native_contract_probe.py
+          if errorlevel 1 exit /b 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-sdk-contract-${{ matrix.configuration }}
+          path: build/feature-completion/native-contract/
+      - name: Compare baseline and candidate with MSVC Release x86
+        if: matrix.configuration == 'Release' && github.event.inputs.probe_only != 'true'
+        shell: cmd
+        run: |
+          for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\Common7\Tools\VsDevCmd.bat" -arch=x86 -host_arch=x64
+          python tools\run_feature_completion_benchmarks.py --build-dir build/feature-completion/bench/native > build\run_feature_completion_benchmarks-msvc.log 2>&1
+          if errorlevel 1 exit /b 1
+      - name: Record feature completion benchmark metadata
+        if: matrix.configuration == 'Release' && github.event.inputs.probe_only != 'true'
+        shell: pwsh
+        run: python tools/publish_feature_completion_benchmark_evidence.py --section metadata
+      - name: Record feature completion benchmark event
+        if: matrix.configuration == 'Release' && github.event.inputs.probe_only != 'true'
+        shell: pwsh
+        run: python tools/publish_feature_completion_benchmark_evidence.py --section event
+      - name: Record feature completion benchmark individual_burst
+        if: matrix.configuration == 'Release' && github.event.inputs.probe_only != 'true'
+        shell: pwsh
+        run: python tools/publish_feature_completion_benchmark_evidence.py --section individual_burst
+      - name: Record feature completion benchmark buffered_burst
+        if: matrix.configuration == 'Release' && github.event.inputs.probe_only != 'true'
+        shell: pwsh
+        run: python tools/publish_feature_completion_benchmark_evidence.py --section buffered_burst
+      - name: Record feature completion benchmark contended
+        if: matrix.configuration == 'Release' && github.event.inputs.probe_only != 'true'
+        shell: pwsh
+        run: python tools/publish_feature_completion_benchmark_evidence.py --section contended
+      - name: Record feature completion benchmark camera
+        if: matrix.configuration == 'Release' && github.event.inputs.probe_only != 'true'
+        shell: pwsh
+        run: python tools/publish_feature_completion_benchmark_evidence.py --section camera
       - name: Verify immutable baseline
+        if: github.event.inputs.probe_only != 'true'
         run: python tools/verify_baseline.py
       - name: Compile untouched ZIP reference
+        if: github.event.inputs.probe_only != 'true'
         shell: pwsh
         run: |
           Expand-Archive baseline/upstream-v1.0.7.zip build/reference
           msbuild build/reference/sa-high-polling-rate-fix-main/HighPollingRateFix.sln /t:Rebuild /p:Configuration=${{ matrix.configuration }} /p:Platform=Win32 /bl:build/baseline-${{ matrix.configuration }}.binlog
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Compile development tree and analyze own C++
+        if: github.event.inputs.probe_only != 'true'
         shell: pwsh
         run: |
           msbuild HighPollingRateFix.sln /t:Rebuild /p:Configuration=${{ matrix.configuration }} /p:Platform=Win32 /p:RunCodeAnalysis=true /bl:build/development-${{ matrix.configuration }}.binlog | Tee-Object build/development-${{ matrix.configuration }}.log
@@ -80,6 +117,7 @@ jobs:
             exit 1
           }
       - name: Build with CMake and inspect PE32
+        if: github.event.inputs.probe_only != 'true'
         shell: pwsh
         run: |
           cmake -S . -B build/cmake -A Win32 -DMIF_BUILD_NATIVE_TESTS=ON
@@ -91,12 +129,14 @@ jobs:
           python tests/tooling/test_verify_pe.py build/cmake/${{ matrix.configuration }}/ModernInputFix.asi
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Run native CTest with x86 MSVC
+        if: github.event.inputs.probe_only != 'true'
         shell: cmd
         run: |
           for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\Common7\Tools\VsDevCmd.bat" -arch=x86 -host_arch=x64
           ctest --test-dir build/cmake -C ${{ matrix.configuration }} --output-on-failure --output-junit native-results.xml > build\native-ctest.log 2>&1
           if errorlevel 1 exit /b 1
       - name: Run source harness with x86 MSVC
+        if: github.event.inputs.probe_only != 'true'
         shell: cmd
         run: |
           for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\Common7\Tools\VsDevCmd.bat" -arch=x86 -host_arch=x64
@@ -116,33 +156,14 @@ jobs:
           if errorlevel 1 exit /b 1
           python tools\run_010_input_tests.py --compiler cl > build\run_010_input_tests-msvc.log 2>&1
           if errorlevel 1 exit /b 1
-      - name: Compare three versions with MSVC Release x86
-        if: matrix.configuration == 'Release'
-        shell: cmd
-        run: |
-          for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\Common7\Tools\VsDevCmd.bat" -arch=x86 -host_arch=x64
-          python tools\run_010_benchmarks.py --compiler cl --platform native-clock-locks > build\run_010_benchmarks-msvc.log 2>&1
+          python tools\run_feature_completion_raw_tests.py --compiler cl > build\run_feature_completion_raw_tests-msvc.log 2>&1
           if errorlevel 1 exit /b 1
-          python tools\run_010_camera_comparison.py > build\run_010_camera_comparison-msvc.log 2>&1
+          python tools\run_feature_completion_camera_tests.py --compiler cl > build\run_feature_completion_camera_tests-msvc.log 2>&1
           if errorlevel 1 exit /b 1
-      - name: Record benchmark 0.8.0-dev
-        if: matrix.configuration == 'Release'
-        shell: pwsh
-        run: python tools/publish_010_benchmark_evidence.py --section 0.8.0-dev
-      - name: Record benchmark 0.9.0-dev
-        if: matrix.configuration == 'Release'
-        shell: pwsh
-        run: python tools/publish_010_benchmark_evidence.py --section 0.9.0-dev
-      - name: Record benchmark 0.10.0-dev
-        if: matrix.configuration == 'Release'
-        shell: pwsh
-        run: python tools/publish_010_benchmark_evidence.py --section 0.10.0-dev
-      - name: Record benchmark metadata
-        if: matrix.configuration == 'Release'
-        shell: pwsh
-        run: python tools/publish_010_benchmark_evidence.py --section metadata
+          python tools\run_feature_completion_diagnostics_tests.py --compiler cl > build\run_feature_completion_diagnostics_tests-msvc.log 2>&1
+          if errorlevel 1 exit /b 1
       - name: Publish harness failure diagnostics
-        if: failure()
+        if: (failure()) && github.event.inputs.probe_only != 'true'
         shell: pwsh
         run: |
           if (Test-Path build/p1-tests/results.json) {
@@ -155,9 +176,24 @@ jobs:
             Get-Content $_.FullName | Select-String "\b(error|warning) [A-Z]+[0-9]+\b|fatal error|^FAIL:|^ERROR:|Assertion|Traceback|: exit (-|[1-9])" | Select-Object -Last 8 | ForEach-Object { Write-Output "::error::$($_.Line)" }
           }
           if (Test-Path build/native-ctest.log) {
-            Get-Content build/native-ctest.log | Select-String "FAIL|error|Exception|Assertion|Traceback" | Select-Object -Last 5 | ForEach-Object { Write-Output "::error::$($_.Line)" }
+            $lines = Get-Content build/native-ctest.log | Select-String "error [A-Z]+[0-9]+|fatal error|^FAIL:|Assertion|Traceback|PIPELINE |NATIVE_DIAGNOSTIC |BLOCKED:|::notice title=Actual ASI" | Select-Object -First 18
+            $message = ($lines.Line -join '%0A')
+            if ($message.Length -gt 3800) { $message = $message.Substring(0,3800) }
+            Write-Output "::error title=Native CTest details::$message"
+          }
+          $pipelineResults = "build/feature-completion/native-pipeline-${{ matrix.configuration }}/results.json"
+          if ((Test-Path $pipelineResults) -and ((Get-Content $pipelineResults -Raw | ConvertFrom-Json).status -eq 'FAIL')) {
+            Get-ChildItem build/feature-completion -Filter ModernInputFix.log -Recurse | Select-Object -First 3 | ForEach-Object {
+              $message = ((Get-Content $_.FullName | Select-Object -First 28) -join '%0A')
+              if ($message.Length -gt 3800) { $message = $message.Substring(0,3800) }
+              Write-Output "::error title=ASI diagnostic::$message"
+            }
+          }
+          Get-ChildItem build/feature-completion -Filter build.log -Recurse | ForEach-Object {
+            Get-Content $_.FullName | Select-String "error [A-Z]+[0-9]+|fatal error" | Select-Object -First 8 | ForEach-Object { Write-Output "::error::$($_.Line)" }
           }
       - name: Package and verify native distribution
+        if: github.event.inputs.probe_only != 'true'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -168,33 +204,53 @@ jobs:
           python tools/verify_pe.py "$stage/ModernInputFix.asi" | Set-Content "$stage/PE_REPORT.json"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $pe = Get-Content "$stage/PE_REPORT.json" -Raw | ConvertFrom-Json
-          if (($pe.file_version -join '.') -ne '0.10.0.0') { throw 'Unexpected plugin version' }
+          if (($pe.file_version -join '.') -ne '0.11.0.0') { throw 'Unexpected plugin version' }
           Copy-Item README.md,CHANGELOG.md,NATIVE_VALIDATION.md,FINAL_REVIEW_PT-BR.md $stage
           New-Item "$stage/docs" -ItemType Directory -Force | Out-Null
           Copy-Item docs/REPORT_0_10_0.md,docs/MANUAL_SAMP_0_10_0.md,docs/CONFIGURATION.md,docs/ARCHITECTURE.md,docs/CAMERA_PATHS_0_9_0.md,docs/REFERENCES_0_9_0.md "$stage/docs"
-          Copy-Item CAMERA_ENGINE.md,BENCHMARKS.md,TECHNICAL_REFERENCES.md $stage
+          Copy-Item CAMERA_ENGINE.md,BENCHMARKS.md,TECHNICAL_REFERENCES.md,AUDIT_REPORT.md,FEATURE_COMPLETION_MATRIX.md $stage
+          Copy-Item docs/MANUAL_SAMP_FEATURE_COMPLETION.md,docs/BENCHMARK_FEATURE_COMPLETION.md "$stage/docs"
           Copy-Item vendor/minhook/LICENSE.txt "$stage/licenses/MinHook-LICENSE.txt"
           New-Item "$stage/docs/superpowers/plans" -ItemType Directory -Force | Out-Null
           Copy-Item docs/superpowers/plans/2026-12-03-010-plan.md,docs/superpowers/plans/2026-12-03-010-design.md "$stage/docs/superpowers/plans"
-          foreach ($required in @('ModernInputFix.asi', 'ModernInputFix.ini', 'ModernInputFix.testing.ini', 'README.md', 'CHANGELOG.md', 'LICENSE', 'CREDITS.md', 'THIRD_PARTY_NOTICES.md', 'licenses/MinHook-LICENSE.txt', 'licenses/toolchain/GCC-runtime-copyright.txt', 'licenses/toolchain/GPL-3.txt', 'licenses/toolchain/MinGW-w64-copyright.txt', 'docs/REPORT_0_10_0.md', 'docs/MANUAL_SAMP_0_10_0.md')) {
+          foreach ($required in @('ModernInputFix.asi', 'ModernInputFix.ini', 'ModernInputFix.testing.ini', 'README.md', 'CHANGELOG.md', 'LICENSE', 'CREDITS.md', 'THIRD_PARTY_NOTICES.md', 'licenses/MinHook-LICENSE.txt', 'licenses/toolchain/GCC-runtime-copyright.txt', 'licenses/toolchain/GPL-3.txt', 'licenses/toolchain/MinGW-w64-copyright.txt', 'docs/REPORT_0_10_0.md', 'docs/MANUAL_SAMP_0_10_0.md', 'AUDIT_REPORT.md', 'FEATURE_COMPLETION_MATRIX.md', 'docs/MANUAL_SAMP_FEATURE_COMPLETION.md', 'docs/BENCHMARK_FEATURE_COMPLETION.md')) {
             if (-not (Test-Path (Join-Path $stage $required))) { throw "Missing distribution member $required" }
           }
+          $pipeline = Get-Content "build/feature-completion/native-pipeline-$config/results.json" -Raw | ConvertFrom-Json
+          if ($pipeline.asi_sha256 -ne $pe.sha256) { throw 'Pipeline tested a different ASI' }
+          foreach ($case in $pipeline.cases) {
+            Write-Output "::notice title=Actual ASI pipeline::$config $($case | ConvertTo-Json -Compress -Depth 8)"
+          }
           $provenance = [ordered]@{
-            version = '0.10.0-dev'; configuration = $config; architecture = 'x86'
+            version = '0.11.0-dev'; configuration = $config; architecture = 'x86'
             compiler = 'MSVC'; commit = '${{ github.sha }}'; run = '${{ github.run_id }}'
-            native_smokes = 'CTest passed'; game_validation = 'NOT RUN'
+            native_smokes = 'See validation/native-results.xml and per-smoke JSON'; pipeline_status = $pipeline.status; game_validation = 'NOT RUN'
             asi_sha256 = $pe.sha256
           }
           $provenance | ConvertTo-Json | Set-Content "$stage/BUILD_PROVENANCE.json"
-          Add-Content "$stage/docs/REPORT_0_10_0.md" "`n## Evidência do runner deste pacote`nConfiguração $config; commit ${{ github.sha }}; execução ${{ github.run_id }}. Build MSVC/CMake Win32, PE/adversarial, quatro CTests nativos e todos os harnesses configurados passaram antes do empacotamento. GTA/SA-MP/open.mp: NOT RUN. Hashes finais em SHA256SUMS e proveniência deste pacote. Conclusão dos outros jobs deve ser consultada na execução do CI."
+          Add-Content "$stage/AUDIT_REPORT.md" "`n## Evidência do runner deste pacote`nConfiguração $config; commit ${{ github.sha }}; execução ${{ github.run_id }}. Build MSVC/CMake Win32, PE/adversarial, CTest e harnesses concluíram antes do empacotamento; skips e resultados específicos constam dos JSON/XML abaixo. GTA/SA-MP/open.mp: NOT RUN. Hashes finais em SHA256SUMS e proveniência deste pacote. Conclusão dos outros jobs deve ser consultada na execução do CI."
 
+          New-Item "$stage/validation" -ItemType Directory -Force | Out-Null
+          Copy-Item "build/feature-completion/native-pipeline-$config/results.json" "$stage/validation/NATIVE_PIPELINE.json"
+          Copy-Item "build/010/native-camera-$config/results.json" "$stage/validation/NATIVE_CAMERA.json"
+          Copy-Item build/cmake/native-results.xml "$stage/validation/native-results.xml"
+          if ($config -eq 'Release') {
+            New-Item "$stage/validation/benchmark" -ItemType Directory -Force | Out-Null
+            Copy-Item build/feature-completion/bench/native/*.csv,build/feature-completion/bench/native/*.json "$stage/validation/benchmark"
+          }
+          Add-Content "$stage/AUDIT_REPORT.md" "`nResultados efetivos: validation/NATIVE_PIPELINE.json, validation/NATIVE_CAMERA.json, validation/native-results.xml. Exit 77 significa qualificação parcial, nunca aprovação integral. Release inclui benchmark; Debug não repete campanha Release."
+          $matrix = Get-Content "$stage/FEATURE_COMPLETION_MATRIX.md" -Raw
+          $matrix = $matrix.Replace('Aguardando checks do commit','Checks deste job aprovados; ver JSON/XML')
+          $matrix = $matrix.Replace('Implementada no escopo; qualificação em andamento','IMPLEMENTATION COMPLETE — IN-GAME VALIDATION PENDING (escopo descrito)')
+          $matrix += "`n## Evidência do pacote`nCommit ${{ github.sha }}, execução ${{ github.run_id }}, configuração $config. Checks deste job passaram antes desta geração. Pipeline: $($pipeline.status). Resultados/limites: validation/*.json e native-results.xml. A aprovação global dos quatro jobs deve ser conferida na execução; hardware/jogo permanecem NOT RUN."
+          Set-Content "$stage/FEATURE_COMPLETION_MATRIX.md" $matrix
           $checksums = Get-ChildItem $stage -File -Recurse | Sort-Object FullName | ForEach-Object {
             $relative = [IO.Path]::GetRelativePath((Resolve-Path $stage).Path, $_.FullName).Replace('\', '/')
             '{0}  {1}' -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant(), $relative
           }
           $checksums | Set-Content "$stage/SHA256SUMS"
           New-Item build/dist -ItemType Directory -Force | Out-Null
-          $archive = "build/dist/ModernInputFix-0.10.0-dev-$config-x86.zip"
+          $archive = "build/dist/ModernInputFix-0.11.0-dev-$config-x86.zip"
           Compress-Archive "$stage/*" $archive -Force
           $verify = "build/verify-$config"
           Expand-Archive $archive $verify -Force
@@ -205,7 +261,7 @@ jobs:
           }
           $hash = (Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  $([IO.Path]::GetFileName($archive))" | Set-Content "$archive.sha256"
-          Write-Output "::notice title=Verified native package::$config PE32 i386 version 0.10.0.0; ASI SHA256 $($pe.sha256); ZIP SHA256 $hash; all package member hashes matched"
+          Write-Output "::notice title=Verified native package::$config PE32 i386 version 0.11.0.0; ASI SHA256 $($pe.sha256); ZIP SHA256 $hash; all package member hashes matched"
           $camera = Get-Content "build/010/native-camera-$config/results.json" -Raw | ConvertFrom-Json
           $cases = @($camera.results | Where-Object { $_.command.Count -eq 2 } | ForEach-Object { @{case=$_.command[-1]; exit_code=$_.exit_code} })
           Write-Output "::notice title=Native camera cases::$config $($cases | ConvertTo-Json -Compress)"
@@ -219,12 +275,13 @@ jobs:
           $nativeCases = @($nativeResults.SelectNodes('//testcase') | ForEach-Object { @{name=$_.name; status=$_.status; failures=$_.SelectNodes('failure').Count} })
           Write-Output "::notice title=Native CTest::$config $($nativeCases | ConvertTo-Json -Compress)"
       - uses: actions/upload-artifact@v4
+        if: github.event.inputs.probe_only != 'true'
         with:
           name: ModernInputFix-MSVC-${{ matrix.configuration }}-x86
           if-no-files-found: error
           path: build/dist/*
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: (always()) && github.event.inputs.probe_only != 'true'
         with:
           name: baseline-${{ matrix.configuration }}-Win32
           path: |
@@ -237,6 +294,11 @@ jobs:
             build/benchmark010/cl-native-clock-locks/*.json
             build/benchmark010/cl-native-clock-locks/*.log
             build/cmake/${{ matrix.configuration }}/ModernInputFix.asi
+            build/feature-completion/**/results.json
+            build/feature-completion/bench/native/*.csv
+            build/feature-completion/bench/native/*.json
+            build/feature-completion/bench/native/logs/*
+            build/feature-completion/native-pipeline-*/**/*.log
             build/010/camera-comparison/**/*.json
             build/010/camera-comparison/**/*.log
             build/010/native-camera-*/results.json
@@ -252,6 +314,7 @@ jobs:
             build/integrity-mutations/results.json
             build/continuation-mutations/results.json
   mingw-release:
+    if: github.event.inputs.probe_only != 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6

@@ -4,7 +4,6 @@
 #include <cstdint>
 #include <cstring>
 #include "raw_input.h"
-#include "config.h"
 #include "logger.h"
 namespace mif {
 // Observational read-only snapshots at DirectInput delivery, not post-camera hooks.
@@ -49,16 +48,23 @@ inline std::size_t DrainCameraTraces(CameraTrace* output,std::size_t capacity) n
     cameraTraceHead=(cameraTraceHead+n)%cameraTraces.size();cameraTraceCount-=n;
     ReleaseSRWLockExclusive(&cameraTraceLock);return n;
 }
+inline void CaptureCameraTrace(unsigned consumer,const MouseSample& sample,CameraRead read,void* context) noexcept {
+    if(!CameraSamplesEnabled())return;
+    CameraTrace trace;LARGE_INTEGER now{};
+    if(!QueryPerformanceCounter(&now)||!ReadCameraState(read,context,trace.camera)){
+        if(CameraSamplesEnabled())Record(Event::CameraProbeFailed);
+        return;
+    }
+    trace.qpc=now.QuadPart;trace.consumer=consumer;trace.x=sample.x;trace.y=sample.y;
+    if(CameraSamplesEnabled())QueueCameraTrace(trace);
+}
 #if defined(_WIN32) && !defined(MIF_HOST_TESTING)
 inline bool NativeCameraRead(std::uintptr_t address,void* data,std::size_t bytes,void*) noexcept {
     SIZE_T copied=0;
     return ReadProcessMemory(GetCurrentProcess(),reinterpret_cast<const void*>(address),data,bytes,&copied)&&copied==bytes;
 }
 inline void CaptureCameraTrace(unsigned consumer,const MouseSample& sample) noexcept {
-    if(!ActiveSettings().logCameraSamples||!ActiveSettings().debug)return;
-    CameraTrace trace;LARGE_INTEGER now{};
-    if(!QueryPerformanceCounter(&now)||!ReadCameraState(NativeCameraRead,nullptr,trace.camera)){Record(Event::CameraProbeFailed);return;}
-    trace.qpc=now.QuadPart;trace.consumer=consumer;trace.x=sample.x;trace.y=sample.y;QueueCameraTrace(trace);
+    CaptureCameraTrace(consumer,sample,NativeCameraRead,nullptr);
 }
 #else
 inline void CaptureCameraTrace(unsigned,const MouseSample&) noexcept {}

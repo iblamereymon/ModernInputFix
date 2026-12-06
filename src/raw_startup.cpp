@@ -20,6 +20,7 @@ private: SRWLOCK& lock_;
 bool RawStartup::Start(DWORD(WINAPI* entry)(LPVOID),DWORD timeoutMs) noexcept {
     ExclusiveLock lock(lock_);
     if(state_==InitState::Ready) return true;
+    if(state_==InitState::Stopping) return false;
     if(state_!=InitState::Starting) {
         if(!entry) return false;
         if(worker_) {
@@ -27,7 +28,7 @@ bool RawStartup::Start(DWORD(WINAPI* entry)(LPVOID),DWORD timeoutMs) noexcept {
             if(!CloseHandle(worker_)) { Record(Event::CleanupFailed,GetLastError());return false; }
             worker_=nullptr;
         }
-        if(retriesBlocked_) return false;
+        if(retriesBlocked_ || everReady_) return false;
         state_=InitState::Starting;entry_=entry;
         worker_=reinterpret_cast<HANDLE>(_beginthreadex(nullptr,0,&Run,this,0,nullptr));
         if(!worker_) {
@@ -49,7 +50,17 @@ bool RawStartup::Start(DWORD(WINAPI* entry)(LPVOID),DWORD timeoutMs) noexcept {
 }
 void RawStartup::PublishReady() noexcept {
     ExclusiveLock lock(lock_);
-    if(state_==InitState::Starting) { state_=InitState::Ready;Record(Event::RawReady);WakeAllConditionVariable(&changed_); }
+    if(state_==InitState::Starting) {
+        everReady_=true;state_=InitState::Ready;
+        Record(Event::RawReady);WakeAllConditionVariable(&changed_);
+    }
+}
+void RawStartup::BeginStop() noexcept {
+    ExclusiveLock lock(lock_);
+    if(state_==InitState::Starting || state_==InitState::Ready) {
+        state_=InitState::Stopping;
+        WakeAllConditionVariable(&changed_);
+    }
 }
 void RawStartup::BlockRetries() noexcept {
     ExclusiveLock lock(lock_);retriesBlocked_=true;state_=InitState::Fallback;WakeAllConditionVariable(&changed_);
@@ -64,8 +75,7 @@ unsigned WINAPI RawStartup::Run(LPVOID context) {
         ExclusiveLock lock(self.lock_);
         // A published capture may have active consumers. Recovery needs a
         // coordinated device-path handover; do not silently start a new epoch.
-        if(self.state_==InitState::Ready) self.retriesBlocked_=true;
-        self.state_=self.retriesBlocked_?InitState::Fallback:InitState::Failed;
+        self.state_=(self.everReady_ || self.retriesBlocked_)?InitState::Fallback:InitState::Failed;
         Record(Event::RawStopped,result);WakeAllConditionVariable(&self.changed_);
     }
     return static_cast<unsigned>(result);

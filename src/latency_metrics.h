@@ -3,19 +3,23 @@
 #include <atomic>
 #include <cstdint>
 #include <climits>
+#include <limits>
 namespace mif {
 // Fixed memory, cumulative telemetry. Live snapshots are approximate across fields;
-// quiescent snapshots have exact count/sum/max unless the 32-bit sum saturated.
+// quiescent snapshots have exact count and sum until their respective counters lose units.
 struct LatencySnapshot {
     std::array<unsigned,33> bins{};
     std::uint64_t count=0;
     unsigned sumUs=0,maximumUs=0;
-    bool sumSaturated=false;
+    bool sumSaturated=false,binsSaturated=false;
+    bool MeanAvailable() const noexcept { return count!=0&&!sumSaturated&&!binsSaturated; }
+    bool PercentilesAvailable() const noexcept { return count!=0&&!binsSaturated; }
+    bool Percentile999Available() const noexcept { return count>=1000&&!binsSaturated; }
     unsigned PercentileUpper(unsigned percent) const noexcept {
         return percent>100?0:PercentileUpperPermille(percent*10);
     }
     unsigned PercentileUpperPermille(unsigned permille) const noexcept {
-        if(!count || !permille || permille>1000)return 0;
+        if(!PercentilesAvailable() || !permille || permille>1000)return 0;
         const auto target=(count/1000)*permille+((count%1000)*permille+999)/1000;
         std::uint64_t n=0;
         for(unsigned i=0;i<bins.size();++i){
@@ -25,29 +29,56 @@ struct LatencySnapshot {
         return UINT_MAX;
     }
 };
-class LatencyHistogram {
-    std::array<std::atomic<unsigned>,33> bins_{};
-    std::atomic<unsigned> sum_{0},maximum_{0};
-    static void Add(std::atomic<unsigned>& counter,unsigned amount) noexcept {
-        unsigned old=counter.load(std::memory_order_relaxed);
-        while(old!=UINT_MAX){const unsigned next=amount>UINT_MAX-old?UINT_MAX:old+amount;
-            if(counter.compare_exchange_weak(old,next,std::memory_order_relaxed))break;}
+namespace detail {
+// Returns true only when this add loses units. Exact capacity is representable.
+template<typename Counter>
+bool SaturatingAdd(std::atomic<Counter>& counter,unsigned amount) noexcept {
+    if(!amount)return false;
+    constexpr unsigned capacity=(std::numeric_limits<Counter>::max)();
+    Counter old=counter.load(std::memory_order_relaxed);
+    while(old!=capacity){
+        const bool lost=amount>capacity-old;
+        const auto next=static_cast<Counter>(lost?capacity:old+amount);
+        if(counter.compare_exchange_weak(old,next,std::memory_order_relaxed))return lost;
     }
+    return true;
+}
+template<typename Counter>
+class BasicLatencyHistogram {
+    static constexpr unsigned kBinLoss=1u,kSumLoss=2u;
+    // Explicit initialization also covers default-constructed C++17 atomics.
+    std::array<std::atomic<Counter>,33> bins_{};
+    std::atomic<Counter> sum_{0};
+    std::atomic<unsigned> maximum_{0},loss_{0};
 public:
+    BasicLatencyHistogram() noexcept {
+        for(auto& bin:bins_)std::atomic_init(&bin,Counter{0});
+    }
     void Record(unsigned micros) noexcept {
         unsigned bin=0;
         for(unsigned v=micros;v;v>>=1)++bin;
-        Add(bins_[bin],1);Add(sum_,micros);
+        const unsigned binLoss=SaturatingAdd(bins_[bin],1)?kBinLoss:0;
+        const unsigned sumLoss=SaturatingAdd(sum_,micros)?kSumLoss:0;
+        const unsigned lost=binLoss|sumLoss;
+        if(lost&&(loss_.load(std::memory_order_relaxed)&lost)!=lost)
+            loss_.fetch_or(lost,std::memory_order_relaxed);
         unsigned old=maximum_.load(std::memory_order_relaxed);
         while(old<micros&&!maximum_.compare_exchange_weak(old,micros,std::memory_order_relaxed)){}
     }
     LatencySnapshot Snapshot() const noexcept {
         LatencySnapshot s;
         for(unsigned i=0;i<bins_.size();++i){s.bins[i]=bins_[i].load(std::memory_order_relaxed);s.count+=s.bins[i];}
-        s.sumUs=sum_.load(std::memory_order_relaxed);s.maximumUs=maximum_.load(std::memory_order_relaxed);s.sumSaturated=s.sumUs==UINT_MAX;
+        s.sumUs=sum_.load(std::memory_order_relaxed);
+        s.maximumUs=maximum_.load(std::memory_order_relaxed);
+        const unsigned lost=loss_.load(std::memory_order_relaxed);
+        s.binsSaturated=(lost&kBinLoss)!=0;
+        s.sumSaturated=(lost&kSumLoss)!=0;
         return s;
     }
 };
+} // namespace detail
+using LatencyHistogram=detail::BasicLatencyHistogram<unsigned>;
+static_assert(std::numeric_limits<unsigned>::digits==32&&std::atomic<unsigned>::is_always_lock_free);
 enum class LatencyMetric : unsigned { CaptureProcessing, BufferedDecode, AccumulatorLockWait, OldestInputAge, NewestInputAge, OldestPublicationAge, DirectInputRead, RawBurst, Count };
 inline const char* LatencyName(LatencyMetric m) noexcept {
     switch(m){

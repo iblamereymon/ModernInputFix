@@ -1,3 +1,15 @@
+# 0.11.0-dev — Feature Completion
+
+- Raw Input: registro adiado/verificado, preservação de terceiros, geração de continuidade e stamp antes das cópias de API; ativação propaga falha real.
+- Câmera: rollback incerto permanece Degraded, fronteiras/entrada são verificadas em instalação/revalidação/retirada, restauração seletiva e recuperação autônoma de handover.
+- Ciclo de vida: BeginStop, clip fechado contra requisições tardias, Ready terminal sem restart, proxy com HRESULT nativo único e cópia de layouts desalinhados.
+- Diagnóstico: política efetiva de sink, revogação na falha/capacidade, saturação explícita e endpoint comum de Take após release do lock.
+- Validação: ASI compilado pelo hook/factory SDK, transições adversariais e benchmark before/after MSVC x86; auditoria/matriz/manual nos pacotes.
+- Integração SDK: botões anônimos dos formatos padrão agora ativam Raw; confirmação distingue flags solicitadas e observadas, preservando mudanças observáveis posteriores.
+- Conflito confirmado após registro invalida a reivindicação pendente antes da limpeza, preservando o registro de terceiros.
+- Câmera suspende em perda terminal, inclusive sem fallback, e em falhas que retornam dispositivo nativo.
+- Sem mudança de schema/dependências; perfil conservador preservado. Validação real no jogo/hardware permanece pendente.
+
 # 0.10.0-dev — 2026-12-03
 
 - Revalida ownership, opcode, fluxo e coeficientes dos cinco pontos de câmera antes do cache; retira somente o ponto incompatível ou numericamente inválido.

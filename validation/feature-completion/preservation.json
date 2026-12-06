@@ -1,0 +1,44 @@
+{
+  "base": "371d4e9184c4f2d8c7553a9d300251542466639e",
+  "code_commit": "04e588a4ad04023e5a5368f6a80d364a619997f2",
+  "preserved_paths": [
+    "AGENTS.md",
+    ".agents",
+    "vendor",
+    "baseline",
+    "licenses",
+    "LICENSE",
+    "CREDITS.md",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "skills": [
+    "brainstorming",
+    "diagnosing-superpowers",
+    "dispatching-parallel-agents",
+    "executing-plans",
+    "finishing-a-development-branch",
+    "receiving-code-review",
+    "requesting-code-review",
+    "subagent-driven-development",
+    "systematic-debugging",
+    "test-driven-development",
+    "using-git-worktrees",
+    "using-superpowers",
+    "verification-before-completion",
+    "writing-plans",
+    "writing-skills"
+  ],
+  "profiles": {
+    "ModernInputFix.ini": {
+      "keys": 26,
+      "unchanged_effective_values": true
+    },
+    "ModernInputFix.testing.ini": {
+      "keys": 26,
+      "unchanged_effective_values": true
+    }
+  },
+  "source_tree": "5c94a079d124d5417686b0b828bd28ed65847e24",
+  "superpowers_version": "v7.0.2",
+  "upstream_superpowers_commit": "22f0b463e7a5e579904dd6211a520321035526f7"
+}

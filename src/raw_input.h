@@ -26,7 +26,7 @@ constexpr int kInvalidSlot = -1;
 // Failed cleanup blocks further retries. False preserves real DirectInput.
 bool Start();
 
-// Claims an accumulator. Every device gets its own, because DirectInput gives
+// Reserves a disabled accumulator. Every device gets its own, because DirectInput gives
 // every device its own copy of the movement: two devices reading one
 // accumulator would take movement from each other, and the game would receive
 // an arbitrary fraction of what the mouse reported.
@@ -34,7 +34,10 @@ int AcquireSlot();
 void ReleaseSlot(int slot);
 // Release only our process registration when no acquired Raw consumer remains.
 void YieldRegistrationIfIdle();
-void SetConsumerEnabled(int slot,bool enabled);
+// Enable requires Ready and a verified process registration. Failed enables
+// leave the slot disabled. Disable reports whether a slot was revoked.
+bool SetConsumerEnabled(int slot, bool enabled);
+bool ConsumerActive(int slot);
 bool CaptureStopped();
 unsigned FocusEpoch();
 
@@ -44,8 +47,8 @@ unsigned FocusEpoch();
 void Reset(int slot);
 
 // Takes a coherent snapshot, retaining any excess beyond LONG range. Called once per
-// frame by the DirectInput device proxy.
-void Take(int slot, MouseSample* sample);
+// frame by the DirectInput device proxy. False means no live admission.
+bool Take(int slot, MouseSample* sample);
 
 // Per-consumer notification. Duplicates a borrowed caller event once; capture
 // signals only its owned duplicate. Failure preserves the old registration.
