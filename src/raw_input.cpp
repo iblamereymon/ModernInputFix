@@ -714,8 +714,10 @@ bool EnsureRegistrationLocked(HWND window, bool enabling) {
         if (verifyError != ERROR_SUCCESS)
             return FailRegistrationLocked(active, mif::Event::RegistrationFailed, verifyError);
         ConfirmPendingRegistration(confirmed);
-        if (!IsOwnedRegistration(confirmed) || confirmed.pageCoversMouse)
+        if (!IsOwnedRegistration(confirmed) || confirmed.pageCoversMouse) {
+            ClearOwnedRegistration();
             return FailRegistrationLocked(active, mif::Event::RegistrationConflict);
+        }
         if (observer) {
             notifiedObserver = observer;
             mif::Record(mif::Event::OverlayObserverResync);

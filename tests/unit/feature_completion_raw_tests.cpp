@@ -6,9 +6,24 @@
 #include "raw_capture_fixture.h"
 static bool foreignDuringPreparation=false;
 static HWND ObserveForeground();
+static bool conflictAtConfirmation=false;
+static UINT ObserveRegistration(RAWINPUTDEVICE*,UINT*,UINT);
 #define GetForegroundWindow ObserveForeground
+#define GetRegisteredRawInputDevices ObserveRegistration
 #include "../../src/raw_input.cpp"
 #undef GetForegroundWindow
+#undef GetRegisteredRawInputDevices
+static UINT ObserveRegistration(RAWINPUTDEVICE* devices,UINT* count,UINT size) {
+    if(conflictAtConfirmation&&devices&&fake::rawOwner){
+        conflictAtConfirmation=false;
+        const auto requested=fake::rawFlags;
+        fake::rawFlags^=RIDEV_NOLEGACY;
+        const auto result=GetRegisteredRawInputDevices(devices,count,size);
+        fake::rawFlags=requested; // Foreign writer switches again after the observed conflict.
+        return result;
+    }
+    return GetRegisteredRawInputDevices(devices,count,size);
+}
 static HWND ObserveForeground() {
     if(foreignDuringPreparation){
         foreignDuringPreparation=false;
@@ -301,6 +316,13 @@ int main(int argc, char** argv) {
         rawmouse::ReleaseSlot(slot);
         fixture.Stop();
         Check(fake::rawRegisterCalls == 0 && fake::rawOwner == reinterpret_cast<HWND>(77), "idle does not write foreign registration");
+    } else if (!std::strcmp(name,"foreign_after_unconfirmed_write")) {
+        const int slot=rawmouse::AcquireSlot();
+        conflictAtConfirmation=true;
+        Check(!rawmouse::SetConsumerEnabled(slot,true),"post-write conflict rejects activation");
+        Check(fake::rawOwner!=nullptr&&fake::rawRegisterCalls==1,
+              "a known replacement invalidates an unconfirmed claim before later cleanup");
+        rawmouse::ReleaseSlot(slot);
     } else if (!std::strcmp(name, "foreign_during_prepare")) {
         const int slot=rawmouse::AcquireSlot();
         const auto writes=fake::rawRegisterCalls;
