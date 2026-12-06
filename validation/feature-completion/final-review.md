@@ -19,3 +19,7 @@ Após correções, suite integrada local: 21 testes CTest passaram; x87 foi skip
 - Módulos inalterados não foram reauditados recursivamente. As quatro revisões arquiteturais e o inventário inicial permanecem preservados; a revisão final priorizou o diff implementado.
 
 AGENTS.md, skills, dependências, licenças e baseline foram comparados ao commit base sem diferenças. Não há merge ou release pública autorizado por esta revisão.
+
+## Revisão SDK e transições finais
+
+Uma revisão independente limitada às correções nativas posteriores encontrou a mudança visível de DEVNOTIFY indevidamente mascarada e a classificação do teste buffered sem estímulo. Regressões foreign_notify_takeover e native_pipeline_policy reproduziram ambos antes da correção. O resultado inicial consultado é preservado exatamente, com tolerância apenas na confirmação da solicitação. A revisão dirigida de RawWindowLease/RecoverRawLoss/WrapMouseDevice/capacidade não encontrou bloqueadores; capture_loss_camera, slots_camera e raw_failure_camera passaram. Windows final ainda é gate, não inferido desses testes host.

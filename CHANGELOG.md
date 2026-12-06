@@ -5,6 +5,8 @@
 - Ciclo de vida: BeginStop, clip fechado contra requisições tardias, Ready terminal sem restart, proxy com HRESULT nativo único e cópia de layouts desalinhados.
 - Diagnóstico: política efetiva de sink, revogação na falha/capacidade, saturação explícita e endpoint comum de Take após release do lock.
 - Validação: ASI compilado pelo hook/factory SDK, transições adversariais e benchmark before/after MSVC x86; auditoria/matriz/manual nos pacotes.
+- Integração SDK: botões anônimos dos formatos padrão agora ativam Raw; confirmação distingue flags solicitadas e observadas, preservando mudanças observáveis posteriores.
+- Câmera suspende em perda terminal, inclusive sem fallback, e em falhas que retornam dispositivo nativo.
 - Sem mudança de schema/dependências; perfil conservador preservado. Validação real no jogo/hardware permanece pendente.
 
 # 0.10.0-dev — 2026-12-03
