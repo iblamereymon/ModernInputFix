@@ -12,7 +12,7 @@ void DrainDiagnosticsWhile(DiagnosticOutput sink, void* context) noexcept;
 struct LatencyOutputState {
     std::uint64_t count=0;
     unsigned sumUs=0, maximumUs=0;
-    bool sumSaturated=false, binsSaturated=false;
+    bool sumSaturated=false, binsSaturated=false, maxLowerBound=false;
 };
 int FormatLatencyRow(char* line, std::size_t capacity, std::uint64_t uptimeMs,
                      LatencyMetric metric, const LatencySnapshot& snapshot,

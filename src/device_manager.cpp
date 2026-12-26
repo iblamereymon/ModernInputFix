@@ -14,6 +14,20 @@ void PhysicalDevices::SetHeld(Device& device, std::uint32_t held) noexcept {
     }
     device.held = held;
 }
+std::uint32_t PhysicalDevices::RetireButtonUps(std::uintptr_t id, std::uint16_t flags) noexcept {
+    constexpr std::uint16_t buttonUps = 0x2aau; // RI_MOUSE_BUTTON_{1..5}_UP.
+    if (!held_ || !(flags & buttonUps)) return 0;
+    for (auto& d : devices_) {
+        if (!d.used || d.id != id) continue;
+        std::uint32_t held = d.held;
+        for (unsigned bit = 0; bit < 5; ++bit)
+            if (flags & (2u << (2 * bit))) held &= ~(1u << bit);
+        const auto before = held_;
+        SetHeld(d, held);
+        return before & ~held_;
+    }
+    return 0;
+}
 void PhysicalDevices::ResetMotion() noexcept {
     for (auto &d : devices_)
         d.absolute = false;

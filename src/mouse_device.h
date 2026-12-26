@@ -72,11 +72,13 @@ private:
 
     void ApplyCursorClip();
     void ReleaseCursorClip();
-    void EnterPassthrough(unsigned reason=0);
+    // False if a previously valid Raw acquisition was lost during handover.
+    bool EnterPassthrough(unsigned reason=0);
     void DropRawAcquisition();
     HRESULT AcquireNative();
     HRESULT ReadNativeState(DWORD size, LPVOID data);
     bool RecoverRawLoss();
+    bool RawFocusLost() const;
     bool ReconcileFocus();
 
     SRWLOCK m_stateLock=SRWLOCK_INIT;

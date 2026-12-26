@@ -25,20 +25,38 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     evidence = {"scope": __doc__, "status": "NOT RUN", "cases": [],
                 "limitations": "synthetic SendInput and private camera snippets; no GTA or physical polling"}
-    if os.name != "nt":
-        print("NOT RUN: native Windows/MSVC x86 required")
-        return 2
-    source_asi = args.asi.resolve(strict=True)
-    evidence["asi_sha256"] = sha(source_asi)
-    executable = out / "asi-pipeline-smoke.exe"
-    command = ["cl", "/nologo", "/std:c++17", "/EHsc", "/W4", "/WX", "/MT",
-               "/Od" if args.configuration == "Debug" else "/O2", "/D_WIN32_WINNT=0x0601",
-               "/DNOMINMAX", "/I" + str(ROOT / "src"),
-               str(ROOT / "tests/integration/windows_asi_pipeline_smoke.cpp"),
-               "/Fe:" + str(executable), "/Fo:" + str(out) + "\\", "/link",
-               "/MACHINE:X86", "/BASE:0x10000000", "/DYNAMICBASE:NO",
-               "user32.lib", "dinput8.lib", "dxguid.lib"]
+    report = out / "results.json"
+
+    def save():
+        # Readers see a complete record. A killed rerun must not leave an old PASS.
+        temp = report.with_suffix(".tmp")
+        temp.write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
+        temp.replace(report)
+
+    evidence["stage"] = "preflight"
+    save()
     try:
+        if os.name != "nt":
+            evidence["reason"] = "native Windows/MSVC x86 required"
+            print("NOT RUN:", evidence["reason"])
+            return 2
+        if not args.asi.is_file():
+            evidence["reason"] = f"ASI file unavailable: {args.asi}"
+            print("NOT RUN:", evidence["reason"])
+            return 2
+        source_asi = args.asi.resolve(strict=True)
+        evidence["asi_sha256"] = sha(source_asi)
+        executable = out / "asi-pipeline-smoke.exe"
+        command = ["cl", "/nologo", "/std:c++17", "/EHsc", "/W4", "/WX", "/MT",
+                   "/Od" if args.configuration == "Debug" else "/O2", "/D_WIN32_WINNT=0x0601",
+                   "/DNOMINMAX", "/I" + str(ROOT / "src"),
+                   str(ROOT / "tests/integration/windows_asi_pipeline_smoke.cpp"),
+                   "/Fe:" + str(executable), "/Fo:" + str(out) + "\\", "/link",
+                   "/MACHINE:X86", "/BASE:0x10000000", "/DYNAMICBASE:NO",
+                   "user32.lib", "dinput8.lib", "dxguid.lib"]
+        evidence["stage"] = "compile"
+        evidence["status"] = "RUNNING"
+        save()
         build = subprocess.run(command, cwd=out, capture_output=True, text=True, timeout=120)
         (out / "build.log").write_text(build.stdout + build.stderr, encoding="utf-8")
         evidence["build"] = {"command": command, "exit_code": build.returncode}
@@ -50,7 +68,10 @@ def main():
         cases=[(fmt+("-buffered" if buffered else "-individual"),buffered)
                for fmt in ("standard","extended") for buffered in (0,1)]
         cases.extend([(name,0) for name in ("foreign-owner","capture-stop","capture-stop-no-fallback","native-format")])
+        evidence["stage"] = "test"
         for name,buffered in cases:
+            evidence["current_case"] = name
+            save()
             case_dir = out / name
             case_dir.mkdir(exist_ok=True)
             asi = case_dir / "ModernInputFix.asi"
@@ -82,10 +103,20 @@ def main():
                     print(log.read_text(encoding="utf-8", errors="replace")[-10000:])
                 return 1
             blocked = blocked or process.returncode == 77
+        evidence.pop("current_case", None)
+        evidence["stage"] = "complete"
         evidence["status"] = "PARTIAL" if blocked else "PASS"
         return 77 if blocked else 0
+    except (OSError, subprocess.TimeoutExpired, RuntimeError) as error:
+        # No native tests ran if the compiler was not installed. Timeouts and
+        # aborted build/case attempts, on the other hand, are test-run failures.
+        unavailable = isinstance(error, FileNotFoundError) and evidence["stage"] == "compile"
+        evidence["status"] = "NOT RUN" if unavailable else "FAIL"
+        evidence["reason"] = str(error)
+        print(evidence["status"] + ":", evidence["reason"])
+        return 2 if unavailable else 1
     finally:
-        (out / "results.json").write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
+        save()
 
 
 if __name__ == "__main__":

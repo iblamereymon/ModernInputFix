@@ -104,13 +104,6 @@ IDirectInputDevice8A* WrapMouseDevice(IDirectInputDevice8A* device) {
     return static_cast<IDirectInputDevice8A*>(proxy);
 }
 
-bool ShouldWrap(REFGUID guid, LPUNKNOWN outer) {
-    // Aggregation is not supported by the proxy, and only the system mouse is
-    // interesting; keyboards and game controllers report at rates that never
-    // caused the problem this plugin exists for.
-    return outer == nullptr && IsEqualGUID(guid, GUID_SysMouse);
-}
-
 void* VtableEntry(void* object, int index) {
     void* const* vtable=nullptr;
     std::memcpy(&vtable, object, sizeof(vtable));
@@ -141,30 +134,63 @@ HRESULT STDMETHODCALLTYPE HookedCreateDeviceA(void* self, REFGUID guid, void* ou
     const auto original = reinterpret_cast<CreateDeviceFn>(g_createHookA.trampoline.load(std::memory_order_acquire));
     if (!original) return DIERR_NOTINITIALIZED;
     const HRESULT result = original(self, guid, output, outer);
-    if (!FAILED(result) && output && ShouldWrap(guid, outer) &&
-        UnambiguousAnsiTarget(self) == g_createHookA.target) {
-        auto* device=static_cast<LPDIRECTINPUTDEVICE8A*>(output);
-        if (*device)
+    if (FAILED(result) || !output || !IsEqualGUID(guid, GUID_SysMouse)) return result;
+    // Another receiver may call the same implementation with a Unicode output.
+    // Inspect the Win32 pointer value without accessing it through an ANSI type.
+    void* native=nullptr;
+    std::memcpy(&native, output, sizeof(native));
+    if (native) {
+        // Aggregated output belongs to its controlling IUnknown. Never
+        // classify or wrap it, but a successful system mouse is still native.
+        if (!outer && UnambiguousAnsiTarget(self) == g_createHookA.target) {
+            auto* device=static_cast<LPDIRECTINPUTDEVICE8A*>(output);
             *device=WrapMouseDevice(*device);
+        } else {
+            // A known system mouse escaped outside Raw ownership. Leave its
+            // COM result untouched and retire process-wide camera transforms.
+            mif::SuspendDynamicSensitivity();
+        }
     }
     return result;
+}
+
+void InstallFactoryHook(void* target) {
+    if (mif::InstallHook(g_createHookA, target, reinterpret_cast<void*>(&HookedCreateDeviceA)))
+        mif::Record(mif::Event::HookCreateAReady);
 }
 
 void HookCreateDevice(void* object) {
     void* target=UnambiguousAnsiTarget(object);
     if (!target) return;
-    CreateHookLock lock;
-    HMODULE image=nullptr;
-    if (!g_createImageLifetime) {
-        image=RetainExecutableImage(target);
-        if (!image) return;
+    const auto state=g_createHookA.state.load(std::memory_order_acquire);
+    if (state==mif::HookState::Enabled ||
+        (state==mif::HookState::Created && g_createHookA.trampoline.load(std::memory_order_acquire))) {
+        // A valid published trampoline and its image survive even a failed
+        // enable. Retry only that same target, under InstallHook's own gate.
+        InstallFactoryHook(target);
+        return;
     }
-    if (mif::InstallHook(g_createHookA, target, reinterpret_cast<void*>(&HookedCreateDeviceA)))
-        mif::Record(mif::Event::HookCreateAReady);
-    if (image && MayRetainTrampoline(g_createHookA))
-        g_createImageLifetime=image;
-    else
-        ReleaseImage(image);
+
+    // Never enter the loader while holding the factory guard: another
+    // caller can be creating a DirectInput factory from loader context.
+    HMODULE candidate=RetainExecutableImage(target);
+    if (!candidate) return;
+    HMODULE retired=nullptr;
+    {
+        CreateHookLock lock;
+        InstallFactoryHook(target);
+        if (!MayRetainTrampoline(g_createHookA)) {
+            // This only drops a previous lease if a never-enabled invalid
+            // hook could finally be removed. An enable attempt keeps it.
+            retired=g_createImageLifetime;
+            g_createImageLifetime=nullptr;
+        } else if (g_createHookA.target==target && !g_createImageLifetime) {
+            g_createImageLifetime=candidate;
+            candidate=nullptr;
+        }
+    }
+    ReleaseImage(candidate);
+    ReleaseImage(retired);
 }
 
 HRESULT WINAPI HookedDirectInput8Create(HINSTANCE instance, DWORD version,

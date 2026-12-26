@@ -20,18 +20,19 @@ namespace detail {
 int FormatLatencyRow(char* line,std::size_t capacity,std::uint64_t uptimeMs,LatencyMetric metric,
                      const LatencySnapshot& s,LatencyOutputState& previous) noexcept {
     if(!s.count||(s.count==previous.count&&s.sumUs==previous.sumUs&&s.maximumUs==previous.maximumUs&&
-                  s.sumSaturated==previous.sumSaturated&&s.binsSaturated==previous.binsSaturated))return 0;
-    previous={s.count,s.sumUs,s.maximumUs,s.sumSaturated,s.binsSaturated};
+                  s.sumSaturated==previous.sumSaturated&&s.binsSaturated==previous.binsSaturated&&
+                  s.maxLowerBound==previous.maxLowerBound))return 0;
+    previous={s.count,s.sumUs,s.maximumUs,s.sumSaturated,s.binsSaturated,s.maxLowerBound};
     const double mean=s.MeanAvailable()?static_cast<double>(s.sumUs)/static_cast<double>(s.count):-1.0;
     return std::snprintf(line,capacity,
         "uptime_ms=%llu metric=%s cumulative_count=%llu count_lower_bound=%u mean_us=%.3f mean_available=%u "
         "median_upper_us=%u p95_upper_us=%u p99_upper_us=%u percentiles_available=%u p999_upper_us=%u "
-        "p999_available=%u max_us=%u sum_saturated=%u bins_saturated=%u live_snapshot=1\r\n",
+        "p999_available=%u max_us=%u max_lower_bound=%u sum_saturated=%u bins_saturated=%u live_snapshot=1\r\n",
         static_cast<unsigned long long>(uptimeMs),LatencyName(metric),static_cast<unsigned long long>(s.count),
         static_cast<unsigned>(s.binsSaturated),mean,static_cast<unsigned>(s.MeanAvailable()),
         s.PercentileUpper(50),s.PercentileUpper(95),s.PercentileUpper(99),static_cast<unsigned>(s.PercentilesAvailable()),
         s.Percentile999Available()?s.PercentileUpperPermille(999):0u,static_cast<unsigned>(s.Percentile999Available()),
-        s.maximumUs,static_cast<unsigned>(s.sumSaturated),static_cast<unsigned>(s.binsSaturated));
+        s.maximumUs,static_cast<unsigned>(s.maxLowerBound),static_cast<unsigned>(s.sumSaturated),static_cast<unsigned>(s.binsSaturated));
 }
 } // namespace detail
 

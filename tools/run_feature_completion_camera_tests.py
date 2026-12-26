@@ -10,8 +10,9 @@ import sys
 CASES = (
     'flush_rollback', 'single_word_flush', 'partial_install', 'partial_retirement',
     'protection', 'rollback_geometry', 'detoured_entry', 'geometry_update', 'geometry_suspend', 'geometry_vertical_first',
-    'handover', 'timer_failure', 'detour_before_install', 'detour_before_update', 'raw_disabled',
-)
+    'handover', 'local_retirement_retry', 'local_then_native', 'lost_references', 'local_admission_failure', 'native_during_cooldown',
+    'timer_failure', 'detour_before_install', 'detour_before_update', 'raw_disabled', 'local_partial_retirement',
+) + tuple(f'mixed_retirement_{mask}' for mask in range(1, 32))
 
 
 def main():

@@ -1,6 +1,8 @@
 #include "cursor_fix.h"
+#include "dpi_awareness.h"
 #include <windows.h>
 #include <condition_variable>
+#include <cstring>
 #include <cstdio>
 #include <cstdlib>
 #include <mutex>
@@ -11,6 +13,31 @@ void Check(bool condition, const char* message) {
     if (condition) return;
     std::fprintf(stderr, "FAIL: %s\n", message);
     std::exit(1);
+}
+
+HANDLE callerDpi = reinterpret_cast<HANDLE>(1);
+HANDLE windowDpi = reinterpret_cast<HANDLE>(2);
+HANDLE currentDpi = callerDpi;
+bool windowHasDpi = true;
+
+HANDLE WINAPI ThreadDpi() { return currentDpi; }
+HANDLE WINAPI WindowDpi(HWND) { return windowHasDpi ? windowDpi : nullptr; }
+HANDLE WINAPI SetDpi(HANDLE next) {
+    const HANDLE previous = currentDpi;
+    currentDpi = next;
+    return previous;
+}
+template <class T> FARPROC Function(T pointer) {
+    FARPROC result;
+    static_assert(sizeof(result) == sizeof(pointer));
+    std::memcpy(&result, &pointer, sizeof(result));
+    return result;
+}
+FARPROC ResolveDpi(const char* name) {
+    if (!std::strcmp(name, "GetThreadDpiAwarenessContext")) return Function(ThreadDpi);
+    if (!std::strcmp(name, "GetWindowDpiAwarenessContext")) return Function(WindowDpi);
+    if (!std::strcmp(name, "SetThreadDpiAwarenessContext")) return Function(SetDpi);
+    return nullptr;
 }
 
 std::mutex pauseLock;
@@ -121,5 +148,70 @@ int main() {
     mif::CloseCaptureClipSession();
     Check(GetClipCursor(&actual) && actual.left == foreign.left && actual.right == foreign.right,
           "cleanup of retained ownership rechecks for intervening confinement");
+    // Cleanup may run on a different-DPI thread after the former HWND is gone.
+    ClipCursor(nullptr);
+    fake::ntdllAvailable = true;
+    boundary::resolver = ResolveDpi;
+    mif::InitializeDpi(true);
+    mif::OpenCaptureClipSession();
+    mif::SetCursorRequest(0, window, true);
+    Check(GetClipCursor(&actual) && actual.right == -1120 && currentDpi == callerDpi,
+          "setup applies confinement with the window context and restores caller DPI");
+    windowHasDpi = false;
+    mif::CloseCaptureClipSession();
+    Check(GetClipCursor(&actual) && actual.right == 1920 && currentDpi == callerDpi,
+          "shutdown releases our clip after the previous HWND loses its DPI context");
+
+    windowHasDpi = true;
+    mif::OpenCaptureClipSession();
+    mif::SetCursorRequest(0, window, true);
+    Check(GetClipCursor(&actual) && actual.right == -1120,
+          "new session can install confinement after window destruction");
+    ClipCursor(&foreign);
+    windowHasDpi = false;
+    mif::CloseCaptureClipSession();
+    Check(GetClipCursor(&actual) && actual.left == foreign.left && actual.right == foreign.right
+          && currentDpi == callerDpi, "destroyed-window cleanup preserves a foreign clip");
+    // Desktop/other-process changes can occur while Win32 computes client
+    // coordinates, outside of our own mutex. Do not overwrite their confinement.
+    ClipCursor(nullptr);
+    windowHasDpi = true;
+    mif::OpenCaptureClipSession();
+    boundary::afterClientToScreen = [] {
+        const RECT external{-1500, 0, -1200, 300};
+        ClipCursor(&external);
+        boundary::afterClientToScreen = nullptr;
+    };
+    mif::SetCursorRequest(0, window, true);
+    Check(GetClipCursor(&actual) && actual.left == foreign.left && actual.right == foreign.right,
+          "user/overlay clip changed during coordinate lookup must not be overwritten");
+    mif::CloseCaptureClipSession();
+
+    ClipCursor(nullptr);
+    mif::OpenCaptureClipSession();
+    boundary::afterClientToScreen = [] {
+        fake::foregroundWindow = reinterpret_cast<HWND>(2);
+        boundary::afterClientToScreen = nullptr;
+    };
+    mif::SetCursorRequest(0, window, true);
+    Check(GetClipCursor(&actual) && actual.right == 1920, "focus loss during lookup prevents late confinement");
+    fake::foregroundWindow = window;
+    mif::RefreshCursorClip();
+    Check(GetClipCursor(&actual) && actual.right == -1120, "new foreground observation recovers confinement");
+    boundary::clientToScreenFailure = true;
+    mif::RefreshCursorClip();
+    Check(GetClipCursor(&actual) && actual.right == 1920, "unusable screen coordinates release the stale owned area");
+    boundary::clientToScreenFailure = false;
+    mif::CloseCaptureClipSession();
+    // IsWindow may still be true after the old numeric HWND has been recycled.
+    fake::foregroundWindow = window;
+    fake::foregroundProcessId = 2;
+    ClipCursor(nullptr);
+    mif::OpenCaptureClipSession();
+    mif::SetCursorRequest(0, window, true);
+    Check(GetClipCursor(&actual) && actual.right == 1920,
+          "recycled foreground handle owned by another process is not a game clip target");
+    mif::CloseCaptureClipSession();
+    fake::foregroundProcessId = 1;
     std::puts("PASS: cursor ownership, negative origin, admission and shutdown ordering");
 }

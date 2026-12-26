@@ -136,6 +136,33 @@ int main(int argc, char** argv) {
             check(boundary::posts[0].message == WM_MOUSEWHEEL &&
                       boundary::posts[1].message == WM_MOUSEHWHEEL,
                   "both wheel axes preserved");
+    } else if (std::strcmp(mode, "background_release_wparam") == 0) {
+        const int slot=mif_test::AcquireConsumer();
+        legacy::SetTargetWindow(reinterpret_cast<HWND>(1));
+        rawmouse::EnsureRegistration(fake::rawOwner);
+        check((fake::rawFlags & RIDEV_NOLEGACY) == RIDEV_NOLEGACY, "legacy synthesis active for the game");
+        RAWMOUSE m{};
+        m.usButtonFlags=RI_MOUSE_RIGHT_BUTTON_DOWN|RI_MOUSE_BUTTON_4_DOWN;
+        rawmouse::AccumulateMouse(m,reinterpret_cast<HANDLE>(17));
+        check(!boundary::posts.empty(), "foreground button messages were actually posted");
+        boundary::posts.clear();
+        fake::rawReadable=true;
+        fake::rawPacket.header.dwType=RIM_TYPEMOUSE;
+        fake::rawPacket.header.dwSize=sizeof(RAWINPUT);
+        fake::rawPacket.header.hDevice=reinterpret_cast<HANDLE>(17);
+        fake::rawPacket.header.wParam=RIM_INPUTSINK;
+        fake::rawPacket.data.mouse.usButtonFlags=RI_MOUSE_RIGHT_BUTTON_UP;
+        rawmouse::RawInputWndProc(fake::rawOwner,WM_INPUT,RIM_INPUTSINK,0);
+        check(boundary::posts.empty(), "a delayed background UP must not post a mouse message");
+        m.usButtonFlags=RI_MOUSE_WHEEL;m.usButtonData=120;
+        rawmouse::AccumulateMouse(m,reinterpret_cast<HANDLE>(17));
+        check(!boundary::posts.empty() && boundary::posts.back().message==WM_MOUSEWHEEL &&
+              (boundary::posts.back().wParam&0xffffu)==MK_XBUTTON1,
+              "next wheel carries still-held X, not silently released right button");
+        m.usButtonFlags=RI_MOUSE_RIGHT_BUTTON_DOWN;
+        rawmouse::AccumulateMouse(m,reinterpret_cast<HANDLE>(17));
+        check(boundary::posts.back().message==WM_RBUTTONDOWN, "missing legacy UP cannot seed a double-click");
+        rawmouse::ReleaseSlot(slot);
     } else if (std::strcmp(mode, "cursor_retry") == 0) {
         legacy::SetTargetWindow(reinterpret_cast<HWND>(1));
         boundary::postFailure = true;

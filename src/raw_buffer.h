@@ -6,6 +6,7 @@ struct BufferedMouse {
     std::uintptr_t device = 0;
     std::uint16_t flags = 0, buttons = 0;
     std::int16_t wheel = 0;
+    std::uint8_t inputCode = 0; // Low byte of the wire header WPARAM.
     std::int32_t x = 0, y = 0;
 };
 using BufferedSink = void (*)(const BufferedMouse &, void *);

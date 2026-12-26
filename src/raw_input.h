@@ -36,7 +36,8 @@ void ReleaseSlot(int slot);
 void YieldRegistrationIfIdle();
 // Enable requires Ready and a verified process registration. Failed enables
 // leave the slot disabled. Disable reports whether a slot was revoked.
-bool SetConsumerEnabled(int slot, bool enabled);
+// On a successful enable, return the same focus epoch used to arm loss notifications.
+bool SetConsumerEnabled(int slot, bool enabled, unsigned* acquiredFocusEpoch = nullptr);
 bool ConsumerActive(int slot);
 bool CaptureStopped();
 unsigned FocusEpoch();

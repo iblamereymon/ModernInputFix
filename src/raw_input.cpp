@@ -61,6 +61,8 @@ struct alignas(64) Accumulator {
     HANDLE notification = nullptr;
     HANDLE retiredNotification = nullptr; // One bounded retry if CloseHandle itself fails.
     bool notificationPending = false;
+    bool focusWakeArmed = false;
+    unsigned acquiredFocusEpoch = 0; // Guarded by slot lock; rearmed only on acquisition.
     LONGLONG oldestCapture=0,newestCapture=0,oldestPublication=0;
 };
 #ifdef _MSC_VER
@@ -152,6 +154,7 @@ std::atomic<unsigned> g_receivingMask{0},g_focusEpoch{0},g_notificationMask{0};
 unsigned g_intervalReports=0;ULONGLONG g_rateStart=0;
 mif::PhysicalDevices g_devices;
 std::uint64_t g_observedStream = 0; // Capture thread only.
+std::uint64_t g_focusAdmissionFloor = 0; // Capture-thread epoch of the last focus flush.
 HWINEVENTHOOK g_focusHook = nullptr; // Capture thread only.
 
 mif::RawStartup g_startup;
@@ -262,6 +265,23 @@ bool GameIsForeground() {
         LiveStream(g_stream.load(std::memory_order_acquire))) EnsureRegistration(g_window);
     return g_foreground;
 }
+void NotifyLostFocus(unsigned focusEpoch) {
+    if (!mif::ActiveSettings().fixAltTab) return;
+    const auto mask = g_receivingMask.load(std::memory_order_acquire) &
+                      g_notificationMask.load(std::memory_order_acquire);
+    for (int i = 0; i < kMaxDevices; ++i) {
+        if (!(mask & (1u << i))) continue;
+        auto& slot = g_accumulators[i];
+        SlotLock lock(slot);
+        if (!slot.active || !slot.receiving || !slot.focusWakeArmed || !slot.notification ||
+            slot.acquiredFocusEpoch == focusEpoch) continue;
+        // No report is manufactured. Never signal a released/reacquired slot
+        // or re-signal one loss for multiple foreground callbacks.
+        if (SetEvent(slot.notification)) slot.focusWakeArmed = false;
+        else mif::Record(mif::Event::NotificationFailed, GetLastError());
+    }
+}
+
 void FlushFocusEpoch(bool force=false) {
     const auto stream = g_stream.load(std::memory_order_acquire);
     if (!ObserveStream(stream) || (!g_inputWasForeground && !force)) return;
@@ -273,10 +293,16 @@ void FlushFocusEpoch(bool force=false) {
         ClearState(slot);
         if (!clearHeld) slot.buttonsDown = held;
     }
+    // ClearState advanced the shared admission counter. Discard older copies
+    // before they can seed physical held/absolute state for a later report,
+    // even when the foreground already returned before buffered decoding.
+    g_focusAdmissionFloor = g_consumerEpoch.load(std::memory_order_acquire);
     if (clearHeld) g_devices.ClearInput();
     else g_devices.ResetMotion();
     g_inputWasForeground = false;
-    ++g_focusEpoch;
+    const auto focusEpoch = ++g_focusEpoch;
+    // Publish before waking: an event-driven application may read immediately.
+    NotifyLostFocus(focusEpoch);
     legacy::ResetInputState();
     mif::Record(mif::Event::FocusTransition,g_focusEpoch.load(std::memory_order_relaxed));
 }
@@ -322,7 +348,8 @@ void SignalNotification() {
     }
 }
 
-void AccumulateMouse(const RAWMOUSE& mouse,HANDLE device=nullptr,AdmissionStamp admission=StampAdmission()) {
+void AccumulateMouse(const RAWMOUSE& mouse,HANDLE device=nullptr,AdmissionStamp admission=StampAdmission(),
+                     bool generatedInBackground=false) {
     if (admission.epoch == kExhaustedEpoch || !ObserveStream(admission.stream)) {
         if (LiveStream(admission.stream)) mif::Record(mif::Event::StreamDiscardedReports);
         return;
@@ -337,6 +364,32 @@ void AccumulateMouse(const RAWMOUSE& mouse,HANDLE device=nullptr,AdmissionStamp 
     static bool firstReport=true; // Capture-thread-owned.
     if(firstReport){firstReport=false;mif::Record(mif::Event::RawReportFirst);}
     if(!foreground){if(mif::InputStatisticsEnabled())mif::Record(mif::Event::BackgroundReportDiscarded);FlushFocusEpoch();return;}
+    // RIM_INPUTSINK describes when Windows generated this packet, not the
+    // foreground window at decode time. A queued background click can outlive
+    // an Alt+Tab round trip. Keep current focus/registration reconciliation
+    // above, but do not erase valid foreground packets from the same batch.
+    if (generatedInBackground) {
+        // A focus excursion may have gone unobserved. A delayed, real UP
+        // may retire a still-held bit from its own device, but must not become
+        // a click or affect a newer focus generation. Other mice can still
+        // hold that button. Keep latches from previously valid foreground taps.
+        const auto released = admission.epoch < g_focusAdmissionFloor ? 0u :
+            g_devices.RetireButtonUps(reinterpret_cast<std::uintptr_t>(device), mouse.usButtonFlags);
+        if (released) {
+            legacy::RetirePhysicalReleases(released);
+            for (auto& slot : g_accumulators) {
+                SlotLock lock(slot);
+                if (!MatchesStream(admission.stream)) break;
+                if (!slot.active || !slot.receiving || slot.epoch > admission.epoch ||
+                    !(slot.buttonsDown & released)) continue;
+                slot.buttonsDown &= ~released;
+                slot.notificationPending = true;
+            }
+        }
+        if (mif::InputStatisticsEnabled()) mif::Record(mif::Event::BackgroundReportDiscarded);
+        return;
+    }
+    if (admission.epoch < g_focusAdmissionFloor) return;
     g_inputWasForeground=true;
     const bool absolute=(mouse.usFlags&MOUSE_MOVE_ABSOLUTE)!=0,desktop=(mouse.usFlags&MOUSE_VIRTUAL_DESKTOP)!=0;
     const auto report=g_devices.Update(reinterpret_cast<std::uintptr_t>(device),absolute,desktop,
@@ -388,7 +441,7 @@ void RemovePhysicalDevice(HANDLE device) {
 }
 
 // Reads one WM_INPUT payload.
-void ReadRawInput(HRAWINPUT handle) {
+void ReadRawInput(HRAWINPUT handle, bool backgroundMessage=false) {
     if(mif::InputStatisticsEnabled())mif::Record(mif::Event::IndividualReads);
     alignas(8) BYTE storage[sizeof(RAWINPUT) + 16] = {};
     UINT size = sizeof(storage);
@@ -424,13 +477,14 @@ void ReadRawInput(HRAWINPUT handle) {
         mif::Record(mif::Event::RawReadFailed, ERROR_INVALID_DATA);
         return;
     }
-    AccumulateMouse(input->data.mouse,input->header.hDevice,admission);
+    AccumulateMouse(input->data.mouse,input->header.hDevice,admission,
+                    backgroundMessage || GET_RAWINPUT_CODE_WPARAM(input->header.wParam) == RIM_INPUTSINK);
 }
 
 // GetRawInputData must precede default processing of foreground WM_INPUT.
 // Use this path in both WndProc and the manually drained thread queue.
 void ProcessRawMessage(HWND window, WPARAM wParam, LPARAM lParam) {
-    ReadRawInput(reinterpret_cast<HRAWINPUT>(lParam));
+    ReadRawInput(reinterpret_cast<HRAWINPUT>(lParam), GET_RAWINPUT_CODE_WPARAM(wParam) == RIM_INPUTSINK);
     if (GET_RAWINPUT_CODE_WPARAM(wParam) == RIM_INPUT)
         DefWindowProcW(window, WM_INPUT, wParam, lParam);
 }
@@ -444,7 +498,8 @@ bool g_bufferedActive=false,g_wow64=false;
 void BufferedPacket(const mif::BufferedMouse& packet,void* context){
     RAWMOUSE mouse{};mouse.usFlags=packet.flags;mouse.usButtonFlags=packet.buttons;
     mouse.usButtonData=static_cast<USHORT>(packet.wheel);mouse.lLastX=packet.x;mouse.lLastY=packet.y;
-    AccumulateMouse(mouse,reinterpret_cast<HANDLE>(packet.device),*static_cast<const AdmissionStamp*>(context));
+    AccumulateMouse(mouse,reinterpret_cast<HANDLE>(packet.device),*static_cast<const AdmissionStamp*>(context),
+                    packet.inputCode == RIM_INPUTSINK);
 }
 bool ReadBufferedBatch(){
     const bool statistics=mif::InputStatisticsEnabled();
@@ -860,15 +915,23 @@ DWORD WINAPI RawInputThread(LPVOID) {
             else {
                 MSG queued;
                 constexpr unsigned kMaxMessagesPerBurst=256;
-                for(unsigned count=1;count<kMaxMessagesPerBurst&&PeekMessageW(&queued,nullptr,WM_INPUT,WM_INPUT,PM_REMOVE);++count)
+                for(unsigned count=1;count<kMaxMessagesPerBurst&&PeekMessageW(&queued,nullptr,WM_INPUT,WM_INPUT,PM_REMOVE);++count) {
+                    // PeekMessage returns WM_QUIT regardless of its min/max filters.
+                    if (queued.message == WM_QUIT) return 0;
                     ProcessRawMessage(queued.hwnd,queued.wParam,queued.lParam);
+                }
             }
             SignalNotification();
             // Timer messages are low priority in GetMessage. Explicitly give
             // one pending control tick progress even during continuous input.
             MSG control{};
-            if(PeekMessageW(&control,nullptr,WM_INPUT_DEVICE_CHANGE,WM_INPUT_DEVICE_CHANGE,PM_REMOVE)){TranslateMessage(&control);DispatchMessageW(&control);}
-            if(PeekMessageW(&control,nullptr,WM_TIMER,WM_TIMER,PM_REMOVE)){TranslateMessage(&control);DispatchMessageW(&control);}
+            for (const UINT filter : {static_cast<UINT>(WM_INPUT_DEVICE_CHANGE), static_cast<UINT>(WM_TIMER)}) {
+                if (PeekMessageW(&control, nullptr, filter, filter, PM_REMOVE)) {
+                    if (control.message == WM_QUIT) return 0;
+                    TranslateMessage(&control);
+                    DispatchMessageW(&control);
+                }
+            }
             continue;
         }
 
@@ -958,7 +1021,7 @@ bool Take(int index, MouseSample* sample) {
     return true;
 }
 
-bool SetConsumerEnabled(int index, bool enabled) {
+bool SetConsumerEnabled(int index, bool enabled, unsigned* acquiredFocusEpoch) {
     if (index < 0 || index >= kMaxDevices) return false;
     RegistrationGuard guard;
     auto& slot = g_accumulators[index];
@@ -969,14 +1032,23 @@ bool SetConsumerEnabled(int index, bool enabled) {
     const HWND window = g_registrationWindow.load(std::memory_order_acquire);
     const bool verified = enabled && window && g_startup.State() == mif::InitState::Ready &&
                           EnsureRegistrationLocked(window, true);
+    unsigned focusEpoch = 0;
     {
         SlotLock lock(slot);
         ClearState(slot);
         slot.receiving = verified && !g_captureFault.load(std::memory_order_acquire);
-        if (slot.receiving) g_receivingMask.fetch_or(1u<<index,std::memory_order_release);
+        slot.focusWakeArmed = slot.receiving;
+        if (slot.receiving) {
+            focusEpoch = g_focusEpoch.load(std::memory_order_acquire);
+            slot.acquiredFocusEpoch = focusEpoch;
+            g_receivingMask.fetch_or(1u<<index,std::memory_order_release);
+        }
         else g_receivingMask.fetch_and(~(1u<<index),std::memory_order_release);
     }
-    if (verified && OpenStreamLocked()) return true;
+    if (verified && OpenStreamLocked()) {
+        if (acquiredFocusEpoch) *acquiredFocusEpoch = focusEpoch;
+        return true;
+    }
     if (verified) {
         SlotLock lock(slot);
         slot.receiving = false;

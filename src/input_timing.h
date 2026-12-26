@@ -10,8 +10,10 @@ inline LONGLONG InputTimestamp() noexcept {
     return now;
 }
 inline void RecordInputElapsed(LatencyMetric metric,LONGLONG elapsed) noexcept {
-    if(elapsed>=0&&LatencyStatisticsEnabled())
-        InputLatency(metric).Record(elapsed>UINT_MAX?UINT_MAX:static_cast<unsigned>(elapsed));
+    if(elapsed>=0&&LatencyStatisticsEnabled()) {
+        const bool clipped = elapsed > UINT_MAX;
+        InputLatency(metric).Record(clipped ? UINT_MAX : static_cast<unsigned>(elapsed), clipped);
+    }
 }
 inline void RecordInputDuration(LatencyMetric metric,LONGLONG start) noexcept {
     if(!start||!LatencyStatisticsEnabled())return;

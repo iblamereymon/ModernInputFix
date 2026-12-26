@@ -1,6 +1,8 @@
-## Build atual 0.9.0-dev
+## Build atual 0.11.0-dev
 
-Use os comandos atuais do AGENTS.md e o workflow .github/workflows/ci.yml para MSVC Win32 Debug/Release e MinGW. Os pacotes CI são instalados por CMake, recebem proveniência medida e têm todos os hashes reconferidos. O helper tools/package-release.py exige os ASIs novos na raiz/debug e seus hashes reais na proveniência atual; ele atualiza validation/0.9.0/source-manifest.json. Abaixo ficam instruções históricas com versões e evidências próprias.
+Use os comandos atuais do AGENTS.md e o workflow .github/workflows/ci.yml para MSVC Win32 Debug/Release e MinGW. Os pacotes CI são instalados por CMake, recebem proveniência medida e têm todos os hashes reconferidos. O helper tools/package-release.py exige os ASIs novos na raiz/debug e seus hashes reais na proveniência atual; ele atualiza `validation/<versão>/source-manifest.json`. Use `release.asi_sha256` e `debug.asi_sha256` para os binários: no formato atual, `sha256` é o hash do ZIP, não do ASI. Os hashes dos pacotes anteriores não qualificam um binário novo. Abaixo ficam instruções históricas com versões e evidências próprias.
+
+Depois de extrair um pacote-fonte recém-gerado pelo helper, rode `python3 verify_package.py --strict-inventory`: além dos hashes, o inventário deve coincidir com o ZIP. Sem essa opção, o verificador confere os arquivos listados sem rejeitar arquivos locais extras (por exemplo, um log gerado após o teste).
 
 ## Build 0.8.0-dev
 
