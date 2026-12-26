@@ -17,7 +17,8 @@ const DpiApi &SystemDpiApi() noexcept;
 class DpiScope {
   public:
     explicit DpiScope(HWND window) noexcept;
-    DpiScope(HWND window, const DpiApi &api, bool enabled) noexcept;
+    // A saved context lets cleanup use the same coordinates even after its HWND is gone.
+    DpiScope(HWND window, const DpiApi &api, bool enabled, HANDLE savedContext = nullptr) noexcept;
     ~DpiScope();
     DpiScope(const DpiScope &) = delete;
     DpiScope &operator=(const DpiScope &) = delete;

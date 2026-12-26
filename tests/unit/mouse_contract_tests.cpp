@@ -29,6 +29,19 @@ static void check(bool b, const char *m) {
         std::exit(1);
     }
 }
+namespace {
+thread_local bool focusDispatcher = false;
+SRWLOCK* wakeSlotLock = nullptr;
+unsigned priorFocusEpoch = 0;
+std::atomic<bool> notificationBoundary{false}, resumeNotification{false};
+void PauseBeforeFocusWake(SRWLOCK* lock) {
+    if (focusDispatcher && lock == wakeSlotLock && rawmouse::FocusEpoch() != priorFocusEpoch &&
+        !notificationBoundary.exchange(true)) {
+        while (!resumeNotification.load()) std::this_thread::yield();
+    }
+}
+} // namespace
+
 int main(int argc, char **argv) {
     if (argc != 2)
         return 2;
@@ -191,6 +204,181 @@ int main(int argc, char **argv) {
         check(device->GetDeviceState(sizeof(sample), &sample) == DIERR_INPUTLOST,
               "focus excursion invalidates acquisition even after return");
         check(device->Acquire() == DI_OK, "reacquire after focus epoch");
+    } else if (!std::strcmp(mode, "focus_event_reacquire") ||
+               !std::strcmp(mode, "focus_event_reuse")) {
+        const bool reuse = !std::strcmp(mode, "focus_event_reuse");
+        HANDLE event = CreateEventW(nullptr, TRUE, FALSE, nullptr);
+        check(event && device->SetEventNotification(event) == DI_OK &&
+                  device->SetDataFormat(&fixture.format) == DI_OK && device->Acquire() == DI_OK,
+              "registered subscriber acquired before a focus excursion");
+        // Pause after publishing the new epoch but before taking the slot
+        // lock to signal. Retire/reuse that subscription on the other thread.
+        wakeSlotLock = &rawmouse::g_accumulators[0].lock;
+        priorFocusEpoch = rawmouse::FocusEpoch();
+        fake::beforeSrwLock = PauseBeforeFocusWake;
+        std::atomic<bool> done{false};
+        std::thread dispatcher([&] {
+            focusDispatcher = true;
+            rawmouse::FlushFocusEpoch(true);
+            done = true;
+        });
+        const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(3);
+        while (!notificationBoundary.load() && !done.load() &&
+               std::chrono::steady_clock::now() < deadline) std::this_thread::yield();
+        if (notificationBoundary.load()) {
+            check(device->Poll() == DIERR_INPUTLOST, "published loss precedes notification");
+            if (reuse) {
+                device->Release();
+                device = new RawMouseDevice(&inner, false);
+                check(device->SetEventNotification(event) == DI_OK &&
+                          device->SetDataFormat(&fixture.format) == DI_OK, "replacement subscription");
+            }
+            check(device->Acquire() == DI_OK, "new acquisition wins race against old wake");
+        }
+        resumeNotification = true;
+        dispatcher.join();
+        fake::beforeSrwLock = nullptr;
+        check(notificationBoundary && WaitForSingleObject(event, 0) != WAIT_OBJECT_0,
+              "a focus callback in flight cannot signal a fresh or reused acquisition");
+        rawmouse::FlushFocusEpoch(true);
+        check(WaitForSingleObject(event, 0) == WAIT_OBJECT_0,
+              "the next real loss wakes the new acquisition");
+        device->Unacquire();
+        device->SetEventNotification(nullptr);
+        check(CloseHandle(event), "close after notification detached");
+    } else if (!std::strcmp(mode, "focus_event") || !std::strcmp(mode, "focus_event_optout")) {
+        const bool observeLoss = !std::strcmp(mode, "focus_event");
+        mif::Settings options;
+        options.fixAltTab = observeLoss;
+        mif::PublishSettings(options);
+        TestDirectInput peer;
+        auto* idle = new RawMouseDevice(&peer, false);
+        HANDLE event = CreateEventW(nullptr, TRUE, FALSE, nullptr);
+        HANDLE idleEvent = CreateEventW(nullptr, TRUE, FALSE, nullptr);
+        check(event && idleEvent && device->SetEventNotification(event) == DI_OK &&
+                  idle->SetEventNotification(idleEvent) == DI_OK, "register per-device events");
+        check(device->SetDataFormat(&fixture.format) == DI_OK && device->Acquire() == DI_OK,
+              "only the first device is acquired");
+        const auto originalCount = fake::signalCount;
+        rawmouse::Reset(0); // An intentional accumulator reset is not acquisition loss.
+        check(fake::signalCount == originalCount, "intentional reset does not notify focus loss");
+        rawmouse::FlushFocusEpoch(true);
+        check((WaitForSingleObject(event, 0) == WAIT_OBJECT_0) == observeLoss &&
+                  WaitForSingleObject(idleEvent, 0) != WAIT_OBJECT_0,
+              "real focus loss wakes only an acquired subscriber with focus handling enabled");
+        rawmouse::FlushFocusEpoch(true);
+        check(fake::signalCount == originalCount + (observeLoss ? 1u : 0u),
+              "multiple foreground callbacks do not signal one lost acquisition twice");
+        check(device->Poll() == (observeLoss ? DIERR_INPUTLOST : DI_NOEFFECT),
+              "a notified caller can observe loss without waiting for mouse input");
+        if (observeLoss) {
+            check(device->Acquire() == DI_OK, "explicitly reacquire");
+            rawmouse::FlushFocusEpoch(true);
+            check(fake::signalCount == originalCount + 2, "a new acquisition rearms loss reporting");
+        }
+        const auto beforeRelease = fake::signalCount;
+        device->Unacquire();
+        device->SetEventNotification(nullptr);
+        idle->SetEventNotification(nullptr);
+        idle->Release();
+        check(fake::signalCount == beforeRelease && CloseHandle(event) && CloseHandle(idleEvent),
+              "deliberate unacquire/detach does not signal");
+    } else if (!std::strncmp(mode, "handoff_denied_", 15)) {
+        const char* operation = mode + 15;
+        check(device->SetDataFormat(&fixture.format) == DI_OK && device->Acquire() == DI_OK,
+              "application acquired the raw mouse");
+        rawmouse::g_captureFault = true;
+        inner.acquireResult = DIERR_OTHERAPPHASPRIO;
+        inner.stateResult = inner.dataResult = inner.pollResult = DIERR_NOTACQUIRED;
+        DIMOUSESTATE sample{};
+        DIDEVICEOBJECTDATA event{};
+        DWORD count = 1;
+        const auto observe = [&] {
+            if (!std::strcmp(operation, "state"))
+                return device->GetDeviceState(sizeof(sample), &sample);
+            if (!std::strcmp(operation, "data"))
+                return device->GetDeviceData(sizeof(event), &event, &count, 0);
+            return device->Poll();
+        };
+        check(observe() == DIERR_INPUTLOST && inner.acquireCalls == 1 &&
+                  inner.stateCalls + inner.dataCalls + inner.pollCalls == 0 && count == 1,
+              "failure to transfer an actual acquisition is reported once as lost input");
+        check(observe() == DIERR_NOTACQUIRED && inner.acquireCalls == 1 &&
+                  inner.stateCalls + inner.dataCalls + inner.pollCalls == 1,
+              "subsequent observation uses the original device without retrying Acquire");
+        check(device->Acquire() == DIERR_OTHERAPPHASPRIO && inner.acquireCalls == 2,
+              "explicit reacquire returns the native priority error");
+        inner.acquireResult = DI_OK;
+        check(device->Acquire() == DI_OK && inner.acquireCalls == 3,
+              "a later explicit reacquire can succeed");
+    } else if (!std::strcmp(mode, "handoff_stable_alias") ||
+               !std::strcmp(mode, "handoff_stable_fault")) {
+        check(device->SetCooperativeLevel(reinterpret_cast<HWND>(1), DISCL_FOREGROUND) == DI_OK &&
+                  device->SetDataFormat(&fixture.format) == DI_OK && device->Acquire() == DI_OK,
+              "start with a live foreground registration");
+        const unsigned focusEpoch = rawmouse::FocusEpoch();
+        if (!std::strcmp(mode, "handoff_stable_alias")) {
+            void* alias = nullptr;
+            check(device->QueryInterface(IID_IUnknown, &alias) == S_OK && alias == &inner,
+                  "unrevoked acquisition returns its native alias");
+            static_cast<IUnknown*>(alias)->Release();
+        } else {
+            const auto stream = rawmouse::g_stream.load();
+            std::thread worker([stream] { rawmouse::FaultStreamIfCurrent(stream); });
+            const HRESULT racingPoll = device->Poll();
+            worker.join();
+            check(racingPoll == DI_OK || racingPoll == DI_NOEFFECT,
+                  "a fault racing a focused read does not create focus loss");
+            check(device->Poll() == DI_OK && inner.pollCalls > 0,
+                  "permanent capture failure forwards subsequent poll to native");
+        }
+        check(inner.acquireCalls == 1 && rawmouse::g_receivingMask.load() == 0 &&
+                  rawmouse::FocusEpoch() == focusEpoch,
+              "retiring the last registration alone transfers the live acquisition exactly once");
+    } else if (!std::strncmp(mode, "handoff_focus_", 14)) {
+        const char* operation = mode + 14;
+        const bool optedOut = !std::strcmp(operation, "optout");
+        const bool foregroundChanged = !std::strcmp(operation, "window");
+        if (optedOut) {
+            mif::Settings settings;
+            settings.fixAltTab = false;
+            mif::PublishSettings(settings);
+        }
+        check(device->SetCooperativeLevel(reinterpret_cast<HWND>(1), DISCL_FOREGROUND) == DI_OK &&
+                  device->SetDataFormat(&fixture.format) == DI_OK && device->Acquire() == DI_OK,
+              "start with an acquired foreground raw mouse");
+        if (foregroundChanged)
+            fake::foregroundWindow = reinterpret_cast<HWND>(2); // No focus callback yet.
+        else
+            rawmouse::FlushFocusEpoch(true); // Focus left and returned between game calls.
+        if (!std::strcmp(operation, "alias") || optedOut || foregroundChanged) {
+            void* alias = nullptr;
+            check(device->QueryInterface(IID_IUnknown, &alias) == S_OK && alias == &inner,
+                  "native alias still returns its controlling IUnknown");
+            static_cast<IUnknown*>(alias)->Release();
+        } else {
+            rawmouse::g_captureFault = true;
+            DIMOUSESTATE sample{};
+            DIDEVICEOBJECTDATA event{};
+            DWORD count = 1;
+            HRESULT result;
+            if (!std::strcmp(operation, "state"))
+                result = device->GetDeviceState(sizeof(sample), &sample);
+            else if (!std::strcmp(operation, "data"))
+                result = device->GetDeviceData(sizeof(event), &event, &count, 0);
+            else if (!std::strcmp(operation, "poll"))
+                result = device->Poll();
+            else
+                return 2;
+            check(result == DIERR_INPUTLOST && inner.stateCalls == 0 &&
+                      inner.dataCalls == 0 && inner.pollCalls == 0,
+                  "capture fallback cannot consume an unobserved focus loss");
+        }
+        check(inner.acquireCalls == (optedOut ? 1u : 0u),
+              "only an unrevoked acquisition transfers to native on handover");
+        fake::foregroundWindow = reinterpret_cast<HWND>(1);
+        check(device->Acquire() == DI_OK && inner.acquireCalls == (optedOut ? 2u : 1u),
+              "explicit reacquisition delegates exactly once");
     } else if (std::strcmp(mode, "native_failure") == 0) {
         void *alias = nullptr;
         device->QueryInterface(IID_IUnknown, &alias);

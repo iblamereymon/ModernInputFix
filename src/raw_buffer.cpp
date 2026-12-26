@@ -46,6 +46,9 @@ BatchResult DecodeRawBuffer(const void *input, std::size_t bytes, std::size_t co
         if (type == 0) {
             BufferedMouse m;
             m.device = Read<std::uint32_t>(p, 8);
+            // WOW64 buffered input uses the native 64-bit header; only the
+            // low byte of WPARAM carries the Win32 raw input code.
+            m.inputCode = p[wow64 ? 16u : 12u];
             m.flags = Read<std::uint16_t>(p, header);
             m.buttons = Read<std::uint16_t>(p, header + 4);
             m.wheel = Read<std::int16_t>(p, header + 6);

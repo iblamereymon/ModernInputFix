@@ -146,9 +146,9 @@ HRESULT STDMETHODCALLTYPE RawMouseDevice::QueryInterface(REFIID riid, LPVOID* ob
     return result;
 }
 
-void RawMouseDevice::EnterPassthrough(unsigned reason) {
+bool RawMouseDevice::EnterPassthrough(unsigned reason) {
     if (m_passthrough)
-        return;
+        return true;
     mif::Record(mif::Event::FallbackReason,((m_identifier&0x00ffffffu)<<8)|(reason&0xffu));
     mif::SuspendDynamicSensitivity();
     // Never reconstruct native queues or merge the old raw epoch into them.
@@ -156,16 +156,22 @@ void RawMouseDevice::EnterPassthrough(unsigned reason) {
     rawmouse::ReleaseSlot(m_slot);
     rawmouse::YieldRegistrationIfIdle();
     m_slot = rawmouse::kInvalidSlot;
-    unsigned code = 0;
+    // A native alias or terminal capture failure can be the first observation
+    // after Alt+Tab. Do not transfer a foreground acquisition already revoked.
+    const bool lostFocus = RawFocusLost();
+    if (lostFocus)
+        m_acquired = false;
+    HRESULT acquisition = DI_OK;
     if (m_acquired) {
-        const HRESULT result = m_inner->Acquire();
-        if (FAILED(result)) {
+        acquisition = m_inner->Acquire();
+        if (FAILED(acquisition))
             m_acquired = false;
-            code = static_cast<unsigned>(result);
-        }
     }
     m_passthrough = true;
-    mif::Record(mif::Event::NativeFallback, code);
+    mif::Record(mif::Event::NativeFallback, FAILED(acquisition) ? static_cast<unsigned>(acquisition) : 0u);
+    // This read lost a previously acquired device. Do not hide that behind
+    // a second native operation returning NOTACQUIRED; let the game retry.
+    return !lostFocus && !FAILED(acquisition);
 }
 
 // Called with m_stateLock held. Native acquisition is authoritative after handover.
@@ -203,16 +209,19 @@ bool RawMouseDevice::RecoverRawLoss() {
         DropRawAcquisition();
         return false;
     }
-    EnterPassthrough(kCaptureFallback);
-    return true;
+    return EnterPassthrough(kCaptureFallback);
 }
 
-bool RawMouseDevice::ReconcileFocus() {
+bool RawMouseDevice::RawFocusLost() const {
     if (m_passthrough || !m_acquired || !mif::ActiveSettings().fixAltTab)
         return false;
     const HWND root = m_window ? GetAncestor(m_window, GA_ROOT) : nullptr;
-    if (m_focusEpoch == rawmouse::FocusEpoch() &&
-        (!m_window || GetForegroundWindow() == (root ? root : m_window)))
+    return m_focusEpoch != rawmouse::FocusEpoch() ||
+           (m_window && GetForegroundWindow() != (root ? root : m_window));
+}
+
+bool RawMouseDevice::ReconcileFocus() {
+    if (!RawFocusLost())
         return false;
     DropRawAcquisition();
     return true;
@@ -299,7 +308,7 @@ HRESULT STDMETHODCALLTYPE RawMouseDevice::Acquire() {
     const bool stopped = rawmouse::CaptureStopped();
     if (m_acquired && !stopped)
         return DIERR_INPUTLOST; // Temporarily paused Raw acquisition.
-    if (stopped || !rawmouse::SetConsumerEnabled(m_slot, true)) {
+    if (stopped || !rawmouse::SetConsumerEnabled(m_slot, true, &m_focusEpoch)) {
         // Revoke Raw before entering passthrough. This explicit Acquire owns
         // the native call and returns its HRESULT once.
         DropRawAcquisition();
@@ -308,7 +317,6 @@ HRESULT STDMETHODCALLTYPE RawMouseDevice::Acquire() {
         EnterPassthrough(kCaptureFallback);
         return AcquireNative();
     }
-    m_focusEpoch = rawmouse::FocusEpoch();
     m_acquired = true;
     // Other native or not-yet-acquired devices cannot redirect this window.
     if (m_window)

@@ -160,8 +160,12 @@ void OriginalWordNeedsGeometry() {
     *At(firstH - 6) = 0xb8;
     const auto writes = firstHWrites;
     mif::SuspendDynamicSensitivity();
-    Check(Coverage(0) == mif::CameraDegraded && Word(firstH) == H && !timer.deadline,
+    Check(Coverage(0) == mif::CameraDegraded && Word(firstH) == H,
           "original DWORD needs positive instruction geometry even if the cache can be flushed");
+    const auto attempts = freezeAttempts;
+    Advance(1000); // Drain the wake legitimately armed before the fixture lost its geometry.
+    Check(!timer.deadline && attempts == freezeAttempts && Coverage(0) == mif::CameraDegraded,
+          "permanent geometry uncertainty neither retries writes nor schedules new wakes");
     *At(firstH - 6) = 0xd9;
     mif::SuspendDynamicSensitivity();
     Check(mif::CurrentSensitivityState() == mif::SensitivityState::Suspended && firstHWrites == writes,
@@ -235,6 +239,161 @@ void Geometry(bool direct, bool verticalFirst) {
         Check(Word(sibling) == siblingOriginal, "update cannot reinstall a retired sibling");
     }
 }
+// A routine can lose its certificate while Raw is still serving the other
+// routines. A temporary busy freeze must not strand its old sensitivity cells.
+void LocalRetirementRetry() {
+    Begin();
+    const auto installed = Word(firstH);
+    Check(installed != H && (Coverage(4) & mif::CameraAngularNormalized),
+          "fixture begins with owned operands and independent active sites");
+    // Alter only the downstream flow at the first site, away from both
+    // redirected operands; it no longer qualifies for angular correction.
+    *At(0x50EFD2) = 0x90;
+    freezeBusy = true;
+    mif::UpdateSensitivity();
+    Check(Word(firstH) == installed && Coverage(0) == mif::CameraDegraded,
+          "transient lock contention reports the retired but still owned site");
+    const auto other = Word(aimH);
+    const auto attempts = freezeAttempts;
+    for(int i=0;i<20;++i)mif::UpdateSensitivity();
+    Check(freezeAttempts == attempts && schedules == 1 && timerCreates == 1,
+          "normal Raw updates cannot spin on a rejected routine or arm duplicate wakes");
+    freezeBusy = false;
+    Advance(1000);
+    mif::UpdateSensitivity();
+    Check(Word(firstH) == H && Word(firstV) == V && Coverage(0) == mif::CameraConflict,
+          "successful cleanup restores both operands without reactivating the invalid site");
+    Check(Word(aimH) == other && (Coverage(4) & mif::CameraAngularNormalized),
+          "retry of a retired site preserves unrelated working camera paths");
+}
+void LocalThenNative() {
+    Begin();
+    *At(0x50EFD2) = 0x90;
+    freezeBusy = true;
+    mif::UpdateSensitivity();
+    Check(timer.deadline && (Coverage(4) & mif::CameraAngularNormalized), "Raw queued only its rejected site");
+    freezeBusy = false;
+    mif::SuspendDynamicSensitivity();
+    Check(Coverage(4) == mif::CameraSuspended && Word(aimH) == H && Word(aimV) == V,
+          "a pending local wake does not postpone native handover of healthy sites");
+    const auto attempts = freezeAttempts;
+    Advance(1000);
+    Check(mif::CurrentSensitivityState() == mif::SensitivityState::Suspended && !timer.deadline &&
+          freezeAttempts == attempts && schedules == 1,
+          "one coalesced wake drains without touching already-restored native sites");
+}
+void LostReferences() {
+    Begin();
+    regions[11].protection = PAGE_NOACCESS;
+    freezeBusy = true;
+    mif::UpdateSensitivity();
+    const auto attempts = freezeAttempts;
+    for(int i=0;i<20;++i)mif::UpdateSensitivity();
+    Check(Coverage(0) == mif::CameraDegraded && Coverage(4) == mif::CameraDegraded &&
+          attempts == freezeAttempts && schedules == 1,
+          "unreadable game references retire once without per-poll freezes");
+    regions[11].protection = PAGE_READWRITE;
+    freezeBusy = false;
+    Advance(1000);
+    Check(mif::CurrentSensitivityState() == mif::SensitivityState::Unavailable && !timer.deadline &&
+          Word(firstH) == H && Word(aimV) == V && Coverage(4) == mif::CameraSuspended,
+          "all owned cells are withdrawn without reactivating on reference recovery");
+}
+void LocalAdmissionFailure(bool nativeFirst = false) {
+    Begin();
+    *At(0x50EFD2) = 0x90;
+    freezeBusy = denyTimer = true;
+    mif::UpdateSensitivity();
+    for(int i=0;i<20;++i)mif::UpdateSensitivity();
+    Check(Coverage(0) == mif::CameraDegraded && timerCreates == 1 && !timer.deadline,
+          "timer allocation failure cannot allocate repeatedly on every Raw poll");
+    freezeBusy = denyTimer = false;
+    if (nativeFirst) {
+        mif::SuspendDynamicSensitivity();
+        Check(mif::CurrentSensitivityState() == mif::SensitivityState::Suspended &&
+                Word(firstH) == H && Word(aimV) == V && timerCreates == 1 && !timer.deadline,
+              "first native handover is immediate even inside Raw's failed-allocation cooldown");
+        return;
+    }
+    Advance(1000);
+    mif::UpdateSensitivity();
+    Advance(1000);
+    Check(timerCreates == 2 && !timer.deadline && Word(firstH) == H && Coverage(0) == mif::CameraConflict,
+          "Raw retries admission after backoff and eventually uninstalls the rejected routine");
+}
+// Deterministic schedules combine pre-restored/foreign vertical words with
+// changing lock availability. Each mask starts in a fresh process, like the game.
+void MixedRetirement(unsigned mask) {
+    Begin();
+    std::array<std::uintptr_t, 5> h{};
+    std::array<std::uint32_t, 5> installedH{}, installedV{}, changedV{};
+    for (unsigned i = 0; i < h.size(); ++i) {
+        const auto& routine = mif::cameraRoutines[i];
+        const auto original = camera010::Fixture(i);
+        const auto read = [](std::uintptr_t, float&, void*) noexcept { return false; };
+        mif::CameraOperandPlan plan{};
+        Check(mif::AnalyzeCameraOperands(original.data(), original.size(), routine.entry,
+                routine.verticalOperand - 2, H, V, read, nullptr, plan),
+              "fixture identifies each independent camera operand");
+        if (!plan.horizontal) return;
+        h[i] = plan.horizontal;
+        installedH[i] = Word(h[i]);
+        installedV[i] = Word(routine.verticalOperand);
+        // The fixture owner restores or redirects this word independently.
+        changedV[i] = ((i + mask) % 2 == 0) ? H : V;
+        if (mask & (1u << i)) Store(routine.verticalOperand, changedV[i]);
+    }
+    freezeBusy = true;
+    mif::UpdateSensitivity();
+    Check(timer.deadline && timerCreates == 1, "all rejected routines share one deferred wake");
+    std::uint32_t random = 0xaf734502u ^ mask;
+    for (unsigned step = 0; step < 18; ++step) {
+        random = random * 1664525u + 1013904223u;
+        freezeBusy = (random & 3u) != 0;
+        if (random & 16u) mif::UpdateSensitivity();
+        callbackBusyLock = (random & 32u) != 0;
+        Advance(15u + (random >> 24));
+        callbackBusyLock = false;
+        for (unsigned i = 0; i < h.size(); ++i) {
+            const auto v = mif::cameraRoutines[i].verticalOperand;
+            if (mask & (1u << i)) {
+                Check(Word(v) == changedV[i] && !(Coverage(i) & mif::CameraAngularNormalized),
+                      "withdrawals never overwrite a foreign/restored word or reactivate a rejected site");
+            } else {
+                Check(Word(h[i]) == installedH[i] && Word(v) == installedV[i] &&
+                        (Coverage(i) & mif::CameraAngularNormalized),
+                      "arbitrary peer retirements and retries keep healthy sites installed");
+            }
+        }
+    }
+    freezeBusy = false;
+    Advance(1000);
+    Check(!timer.deadline && timerCreates == 1, "bounded retry drains without duplicate timers");
+    for (unsigned i = 0; i < h.size(); ++i) if (mask & (1u << i))
+        Check(Coverage(i) == mif::CameraConflict && Word(h[i]) == H, "eventual cleanup of only the owned sibling");
+    mif::SuspendDynamicSensitivity();
+    Check(mif::CurrentSensitivityState() == mif::SensitivityState::Suspended, "explicit native handover drains all healthy peers");
+    for (unsigned i = 0; i < h.size(); ++i)
+        Check(Word(h[i]) == H && Word(mif::cameraRoutines[i].verticalOperand) == ((mask & (1u << i)) ? changedV[i] : V),
+              "full handover preserves every external word");
+}
+void LocalPartialRetirement() {
+    Begin();
+    *At(0x50EFD2) = 0x90;
+    partialRetirement = true;
+    mif::UpdateSensitivity();
+    Check(Word(firstH) == intermediate && Coverage(0) == mif::CameraDegraded, "short local withdrawal retains uncertainty");
+    const auto writes = firstHWrites;
+    Advance(1000);
+    for (unsigned i = 0; i < 12; ++i) { mif::UpdateSensitivity(); Advance(1000); }
+    Check(!timer.deadline && firstHWrites == writes && Word(firstH) == intermediate && Word(firstV) == V &&
+            Coverage(0) == mif::CameraDegraded && (Coverage(4) & mif::CameraAngularNormalized),
+          "no hot retry or foreign write once only unprovable ownership remains");
+    Store(firstH, H); // External fixture restores its own word.
+    mif::SuspendDynamicSensitivity();
+    Check(mif::CurrentSensitivityState() == mif::SensitivityState::Suspended && firstHWrites == writes,
+          "explicit handover accepts new positive proof without writing the foreign word");
+}
 void Handover(bool admissionFailure) {
     Begin();
     Check(mif::CurrentSensitivityState() == mif::SensitivityState::Active && timerCreates == 0,
@@ -251,6 +410,19 @@ void Handover(bool admissionFailure) {
             if (event == mif::Event::SensitivityFailure && errorCode == 8) *static_cast<bool*>(context) = true;
         }, &diagnosed);
         Check(diagnosed && schedules == 0, "timer creation failure remains visibly degraded with the OS cause");
+        const auto attempts = freezeAttempts;
+        for (int i = 0; i < 20; ++i) mif::SuspendDynamicSensitivity();
+        Check(timerCreates == 1 && freezeAttempts == attempts,
+              "repeated native fallback polls back off both allocation and freeze attempts");
+        Advance(1000);
+        denyTimer = false;
+        mif::SuspendDynamicSensitivity();
+        Check(timerCreates == 2 && schedules == 1, "later native observation can retry timer admission");
+        freezeBusy = false;
+        Advance(1000);
+        Check(mif::CurrentSensitivityState() == mif::SensitivityState::Suspended && !timer.deadline &&
+                Word(firstH) == H && Word(aimV) == V,
+              "recovered native timer retires every owned operand without additional device polls");
         return;
     }
     const auto attempts = freezeAttempts;
@@ -366,6 +538,7 @@ BOOL TryAcquireSRWLockExclusive(SRWLOCK*) {
     return TRUE;
 }
 void ReleaseSRWLockExclusive(SRWLOCK*) { lockHeld = false; }
+ULONGLONG GetTickCount64() { return now; }
 PTP_TIMER CreateThreadpoolTimer(PTP_TIMER_CALLBACK callback, void* context, void*) {
     Check(!lockHeld && !freezeOwned, "timer created outside camera and freeze locks");
     ++timerCreates;
@@ -410,6 +583,17 @@ int main(int argc, char** argv) {
     else if (!std::strcmp(name, "geometry_suspend")) Geometry(true, false);
     else if (!std::strcmp(name, "geometry_vertical_first")) Geometry(true, true);
     else if (!std::strcmp(name, "handover")) Handover(false);
+    else if (!std::strcmp(name, "local_retirement_retry")) LocalRetirementRetry();
+    else if (!std::strcmp(name, "local_then_native")) LocalThenNative();
+    else if (!std::strcmp(name, "lost_references")) LostReferences();
+    else if (!std::strcmp(name, "local_admission_failure")) LocalAdmissionFailure();
+    else if (!std::strcmp(name, "native_during_cooldown")) LocalAdmissionFailure(true);
+    else if (!std::strncmp(name, "mixed_retirement_", 17)) {
+        const auto mask = static_cast<unsigned>(std::strtoul(name + 17, nullptr, 10));
+        if (!mask || mask >= 32) return 2;
+        MixedRetirement(mask);
+    }
+    else if (!std::strcmp(name, "local_partial_retirement")) LocalPartialRetirement();
     else if (!std::strcmp(name, "timer_failure")) Handover(true);
     else return 2;
     if (failures) return 1;

@@ -12,6 +12,23 @@
 // position, the clicks, the wheel and the double clicks, are posted back to
 // the game window from here instead.
 namespace legacy {
+namespace detail {
+// Written only on the Raw capture thread, including silent release retirement.
+struct ButtonMemory { WPARAM keys{}; DWORD lastPressTicks[5]{}; };
+inline ButtonMemory buttons;
+} // namespace detail
+
+// Clear only previously held buttons that no physical mouse holds anymore.
+// The UI never saw an UP, so the next DOWN must start a fresh double-click
+// sequence. No message is posted to a background window.
+inline void RetirePhysicalReleases(unsigned released) noexcept {
+    constexpr WPARAM keys[] = {MK_LBUTTON, MK_RBUTTON, MK_MBUTTON, MK_XBUTTON1, MK_XBUTTON2};
+    for (unsigned i=0; i<sizeof(keys)/sizeof(keys[0]); ++i) {
+        if (!(released & (1u << i))) continue;
+        detail::buttons.keys &= ~keys[i];
+        detail::buttons.lastPressTicks[i] = 0;
+    }
+}
 
 // The cooperative game window, published after successful Raw acquisition.
 void SetTargetWindow(HWND window);

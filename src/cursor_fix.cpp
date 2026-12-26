@@ -1,4 +1,5 @@
 #include "cursor_fix.h"
+#include "input_window.h"
 #include "dpi_awareness.h"
 #include "config.h"
 #include "logger.h"
@@ -29,7 +30,7 @@ bool SameClipContext(HANDLE current) {
 bool ReleaseOwned() {
     if (!owned)
         return true;
-    DpiScope context(ownedWindow);
+    DpiScope context(ownedWindow, SystemDpiApi(), ActiveSettings().dpi, ownedContext);
     const auto threadContext = SystemDpiApi().threadContext;
     if (threadContext && !SameClipContext(threadContext())) {
         Record(Event::CursorFailure, ERROR_INVALID_DATA);
@@ -60,7 +61,7 @@ void RefreshLocked() {
     HWND target = nullptr;
     if (ActiveSettings().fixCursorClip)
         for (const auto &request : requests)
-            if (request.enabled && request.window && IsWindow(request.window)) {
+            if (request.enabled && IsProcessInputWindow(request.window)) {
                 const HWND root = GetAncestor(request.window, GA_ROOT);
                 if (foreground == (root ? root : request.window)) {
                     target = request.window;
@@ -80,6 +81,30 @@ void RefreshLocked() {
     }
     if (owned && !SameClipContext(currentContext) && !ReleaseOwned())
         return;
+    if (contested)
+        return;
+    RECT client{};
+    if (!GetClientRect(target, &client) || client.right <= client.left ||
+        client.bottom <= client.top) {
+        ReleaseOwned();
+        return;
+    }
+    POINT a{client.left, client.top}, b{client.right, client.bottom};
+    if (!ClientToScreen(target, &a) || !ClientToScreen(target, &b)) {
+        ReleaseOwned();
+        return;
+    }
+    const RECT desired{a.x, a.y, b.x, b.y};
+    const LONG left = GetSystemMetrics(SM_XVIRTUALSCREEN),
+               top = GetSystemMetrics(SM_YVIRTUALSCREEN);
+    const RECT desktop{left, top, left + GetSystemMetrics(SM_CXVIRTUALSCREEN),
+                       top + GetSystemMetrics(SM_CYVIRTUALSCREEN)};
+    // Our mutex cannot serialize other processes. Recheck foreground and
+    // sample the active confinement after potentially stale coordinate lookups.
+    if (GetForegroundWindow() != foreground || !IsProcessInputWindow(target)) {
+        ReleaseOwned();
+        return;
+    }
     RECT current{};
     if (!GetClipCursor(&current)) {
         Record(Event::CursorFailure, GetLastError());
@@ -90,28 +115,13 @@ void RefreshLocked() {
         ownedWindow = nullptr;
         ownedContext = nullptr;
         contested = true;
-    }
-    if (contested)
         return;
-    const LONG left = GetSystemMetrics(SM_XVIRTUALSCREEN),
-               top = GetSystemMetrics(SM_YVIRTUALSCREEN);
-    const RECT desktop{left, top, left + GetSystemMetrics(SM_CXVIRTUALSCREEN),
-                       top + GetSystemMetrics(SM_CYVIRTUALSCREEN)};
-    // A confinement not installed by us is never overwritten.
+    }
+    // Do not replace an observed third-party confinement.
     if (!owned && !Same(current, desktop)) {
         contested = true;
         return;
     }
-    RECT client{};
-    if (!GetClientRect(target, &client) || client.right <= client.left ||
-        client.bottom <= client.top) {
-        ReleaseOwned();
-        return;
-    }
-    POINT a{client.left, client.top}, b{client.right, client.bottom};
-    if (!ClientToScreen(target, &a) || !ClientToScreen(target, &b))
-        return;
-    const RECT desired{a.x, a.y, b.x, b.y};
     if (owned && Same(desired, ownedRect))
         return;
     if (ClipCursor(&desired)) {

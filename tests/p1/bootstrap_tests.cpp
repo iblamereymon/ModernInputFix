@@ -10,7 +10,9 @@ struct MEMORY_BASIC_INFORMATION {
 };
 static const void* unverifiedTarget=nullptr;
 static const void* exportedTarget=nullptr;
-static unsigned factoryImageRefs=0;
+static unsigned factoryImageRefs=0, factoryImageLookups=0;
+static thread_local bool createGuardHeld=false;
+static bool factoryLoaderUnderGuard=false;
 static HMODULE ImageForAddress(const void* address) {
     return reinterpret_cast<HMODULE>(address==exportedTarget?55:91);
 }
@@ -22,11 +24,17 @@ inline std::size_t TestVirtualQuery(const void* address, MEMORY_BASIC_INFORMATIO
 inline BOOL TestGetModuleHandleExW(DWORD flags, LPCWSTR address, HMODULE* module) {
     if (flags&GET_MODULE_HANDLE_EX_FLAG_PIN) return GetModuleHandleExW(flags,address,module);
     *module=ImageForAddress(address);
-    if (static_cast<const void*>(address)!=exportedTarget) ++factoryImageRefs;
+    if (static_cast<const void*>(address)!=exportedTarget) {
+        ++factoryImageRefs; ++factoryImageLookups;
+        if(createGuardHeld) factoryLoaderUnderGuard=true;
+    }
     return TRUE;
 }
 inline BOOL TestFreeLibrary(HMODULE module) {
-    if (module==reinterpret_cast<HMODULE>(91)) --factoryImageRefs;
+    if (module==reinterpret_cast<HMODULE>(91)) {
+        --factoryImageRefs;
+        if(createGuardHeld) factoryLoaderUnderGuard=true;
+    }
     return FreeLibrary(module);
 }
 #define VirtualQuery TestVirtualQuery
@@ -50,6 +58,8 @@ namespace rawmouse {bool Start(){++rawStarts;return false;}}
 
 namespace {
 constexpr auto kNativeDevice=77;
+HRESULT nativeCreateResult=S_OK;
+bool returnNullDevice=false;
 struct Factory : IUnknown {
     HRESULT STDMETHODCALLTYPE QueryInterface(REFIID iid, LPVOID* result) override {
         Factory* alias = IsEqualIID(iid, IID_IDirectInput8A) ? ansi :
@@ -62,8 +72,8 @@ struct Factory : IUnknown {
     ULONG STDMETHODCALLTYPE AddRef() override { return ++references; }
     ULONG STDMETHODCALLTYPE Release() override { return --references; }
     virtual HRESULT STDMETHODCALLTYPE CreateDevice(REFGUID, LPDIRECTINPUTDEVICE8A* out, LPUNKNOWN) {
-        *out=reinterpret_cast<LPDIRECTINPUTDEVICE8A>(kNativeDevice);
-        return S_OK;
+        *out=returnNullDevice || FAILED(nativeCreateResult) ? nullptr : reinterpret_cast<LPDIRECTINPUTDEVICE8A>(kNativeDevice);
+        return nativeCreateResult;
     }
     Factory* ansi=nullptr;
     Factory* wide=nullptr;
@@ -130,7 +140,7 @@ int main(int argc,char** argv){if(argc!=2)return 2;const char* t=argv[1];fake::e
  else if(std::strcmp(t,"bootstrap_thread_failure")==0){fake::threadFailure=true;TestDllMain(reinterpret_cast<HINSTANCE>(1),DLL_PROCESS_ATTACH,nullptr);check(mif::GetInitializationState()==mif::InitState::Fallback&&creates==0&&fake::beginThreadCalls==1,"CRT thread failure fallback");}
  else {
   if(std::strcmp(t,"disabled")==0){fake::fileExists=true;fake::fileData="[General]\nEnabled=0\n";fake::fileLength=20;}
-  else if(!std::strcmp(t,"raw_failure_camera")){fake::fileExists=true;fake::fileData="[Sensitivity]\nEnabled=1\n";fake::fileLength=static_cast<DWORD>(std::strlen(fake::fileData));}
+  else if(!std::strcmp(t,"raw_failure_camera")||!std::strcmp(t,"shared_target_other_receiver")||!std::strcmp(t,"aggregated_native_mouse")){fake::fileExists=true;fake::fileData="[Sensitivity]\nEnabled=1\n";fake::fileLength=static_cast<DWORD>(std::strlen(fake::fileData));}
   else if(std::strcmp(t,"load_failure")==0)fake::loadFailure=true;
   else if(std::strcmp(t,"export_failure")==0)fake::exportFailure=true;
   else if(std::strcmp(t,"enable_failure")==0)enableStatus=MH_ERROR_MEMORY_PROTECT;
@@ -149,6 +159,8 @@ int main(int argc,char** argv){if(argc!=2)return 2;const char* t=argv[1];fake::e
    if(!std::strcmp(t,"raw_failure_camera"))check(mif::CurrentSensitivityState()==mif::SensitivityState::Suspended,"unwrapped native mouse after Raw startup failure suspends the camera");
   }else if(std::strcmp(t,"unverified_factory_image")==0||std::strcmp(t,"retained_factory_image")==0){
    const bool verify=std::strcmp(t,"retained_factory_image")==0;
+   fake::afterSrwLock=[](SRWLOCK* p){if(p==&g_createHookLock)createGuardHeld=true;};
+   fake::beforeSrwRelease=[](SRWLOCK* p){if(p==&g_createHookLock)createGuardHeld=false;};
    if(verify)enableStatus=MH_ERROR_MEMORY_PROTECT;
    else unverifiedTarget=VtableEntry(&ansiFactory,kVtableCreateDevice);
    LPVOID input=nullptr;
@@ -156,6 +168,33 @@ int main(int argc,char** argv){if(argc!=2)return 2;const char* t=argv[1];fake::e
          "factory hook decisions preserve the original COM result");
    check(creates==(verify?2u:1u),"factory target must be in a verified executable image before patching");
    check(factoryImageRefs==(verify?1u:0u),"possible trampoline readers retain the target's own module reference");
+   check(!factoryLoaderUnderGuard,"do not hold the factory lock while acquiring or releasing a loader reference");
+   if(verify) {
+    enableStatus=MH_OK;
+    check(HookedDirectInput8Create(nullptr,0,IID_IDirectInput8A,&input,nullptr)==S_OK&&
+          g_createHookA.state.load()==mif::HookState::Enabled&&creates==2u,
+          "retry reuses the previously retained trampoline");
+    check(factoryImageRefs==1u&&!factoryLoaderUnderGuard,"retry retains exactly one image without loader lock inversion");
+    check(factoryImageLookups==1u,"retry of a valid retained trampoline needs no second loader lookup");
+   }
+  }else if(std::strcmp(t,"aggregated_native_mouse")==0){
+   LPVOID input=nullptr;
+   check(HookedDirectInput8Create(nullptr,0,IID_IDirectInput8A,&input,nullptr)==S_OK&&
+         g_createHookA.state.load()==mif::HookState::Enabled,"hook a classifiable ANSI factory");
+   LPDIRECTINPUTDEVICE8A output=nullptr;
+   const GUID nonMouse{};
+   const auto refs=ansiFactory.references;
+   check(HookedCreateDeviceA(&ansiFactory,nonMouse,&output,&ansiFactory)==S_OK&&
+         mif::CurrentSensitivityState()==mif::SensitivityState::Pending,"unrelated aggregates keep camera state");
+   nativeCreateResult=DIERR_INPUTLOST;
+   check(HookedCreateDeviceA(&ansiFactory,GUID_SysMouse,&output,&ansiFactory)==DIERR_INPUTLOST&&
+         mif::CurrentSensitivityState()==mif::SensitivityState::Pending,"a failed aggregate creates no native mouse");
+   nativeCreateResult=S_OK;
+   check(HookedCreateDeviceA(&ansiFactory,GUID_SysMouse,&output,&ansiFactory)==S_OK&&
+         output==reinterpret_cast<LPDIRECTINPUTDEVICE8A>(kNativeDevice)&&!rawStarts&&ansiFactory.references==refs,
+         "an aggregated system mouse and the controlling unknown are never wrapped or retained");
+   check(mif::CurrentSensitivityState()==mif::SensitivityState::Suspended,
+         "a successfully returned aggregated native mouse retires the camera");
   }else if(std::strcmp(t,"shared_target_other_receiver")==0){
    LPVOID input=nullptr;
    check(HookedDirectInput8Create(nullptr,0,IID_IDirectInput8A,&input,nullptr)==S_OK&&
@@ -163,8 +202,21 @@ int main(int argc,char** argv){if(argc!=2)return 2;const char* t=argv[1];fake::e
    sharedFactory.ansi=&ansiFactory;
    sharedFactory.wide=&sharedFactory;
    LPDIRECTINPUTDEVICE8A device=nullptr;
+   check(mif::CurrentSensitivityState()==mif::SensitivityState::Pending,"test configured camera");
+   const GUID nonMouse{};
+   check(HookedCreateDeviceA(&sharedFactory,nonMouse,&device,nullptr)==S_OK&&
+         mif::CurrentSensitivityState()==mif::SensitivityState::Pending,"unrelated device preserves camera state");
+   nativeCreateResult=DIERR_INPUTLOST;
+   check(CallCreate(&sharedFactory,&device)==DIERR_INPUTLOST&&
+         mif::CurrentSensitivityState()==mif::SensitivityState::Pending,"failed creation cannot hand over a mouse");
+   nativeCreateResult=S_OK;returnNullDevice=true;
+   check(CallCreate(&sharedFactory,&device)==S_OK&&!device&&
+         mif::CurrentSensitivityState()==mif::SensitivityState::Pending,"empty output does not disable camera");
+   returnNullDevice=false;
    check(CallCreate(&sharedFactory,&device)==S_OK&&device==reinterpret_cast<LPDIRECTINPUTDEVICE8A>(kNativeDevice)&&
          rawStarts==0,"an unexpected receiver of the same target keeps its native device");
+   check(mif::CurrentSensitivityState()==mif::SensitivityState::Suspended,
+         "an observed native system mouse escaping on a shared entry retires camera ownership");
   }else if(shared){
    LPVOID first=nullptr,second=nullptr;
    check(VtableEntry(&ansiFactory,kVtableCreateDevice)==VtableEntry(wide,kVtableCreateDevice),"fixture has one common native CreateDevice target");

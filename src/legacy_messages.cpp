@@ -1,4 +1,5 @@
 #include "legacy_messages.h"
+#include "input_window.h"
 
 #include "clock.h"
 #include "raw_input.h"
@@ -34,12 +35,12 @@ bool g_classWantsDoubleClicks = false;
 DWORD g_doubleClickTime = 500;
 LONG g_doubleClickWidth = 4;
 LONG g_doubleClickHeight = 4;
-DWORD g_lastPressTicks[kMouseButtonCount] = {};
+DWORD (&g_lastPressTicks)[kMouseButtonCount] = detail::buttons.lastPressTicks;
 POINT g_lastPressPosition[kMouseButtonCount] = {};
 
 // The MK_ flags Windows would have put in wParam, kept in step with the button
 // transitions so the synthesised messages carry the state the real ones would.
-WPARAM g_mouseKeyFlags = 0;
+WPARAM& g_mouseKeyFlags = detail::buttons.keys;
 
 // 500 posts a second matches the frame rate this game reaches and is a small
 // fraction of the packet rate that caused the problem. Nothing is posted at
@@ -79,11 +80,11 @@ LONG Clamp(LONG value, LONG low, LONG high) {
 // Where Windows has put the cursor, in the game window's client coordinates.
 bool CursorPosition(HWND window, POINT* client) {
     POINT point = {};
-    if (!GetCursorPos(&point) || !ScreenToClient(window, &point)) {
+    if (g_clientWidth <= 0 || g_clientHeight <= 0 || !GetCursorPos(&point) || !ScreenToClient(window, &point)) {
         return false;
     }
-    client->x = Clamp(point.x, 0, g_clientWidth > 0 ? g_clientWidth - 1 : 0);
-    client->y = Clamp(point.y, 0, g_clientHeight > 0 ? g_clientHeight - 1 : 0);
+    client->x = Clamp(point.x, 0, g_clientWidth - 1);
+    client->y = Clamp(point.y, 0, g_clientHeight - 1);
     return true;
 }
 
@@ -120,9 +121,11 @@ void SetTargetWindow(HWND window) {
 HWND TargetWindow() { return CurrentTargetWindow(); }
 
 namespace {
-void UpdateTargetMetrics(HWND window) {
-    if (!window || !IsWindow(window)) {
-        return;
+bool UpdateTargetMetrics(HWND window) {
+    if (!mif::IsProcessInputWindow(window)) {
+        g_metricsWindow = nullptr;
+        g_clientWidth = g_clientHeight = 0;
+        return false;
     }
 
     mif::DpiScope dpi(window);
@@ -138,12 +141,15 @@ void UpdateTargetMetrics(HWND window) {
     if (GetClientRect(window, &client)) {
         g_clientWidth = client.right - client.left;
         g_clientHeight = client.bottom - client.top;
+    } else {
+        g_clientWidth = g_clientHeight = 0;
     }
 
     g_classWantsDoubleClicks = (GetClassLongPtrW(window, GCL_STYLE) & CS_DBLCLKS) != 0;
     g_doubleClickTime = GetDoubleClickTime();
     g_doubleClickWidth = GetSystemMetrics(SM_CXDOUBLECLK);
     g_doubleClickHeight = GetSystemMetrics(SM_CYDOUBLECLK);
+    return true;
 }
 
 } // namespace
@@ -163,22 +169,23 @@ void TrackCursor() {
     HWND window = CurrentTargetWindow();
     if (!mif::ActiveSettings().fixCursorPosition)
         return;
-    if (window != g_metricsWindow)
-        UpdateTargetMetrics(window);
-    if (!window || g_clientWidth <= 0 || g_clientHeight <= 0) {
+    if (!window)
         return;
-    }
 
+    // A new window gets a fresh budget; a temporarily empty/minimized client
+    // must be rechecked even if the one-second maintenance timer hasn't fired.
+    const LONGLONG lastPost = window == g_metricsWindow ? g_lastCursorPostTicks : 0;
     LONGLONG now = 0;
-    LONGLONG elapsed = inputclock::MicrosSince(g_lastCursorPostTicks, &now);
+    LONGLONG elapsed = inputclock::MicrosSince(lastPost, &now);
     if (elapsed < 0) {
         return;
     }
-    if (g_lastCursorPostTicks && elapsed < kCursorPostIntervalMicros) {
+    if (lastPost && elapsed < kCursorPostIntervalMicros) {
         return;
     }
+    if (!UpdateTargetMetrics(window)) // At the cursor-post budget, not every raw packet.
+        return;
     g_lastCursorPostTicks = now;
-    UpdateTargetMetrics(window); // At the existing cursor-post budget, not every raw packet.
     mif::DpiScope dpi(window);
     POINT position = {};
     if (!CursorPosition(window, &position)) {
@@ -204,19 +211,17 @@ void PostButtons(USHORT flags, LONG wheel) {
     }
 
     HWND window = CurrentTargetWindow();
-    UpdateTargetMetrics(window);
-    mif::DpiScope dpi(window);
-    if (!window)
+    if (!UpdateTargetMetrics(window))
         return;
+    mif::DpiScope dpi(window);
     if (!(flags & 0x03ffu)) {
         PostWheels(window, flags, wheel);
         return;
     }
     POINT cursor = {};
-    if (!CursorPosition(window, &cursor)) {
-        PostWheels(window, flags, wheel);
-        return;
-    }
+    // A transient coordinate failure prevents posting a client message, not
+    // observing physical button transitions used by the next move or wheel.
+    const bool havePosition = CursorPosition(window, &cursor);
 
     LPARAM position = MAKELPARAM(static_cast<WORD>(cursor.x), static_cast<WORD>(cursor.y));
 
@@ -264,7 +269,7 @@ void PostButtons(USHORT flags, LONG wheel) {
             WPARAM wParam = button.extraButton ? MAKEWPARAM(CurrentKeyFlags(), button.extraButton)
                                                : CurrentKeyFlags();
             const bool posted =
-                PostChecked(window, isDoubleClick ? button.doubleClickMessage : button.downMessage,
+                havePosition && PostChecked(window, isDoubleClick ? button.doubleClickMessage : button.downMessage,
                             wParam, position);
             // Failed clicks are never replayed or used as a delivered double-click
             // candidate. Physical key flags still follow the current report.
@@ -277,7 +282,8 @@ void PostButtons(USHORT flags, LONG wheel) {
             g_mouseKeyFlags &= ~button.keyFlag;
             WPARAM wParam = button.extraButton ? MAKEWPARAM(CurrentKeyFlags(), button.extraButton)
                                                : CurrentKeyFlags();
-            PostChecked(window, button.upMessage, wParam, position);
+            if (!havePosition || !PostChecked(window, button.upMessage, wParam, position))
+                g_lastPressTicks[index] = 0;
         }
     }
 

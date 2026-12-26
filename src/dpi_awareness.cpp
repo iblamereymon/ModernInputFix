@@ -91,10 +91,11 @@ void InitializeDpi(bool enabled, bool startupSerialized) noexcept {
     Record(Event::DpiState, static_cast<unsigned>(EffectiveDpiMode()));
 }
 DpiScope::DpiScope(HWND window) noexcept : DpiScope(window, SystemDpiApi(), ActiveSettings().dpi) {}
-DpiScope::DpiScope(HWND window, const DpiApi &functions, bool enabled) noexcept {
-    if (!enabled || !window || !functions.windowContext || !functions.setThread)
+DpiScope::DpiScope(HWND window, const DpiApi &functions, bool enabled, HANDLE context) noexcept {
+    if (!enabled || !functions.setThread)
         return;
-    const HANDLE context = functions.windowContext(window);
+    if (!context && window && functions.windowContext)
+        context = functions.windowContext(window);
     if (!context)
         return;
     previous_ = functions.setThread(context);

@@ -85,6 +85,12 @@ void Emit(LONG x, LONG y, USHORT buttons = 0, std::uintptr_t device = 17) {
 int changingSlot = rawmouse::kInvalidSlot;
 SRWLOCK* firstPeerLock = nullptr;
 
+void FlushCopiedFocus() { rawmouse::FlushFocusEpoch(true); }
+void FocusAndPress() {
+    rawmouse::FlushFocusEpoch(true);
+    Emit(0, 0, RI_MOUSE_RIGHT_BUTTON_DOWN, 17);
+}
+
 void ResetChangingSlot() { rawmouse::Reset(changingSlot); }
 
 void ResetDuringFirstPublication(SRWLOCK* lock) {
@@ -128,6 +134,53 @@ void LoadBatch(unsigned count) {
         std::memcpy(packet + 22, &wheel, 2);
         std::memcpy(packet + 28, &x, 4);
         std::memcpy(packet + 32, &y, 4);
+    }
+}
+
+// Input generated over another process can still be queued when the game
+// regains focus. The OS generation code must survive copying and batching.
+void BackgroundGenerationCases(const char* name) {
+    const int first = Acquire(), second = Acquire();
+    Emit(0, 0, RI_MOUSE_RIGHT_BUTTON_DOWN, 17);
+    Read(first); Read(second);
+    const bool buffered = std::strstr(name, "buffer") != nullptr;
+    if (!buffered) {
+        LoadIndividualPacket();
+        fake::rawPacket.header.hDevice = reinterpret_cast<HANDLE>(18);
+        const bool headerOnly = std::strstr(name, "header") != nullptr;
+        fake::rawPacket.header.wParam = headerOnly ? RIM_INPUTSINK : RIM_INPUT;
+        const WPARAM messageCode = headerOnly ? RIM_INPUT : RIM_INPUTSINK;
+        rawmouse::RawInputWndProc(fake::rawOwner, WM_INPUT, messageCode, 0);
+        Check(fake::defaultRawCalls == (headerOnly ? 1u : 0u), "Win32 default cleanup follows the WM_INPUT envelope");
+        fake::rawPacket.data.mouse = Report(11, -15);
+        fake::rawPacket.header.wParam = RIM_INPUT;
+        rawmouse::RawInputWndProc(fake::rawOwner, WM_INPUT, RIM_INPUT, 0);
+    } else {
+        const bool wow = std::strstr(name, "wow64") != nullptr;
+        const unsigned header = wow ? 24 : 16, size = header + 24;
+        boundary::rawBuffer.assign(3 * size, 0);
+        boundary::rawBufferCount = 3;
+        for (unsigned i = 0; i < 3; ++i) {
+            auto* p = boundary::rawBuffer.data() + i * size;
+            const unsigned device = 18 + i;
+            const LONG x = i == 0 ? 7 : (i == 1 ? 50 : 4), y = i == 0 ? -9 : (i == 1 ? -50 : -6);
+            const USHORT flags = i == 1 ? RI_MOUSE_LEFT_BUTTON_DOWN | RI_MOUSE_WHEEL : 0u;
+            const SHORT wheel = 120;
+            std::memcpy(p + 4, &size, 4); std::memcpy(p + 8, &device, 4);
+            // Native x86 header WPARAM is at byte 12; WOW64 bulk uses the
+            // native 64-bit header, where this WPARAM starts at byte 16.
+            p[wow ? 16 : 12] = static_cast<BYTE>(i == 1 ? RIM_INPUTSINK : RIM_INPUT);
+            std::memcpy(p + header + 4, &flags, 2); std::memcpy(p + header + 6, &wheel, 2);
+            std::memcpy(p + header + 12, &x, 4); std::memcpy(p + header + 16, &y, 4);
+        }
+        rawmouse::g_wow64 = wow;
+        rawmouse::ReadBufferedBatch();
+    }
+    for (const int slot : {first, second}) {
+        const auto sample = Read(slot);
+        Check(sample.x == 11 && sample.y == -15 && sample.wheel == 0 && sample.buttons == 2,
+              "delayed background click, wheel and movement cannot leak into either foreground consumer");
+        rawmouse::ReleaseSlot(slot);
     }
 }
 
@@ -288,6 +341,30 @@ int main(int argc, char** argv) {
     const char* name = argv[1];
     mif::Settings settings;
     settings.fixStuckButtons = false;
+    if (!std::strncmp(name, "late_background_", 16)) {
+        settings.fixAltTab = std::strstr(name, "poll_only") == nullptr;
+        settings.fixStuckButtons = std::strstr(name, "optout") == nullptr;
+    }
+    if (!std::strncmp(name, "quit_peek_", 10)) {
+        settings.bufferedInput = false; // Exercise the individual-message drain as well.
+        mif::PublishSettings(settings);
+        fake::quitAtPeekFilter = !std::strcmp(name, "quit_peek_input") ? WM_INPUT :
+            (!std::strcmp(name, "quit_peek_device_change") ? WM_INPUT_DEVICE_CHANGE : WM_TIMER);
+        fake::getMessageOverride = [](MSG* message) {
+            if (++fake::messageCalls != 1) return 0; // A second wait would block on a real empty queue.
+            *message = {};
+            message->message = WM_INPUT;
+            return 1;
+        };
+        Check(rawmouse::RawInputThread(nullptr) == 0 && !fake::quitAtPeekFilter,
+              "capture worker received quit inside its selected filtered peek");
+        Check(fake::messageCalls == 1 && fake::rawReads == 1,
+              "filtered WM_QUIT ends the pump, without a bogus raw read or second wait");
+        Check(fake::windowDestroys == 1 && fake::classUnregisters == 1,
+              "filtered quit retires capture window and class");
+        std::printf("PASS: %s\n", name);
+        return 0;
+    }
     mif::PublishSettings(settings);
     mif_test::RawCaptureFixture fixture;
     const bool foreignStartup = !std::strcmp(name, "startup_preserves_foreign");
@@ -373,6 +450,54 @@ int main(int argc, char** argv) {
         QueryCases(name);
     } else if (!std::strncmp(name, "gap_", 4)) {
         GapCases(name);
+    } else if (!std::strncmp(name, "late_background_", 16)) {
+        const int slot = Acquire();
+        Emit(0, 0, RI_MOUSE_RIGHT_BUTTON_DOWN, 17);
+        Check(Read(slot).buttons == 2, "start physically held and consume its old latch");
+        const bool newEpoch = std::strstr(name, "newer_press") != nullptr;
+        const bool observed = std::strstr(name, "observed") != nullptr;
+        const bool second = std::strstr(name, "other_held") != nullptr;
+        if (observed) rawmouse::FlushFocusEpoch(true);
+        if (second) { Emit(0,0,RI_MOUSE_RIGHT_BUTTON_DOWN,18); Read(slot); }
+        if (newEpoch) fake::afterRawDataCopy = &FocusAndPress;
+        LoadIndividualPacket();
+        fake::rawPacket.data.mouse = Report(90, -77, RI_MOUSE_RIGHT_BUTTON_UP | RI_MOUSE_WHEEL);
+        fake::rawPacket.data.mouse.usButtonData = 120;
+        fake::rawPacket.header.wParam = RIM_INPUTSINK;
+        rawmouse::RawInputWndProc(fake::rawOwner, WM_INPUT, RIM_INPUTSINK, 0);
+        fake::afterRawDataCopy = nullptr;
+        const bool laterDown = std::strstr(name, "ordered_press") != nullptr;
+        if (laterDown) Emit(0, 0, RI_MOUSE_RIGHT_BUTTON_DOWN, 17);
+        Emit(7, -11, 0, 17);
+        const auto out = Read(slot);
+        Check(out.buttons == (newEpoch || second || laterDown ? 2u : 0u), "honor release without harming a newer epoch or other device's held button");
+        Check(out.wheel == 0 && out.x == 7 && out.y == -11, "do not replay background movement or wheel");
+        rawmouse::ReleaseSlot(slot);
+    } else if (!std::strncmp(name, "sink_", 5)) {
+        BackgroundGenerationCases(name);
+    } else if (!std::strcmp(name, "focus_copy_data") || !std::strcmp(name, "focus_copy_buffer")) {
+        const int slot = Acquire();
+        Emit(0, 0);
+        const unsigned epoch = rawmouse::FocusEpoch();
+        // Focus is lost and regained after a button-down has left the OS queue.
+        // A later neutral packet must not import its held bit into the new epoch.
+        if (!std::strcmp(name, "focus_copy_data")) {
+            LoadIndividualPacket();
+            fake::afterRawDataCopy = &FlushCopiedFocus;
+            rawmouse::ReadRawInput(nullptr);
+            fake::afterRawDataCopy = nullptr;
+        } else {
+            LoadBatch(1);
+            fake::afterRawBufferCopy = &FlushCopiedFocus;
+            rawmouse::ReadBufferedBatch();
+            fake::afterRawBufferCopy = nullptr;
+        }
+        Check(rawmouse::FocusEpoch() != epoch, "test crossed a real focus boundary");
+        Emit(9, -11);
+        const auto sample = Read(slot);
+        Check(sample.x == 9 && sample.y == -11 && sample.wheel == 0 && sample.buttons == 0,
+              "old copy cannot seed physical held state across a focus boundary");
+        rawmouse::ReleaseSlot(slot);
     } else if (!std::strcmp(name, "global_copy_gap")) {
         changingSlot = Acquire();
         LoadIndividualPacket();

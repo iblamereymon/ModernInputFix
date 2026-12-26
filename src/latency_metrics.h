@@ -11,10 +11,10 @@ struct LatencySnapshot {
     std::array<unsigned,33> bins{};
     std::uint64_t count=0;
     unsigned sumUs=0,maximumUs=0;
-    bool sumSaturated=false,binsSaturated=false;
+    bool sumSaturated=false,binsSaturated=false,maxLowerBound=false;
     bool MeanAvailable() const noexcept { return count!=0&&!sumSaturated&&!binsSaturated; }
-    bool PercentilesAvailable() const noexcept { return count!=0&&!binsSaturated; }
-    bool Percentile999Available() const noexcept { return count>=1000&&!binsSaturated; }
+    bool PercentilesAvailable() const noexcept { return count!=0&&!binsSaturated&&!maxLowerBound; }
+    bool Percentile999Available() const noexcept { return count>=1000&&PercentilesAvailable(); }
     unsigned PercentileUpper(unsigned percent) const noexcept {
         return percent>100?0:PercentileUpperPermille(percent*10);
     }
@@ -45,7 +45,7 @@ bool SaturatingAdd(std::atomic<Counter>& counter,unsigned amount) noexcept {
 }
 template<typename Counter>
 class BasicLatencyHistogram {
-    static constexpr unsigned kBinLoss=1u,kSumLoss=2u;
+    static constexpr unsigned kBinLoss=1u,kSumLoss=2u,kValueLoss=4u;
     // Explicit initialization also covers default-constructed C++17 atomics.
     std::array<std::atomic<Counter>,33> bins_{};
     std::atomic<Counter> sum_{0};
@@ -54,12 +54,13 @@ public:
     BasicLatencyHistogram() noexcept {
         for(auto& bin:bins_)std::atomic_init(&bin,Counter{0});
     }
-    void Record(unsigned micros) noexcept {
+    // clipped distinguishes a real UINT_MAX from a duration above that bound.
+    void Record(unsigned micros, bool clipped=false) noexcept {
         unsigned bin=0;
         for(unsigned v=micros;v;v>>=1)++bin;
         const unsigned binLoss=SaturatingAdd(bins_[bin],1)?kBinLoss:0;
         const unsigned sumLoss=SaturatingAdd(sum_,micros)?kSumLoss:0;
-        const unsigned lost=binLoss|sumLoss;
+        const unsigned lost=binLoss|sumLoss|(clipped ? (kValueLoss|kSumLoss) : 0);
         if(lost&&(loss_.load(std::memory_order_relaxed)&lost)!=lost)
             loss_.fetch_or(lost,std::memory_order_relaxed);
         unsigned old=maximum_.load(std::memory_order_relaxed);
@@ -73,6 +74,7 @@ public:
         const unsigned lost=loss_.load(std::memory_order_relaxed);
         s.binsSaturated=(lost&kBinLoss)!=0;
         s.sumSaturated=(lost&kSumLoss)!=0;
+        s.maxLowerBound=(lost&kValueLoss)!=0;
         return s;
     }
 };

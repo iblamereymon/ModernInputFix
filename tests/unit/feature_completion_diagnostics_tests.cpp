@@ -332,6 +332,21 @@ void HistogramCases() {
     Check(!mif::detail::SaturatingAdd(counter,1)&&counter==upper,"a production counter represents exact saturation boundary");
     Check(!mif::detail::SaturatingAdd(counter,0)&&mif::detail::SaturatingAdd(counter,1)&&counter==upper,
           "zero delta preserves capacity and a lost unit cannot wrap");
+    // Exercise the production LONGLONG -> histogram boundary, not just Record(unsigned).
+    // A suspended client may report an age of more than ~71 minutes.
+    mif::detail::PublishDiagnostics(mif::DiagnosticPhase::Running,
+        static_cast<unsigned>(mif::DiagnosticCategory::LatencyStatistics));
+    mif::RecordInputElapsed(mif::LatencyMetric::OldestInputAge, static_cast<LONGLONG>(upper) + 1);
+    const auto longAge = mif::InputLatency(mif::LatencyMetric::OldestInputAge).Snapshot();
+    Check(longAge.count == 1 && longAge.sumSaturated && !longAge.binsSaturated &&
+          !longAge.MeanAvailable() && !longAge.PercentilesAvailable(),
+          "unrepresentable single duration must not be reported as an exact mean/bucket upper bound");
+    mif::detail::LatencyOutputState lastLongAge;
+    char ageRow[512]{};
+    Check(mif::detail::FormatLatencyRow(ageRow, sizeof(ageRow), 5, mif::LatencyMetric::OldestInputAge,
+          longAge, lastLongAge) > 0 && std::strstr(ageRow, "max_lower_bound=1"),
+          "an out-of-range sample explicitly marks the capped maximum as a lower bound");
+
     mif::LatencyHistogram ordinary;
     ordinary.Record(upper);
     auto snap=ordinary.Snapshot();

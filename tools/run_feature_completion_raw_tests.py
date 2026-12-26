@@ -12,7 +12,11 @@ CASES = [
     'apply_failure', 'active_query_failure', 'large_table', 'growing_table',
     'page_registration', 'overlay_pause', 'idle_removal_failure',
     'active_registration_absent', 'gap_release', 'gap_unplug', 'gap_absolute_reuse',
-    'pre_data_stamp', 'pre_buffer_stamp', 'mid_buffer_reset',
+    'late_background_poll_only', 'late_background_hook_delayed', 'late_background_observed',
+    'late_background_newer_press', 'late_background_other_held', 'late_background_ordered_press',
+    'late_background_optout', 'sink_message_data', 'sink_header_data', 'sink_buffer_x86', 'sink_buffer_wow64',
+    'quit_peek_input', 'quit_peek_device_change', 'quit_peek_timer',
+    'focus_copy_data', 'focus_copy_buffer', 'pre_data_stamp', 'pre_buffer_stamp', 'mid_buffer_reset',
     'buffer_retry_stamp', 'global_copy_gap', 'foreign_during_prepare', 'notify_query_roundtrip', 'foreign_after_unconfirmed_write',
 ]
 

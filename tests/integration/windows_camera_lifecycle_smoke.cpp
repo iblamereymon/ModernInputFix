@@ -188,6 +188,15 @@ int main(int argc,char** argv){
             if(inaccessible){
                 Check(mif::CurrentCameraCoverage(changed)==mif::CameraDegraded,"unreadable residual remains explicitly degraded");
                 DWORD previous=0;Check(VirtualProtect(reinterpret_cast<void*>(0x510000),4096,PAGE_EXECUTE_READ,&previous)!=FALSE,"restore page for cleanup retry");
+                // Do not mask a stranded local retirement by immediately forcing
+                // a full native handover. Only the camera-owned worker may run.
+                const auto started=GetTickCount64();
+                while(mif::CurrentCameraCoverage(changed)==mif::CameraDegraded&&GetTickCount64()-started<5000)
+                    Sleep(10);
+                Check(mif::CurrentCameraCoverage(changed)==mif::CameraConflict&&
+                      Lab::Word(horizontal[changed])==0xB6EC1C&&Lab::Word(vertical)==0xB6EC18,
+                      "readable-again routine releases its stale words without another input poll");
+                HealthyExcept(changed);
             }else if(std::strcmp(argv[1],"opcode")==0){
                 Check(mif::CurrentCameraCoverage(changed)==mif::CameraDegraded,"unknown opcode with residual cell remains degraded");
                 Check(Lab::Word(horizontal[changed])==horizontalCells[changed]&&

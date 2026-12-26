@@ -35,8 +35,9 @@ namespace boundary {inline std::mutex atomicLock;}
 inline LONG InterlockedIncrement(volatile LONG* p){std::lock_guard<std::mutex> lock(boundary::atomicLock);return ++*p;}
 inline LONG InterlockedDecrement(volatile LONG* p){std::lock_guard<std::mutex> lock(boundary::atomicLock);return --*p;}
 inline DWORD GetTickCount(){return 1;}
-inline BOOL GetClientRect(HWND window,RECT* rect){*rect=window==reinterpret_cast<HWND>(2)?RECT{0,0,1600,1200}:RECT{0,0,800,600};return TRUE;}
-inline BOOL ClientToScreen(HWND,POINT* point){point->x-=1920;point->y-=100;return TRUE;}
+namespace boundary {inline bool clientRectFailure=false,emptyClientRect=false;inline bool clientToScreenFailure=false;inline void(*afterClientToScreen)()=nullptr;}
+inline BOOL GetClientRect(HWND window,RECT* rect){if(boundary::clientRectFailure)return FALSE;if(boundary::emptyClientRect){*rect={};return TRUE;}*rect=window==reinterpret_cast<HWND>(2)?RECT{0,0,1600,1200}:RECT{0,0,800,600};return TRUE;}
+inline BOOL ClientToScreen(HWND,POINT* point){if(boundary::clientToScreenFailure)return FALSE;point->x-=1920;point->y-=100;if(boundary::afterClientToScreen)boundary::afterClientToScreen();return TRUE;}
 inline BOOL ScreenToClient(HWND,POINT* point){if(boundary::clientConversionFailure)return FALSE;point->x+=1920;point->y+=100;return TRUE;}
 inline BOOL GetCursorPos(POINT* point){*point={-720,800};return TRUE;}
 namespace boundary {inline RECT currentClip{-1920,-100,1920,1080};inline unsigned clipCalls=0,clipFailuresRemaining=0,getClipFailuresRemaining=0;}
@@ -54,7 +55,7 @@ constexpr DWORD EVENT_SYSTEM_FOREGROUND=3,WINEVENT_OUTOFCONTEXT=0;
 inline HWINEVENTHOOK SetWinEventHook(DWORD,DWORD,HMODULE,WINEVENTPROC,DWORD,DWORD,DWORD){return reinterpret_cast<HWINEVENTHOOK>(17);}
 inline BOOL UnhookWinEvent(HWINEVENTHOOK){return TRUE;}
 constexpr WPARAM GIDC_ARRIVAL=1,GIDC_REMOVAL=2;
-constexpr UINT WM_INPUT_DEVICE_CHANGE=254;
+constexpr UINT WM_QUIT=0x0012,WM_INPUT_DEVICE_CHANGE=254;
 constexpr DWORD RIDEV_DEVNOTIFY=0x2000;
 constexpr USHORT RI_MOUSE_HWHEEL=0x800;
 constexpr UINT WM_MOUSEHWHEEL=526;
@@ -108,6 +109,7 @@ inline void(*afterRawBufferCopy)()=nullptr;
 inline void(*afterRawDataCopy)()=nullptr;
 inline void(*onRawBufferCapacityFailure)()=nullptr;
 inline int(*getMessageOverride)(MSG*)=nullptr;
+inline UINT quitAtPeekFilter=0; // Request WM_QUIT at a deterministic point in the pump.
 inline const wchar_t* modulePath=L"C:\\GTA\\scripts\\ModernInputFix.asi";
 inline bool fileExists=false,fileAccessDenied=false,shortRead=false,closeFailure=false;
 inline const char* fileData="";inline LONGLONG fileLength=0;inline unsigned fileWrites=0;
@@ -233,6 +235,8 @@ inline int GetMessageW(MSG* message,HWND,UINT,UINT){
  return fake::getMessageOverride?fake::getMessageOverride(message):GetQueuedMessageW(message);
 }
 inline BOOL PeekMessageW(MSG* message,HWND,UINT minimum,UINT,UINT){
+ // Win32: WM_QUIT is returned even when outside of the requested message filter.
+ if(fake::quitAtPeekFilter && minimum==fake::quitAtPeekFilter){fake::quitAtPeekFilter=0;*message={};message->message=WM_QUIT;return TRUE;}
  if(fake::streamRawMessages){
   if(minimum==WM_TIMER){if(!fake::streamTimerPending)return FALSE;fake::streamTimerPending=false;message->message=WM_TIMER;message->wParam=1;return TRUE;}
   if(minimum==WM_INPUT){if(PopStreamInput(message)){++fake::peeked;return TRUE;}return FALSE;}

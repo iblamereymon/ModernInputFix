@@ -18,6 +18,9 @@ class PhysicalDevices {
                           std::int32_t width, std::int32_t height) noexcept;
     bool Arrive(std::uintptr_t id, bool& duplicate) noexcept;
     bool Remove(std::uintptr_t id, std::size_t &index) noexcept;
+    // Retire genuine UPs from a known source without accepting motion, presses
+    // or new devices. Returns only buttons no longer held by any device.
+    std::uint32_t RetireButtonUps(std::uintptr_t id, std::uint16_t flags) noexcept;
     void ClearInput() noexcept;
     void ResetMotion() noexcept;
     std::uint32_t Held() const noexcept;

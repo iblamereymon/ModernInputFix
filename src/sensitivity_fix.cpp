@@ -83,6 +83,8 @@ struct Lock {
     bool owned=true;
 };
 bool nativeHandover=false;
+bool referencesUnavailable=false; // A failed live reference read retires every Raw camera site.
+ULONGLONG nextTimerAdmission=0; // Retry allocation failures off device poll cadence.
 bool maintenanceScheduled=false; // Protected by sensitivityLock, including the first arm.
 // Only the scheduling owner uses these. The module and timer live for the process.
 PTP_TIMER maintenanceTimer=nullptr;
@@ -308,43 +310,24 @@ bool RestoreSites(bool retryOnly=false){
     }
     return complete;
 }
+bool TimerAdmissionCoolingDown() {
+    return nextTimerAdmission && GetTickCount64()<nextTimerAdmission;
+}
+bool HasRetryableRetirement() {
+    for(const auto& site:sites)if(site.degraded&&site.retryable)return true;
+    return false;
+}
 bool RetireForHandover(bool retryOnly){
     const auto outcome=RestoreSites(retryOnly)?SensitivityState::Suspended:SensitivityState::Degraded;
     state.store(outcome,std::memory_order_release);
     Record(Event::SensitivityState,static_cast<unsigned>(outcome));
-    for(const auto& site:sites)if(site.degraded&&site.retryable)return true;
-    return false;
+    return HasRetryableRetirement();
 }
 void ArmMaintenance(PTP_TIMER timer){
     // Negative FILETIME is relative in 100 ns units. One shot, no periodic queue.
     const auto ticks=std::uint64_t{0}-static_cast<std::uint64_t>(maintenanceDelay)*10000u;
     FILETIME due{static_cast<DWORD>(ticks),static_cast<DWORD>(ticks>>32)};
     SetThreadpoolTimer(timer,&due,0,0);
-}
-void CALLBACK MaintainHandover(PTP_CALLBACK_INSTANCE,void*,PTP_TIMER timer){
-    {
-        Lock lock(true);
-        if(lock.owned&&(!nativeHandover||!RetireForHandover(true))){
-            maintenanceScheduled=false;
-            return;
-        }
-    }
-    maintenanceDelay=maintenanceDelay<maxMaintenanceDelay/2?maintenanceDelay*2:maxMaintenanceDelay;
-    ArmMaintenance(timer);
-}
-void ScheduleMaintenance(){
-    // The reservation is already published. Allocate lazily, outside both
-    // locks, and reuse this timer for the lifetime of the pinned module.
-    if(!maintenanceTimer)maintenanceTimer=CreateThreadpoolTimer(MaintainHandover,nullptr,nullptr);
-    if(!maintenanceTimer){
-        const auto error=GetLastError();
-        Lock lock;
-        maintenanceScheduled=false;
-        Record(Event::SensitivityFailure,error);
-        return;
-    }
-    maintenanceDelay=firstMaintenanceDelay;
-    ArmMaintenance(maintenanceTimer);
 }
 void PublishRuntimeState(SensitivityState emptyState) {
     bool any=false,rejected=false,residual=false;
@@ -356,21 +339,59 @@ void PublishRuntimeState(SensitivityState emptyState) {
         any?(rejected?SensitivityState::Degraded:SensitivityState::Active):
         rejected?SensitivityState::Conflict:emptyState;
 }
+// A local validation failure revokes just that routine. Reuse the same bounded
+// maintenance worker as native handover, but never suspend a healthy Raw site.
+bool RetryLocalRetirements() {
+    if(referencesUnavailable){
+        state=RestoreSites(true)?SensitivityState::Unavailable:SensitivityState::Degraded;
+        return HasRetryableRetirement();
+    }
+    for(auto& site:sites){
+        if(site.active||!site.degraded||!site.retryable)continue;
+        const bool clean=RetireCameraSite(site,Commit,nullptr);
+        coverage[site.index].store(clean?CameraConflict:CameraDegraded,std::memory_order_release);
+    }
+    PublishRuntimeState(SensitivityState::Unavailable);
+    return HasRetryableRetirement();
+}
+void CALLBACK MaintainRetirements(PTP_CALLBACK_INSTANCE,void*,PTP_TIMER timer){
+    {
+        Lock lock(true);
+        if(lock.owned&&!(nativeHandover?RetireForHandover(true):RetryLocalRetirements())){
+            maintenanceScheduled=false;
+            return;
+        }
+    }
+    maintenanceDelay=maintenanceDelay<maxMaintenanceDelay/2?maintenanceDelay*2:maxMaintenanceDelay;
+    ArmMaintenance(timer);
+}
+void ScheduleMaintenance(){
+    // The reservation is already published. Allocate lazily, outside both
+    // locks, and reuse this timer for the lifetime of the pinned module.
+    if(!maintenanceTimer)maintenanceTimer=CreateThreadpoolTimer(MaintainRetirements,nullptr,nullptr);
+    if(!maintenanceTimer){
+        const auto error=GetLastError();
+        Lock lock;
+        nextTimerAdmission=GetTickCount64()+maxMaintenanceDelay;
+        maintenanceScheduled=false;
+        Record(Event::SensitivityFailure,error);
+        return;
+    }
+    maintenanceDelay=firstMaintenanceDelay;
+    ArmMaintenance(maintenanceTimer);
+}
 } // namespace
 void ConfigureSensitivity(const Settings& s) noexcept {
     Lock lock;
-    if(nativeHandover)return;
+    if(nativeHandover||referencesUnavailable)return;
     options=s;
     const auto configured=s.enabled&&s.rawInput&&s.sensitivity?SensitivityState::Pending:SensitivityState::Disabled;
     state.store(configured,std::memory_order_release);
     Record(Event::SensitivityState,static_cast<unsigned>(configured));
 }
-void UpdateSensitivity() noexcept {
-    const auto first=state.load(std::memory_order_acquire);
-    if(first==SensitivityState::Disabled || first==SensitivityState::Suspended ||
-       first==SensitivityState::Conflict || first==SensitivityState::Unavailable)return;
-    Lock lock;
-    if(nativeHandover)return;
+namespace {
+void UpdateSensitivityLocked() {
+    if(referencesUnavailable)return;
     if(state==SensitivityState::Pending){
         if(!BuildPlan() && state==SensitivityState::Pending)state=SensitivityState::Unavailable;
         Record(Event::SensitivityState,static_cast<unsigned>(state.load()));
@@ -378,6 +399,7 @@ void UpdateSensitivity() noexcept {
     if(state!=SensitivityState::Active && state!=SensitivityState::Degraded)return;
     float x=originalHorizontal,y=originalVertical;
     if(options.preserveGameSensitivity && !ReadReferences(x,y)){
+        referencesUnavailable=true;
         state=RestoreSites()?SensitivityState::Unavailable:SensitivityState::Degraded;
         Record(Event::SensitivityFailure,ERROR_INVALID_DATA);return;
     }
@@ -405,13 +427,32 @@ void UpdateSensitivity() noexcept {
     PublishRuntimeState(SensitivityState::Unavailable);
     previousHorizontal=x;previousVertical=y;referenceValid=true;
 }
+} // namespace
+void UpdateSensitivity() noexcept {
+    const auto first=state.load(std::memory_order_acquire);
+    if(first==SensitivityState::Disabled || first==SensitivityState::Suspended ||
+       first==SensitivityState::Conflict || first==SensitivityState::Unavailable)return;
+    {
+        Lock lock;
+        if(nativeHandover)return;
+        UpdateSensitivityLocked();
+        if(state!=SensitivityState::Degraded||maintenanceScheduled||!HasRetryableRetirement())return;
+        if(TimerAdmissionCoolingDown())return;
+        maintenanceScheduled=true;
+    }
+    ScheduleMaintenance();
+}
 void SuspendDynamicSensitivity() noexcept {
     {
         Lock lock;
+        const bool firstHandover=!nativeHandover;
         nativeHandover=true;
         const auto current=state.load(std::memory_order_relaxed);
-        if(current==SensitivityState::Disabled||current==SensitivityState::Suspended||maintenanceScheduled)return;
-        if(!RetireForHandover(false))return;
+        if(current==SensitivityState::Disabled||current==SensitivityState::Suspended)return;
+        if(!firstHandover && (maintenanceScheduled||TimerAdmissionCoolingDown()))return;
+        // A local retry may already own the timer. Still retire active sites
+        // immediately on the first handover; do not start a second timer.
+        if(!RetireForHandover(false)||maintenanceScheduled)return;
         maintenanceScheduled=true;
     }
     ScheduleMaintenance();
